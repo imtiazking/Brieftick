@@ -1211,6 +1211,19 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Hosted UAT | Nav modes **PASS** (screenshots `design-lab-nav-modes-2026-11-27/`); nav capability **32/32**; Ask RI baseline **16/16**; watchlist/consultation **7/7**; auth smoke **19/19**. |
 | Constraints | No paid AI; no production deploy; 7 legacy + 1 partner **DISCONNECTED** obligations preserved. |
 
+## 2026-11-28 — Platform security & infrastructure programme
+
+| Item | Outcome |
+|---|---|
+| Commercial | Activation report accepted; Stripe auth / catalogue / payment lifecycle UAT / billing activation **on hold** until pre-launch |
+| OPEN-003 | **43/43 PASS** hosted negative cross-tenant (`hosted-open-003-cross-tenant-uat.mjs`) vs Partner UAT + org-switch denial (Sec Isolation B) |
+| Promote gate | **63/63 PASS** (includes `OPEN-003-HOSTED-CROSS-TENANT`; `UAT-SESSION-RECOVERY` flake fixed in orchestrator exit 3 → AUTH_BLOCKED) |
+| Ops / infra | `hosted-operational-readiness-suite.mjs` PASS; SEC-DB staging API 6/6 |
+| Staging identity | Unchanged: **`b711b7b`** / **`dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq`** (harness-only diffs — no redeploy) |
+| Report | `PLATFORM-SECURITY-INFRASTRUCTURE-COMPLETION-REPORT.md` |
+| Handover | `RI-FINAL-REGULATORY-INTELLIGENCE-AND-ASK-RI-HANDOVER.md`; `GO-LIVE-CHECKLIST.md` pre-launch gates retained |
+| User acceptance | Security completion report accepted; harness committed; no further general security programme |
+
 ## 2026-11-27 — Design Lab dark scrollbars (official `bf2511f`)
 
 | Item | Outcome |

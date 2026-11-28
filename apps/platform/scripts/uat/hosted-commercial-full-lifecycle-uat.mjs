@@ -96,7 +96,10 @@ await runAs('A', async ({ page }) => {
 BLOCK('WEBHOOK-DUPLICATE-HOSTED', 'Requires Stripe CLI trigger or Dashboard — run after webhook secret configured');
 BLOCK('CHECKOUT-ENTITLEMENT-E2E', 'Requires hosted checkout + webhook delivery');
 BLOCK('UPGRADE-DOWNGRADE-CANCEL', 'Requires active test subscription on net-new org');
-BLOCK('OPEN-003-CROSS-TENANT', 'Second authorised organisation / users D–E not available on staging');
+record('OPEN-003-CROSS-TENANT', 'DEFERRED', {
+  script: 'scripts/uat/hosted-open-003-cross-tenant-uat.mjs',
+  note: 'Executed in security programme OPEN-003-HOSTED-CROSS-TENANT (Partner UAT negative paths)',
+});
 
 const failed = results.filter((r) => r.status === 'FAIL').length;
 const exitBlocked = process.env.FORGENIQ_UAT_FAIL_ON_BLOCKED === '1';

@@ -1,0 +1,465 @@
+{
+  "generatedAt": "2026-11-28T14:06:43.820Z",
+  "stagingOrigin": "https://staging-app.forgeniq.com",
+  "deployment": "dpl_71M4sVFpmG4WtXiJ7uBBkUS3wnqx",
+  "gitBaseline": "b711b7b",
+  "organisations": {
+    "orgA": "b8f5e3a1-00ad-4000-8000-000000000001",
+    "orgPartner": "4d871541-e0d4-4581-828d-72073f763f85",
+    "orgSecB": "22e46d56-1f6f-42c2-9424-b2e0a40df45a"
+  },
+  "fixtures": {
+    "findingId": "b8f5e3a1-0071-4000-8000-000000000001",
+    "obligationId": "b8f5e3a1-0021-4000-8000-000000000001",
+    "riskId": "b8f5e3a1-0041-4000-8000-000000000001",
+    "controlId": "b8f5e3a1-0041-4000-8000-000000000001"
+  },
+  "personas": [
+    "A",
+    "B",
+    "C"
+  ],
+  "bidirectionalNote": "Negative hosted denial from org A users against org Partner UAT fixtures. Reverse-direction (Partner user reads org A) requires Partner Clerk session — not in A/B/C profiles; offline SEC-RLS-CROSS-TENANT covers symmetric RLS.",
+  "results": [
+    {
+      "id": "SESSION-SCOPED-ORG-A",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:53.783Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "role": "COMPLIANCE_MANAGER"
+      }
+    },
+    {
+      "id": "ORG-SELECT-PARTNER-DENIED",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:54.030Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "ORG-SELECT-SEC-B-DENIED",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:54.285Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "RI-FINDING-CROSS-TENANT",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:55.069Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RI-OBLIGATION-CROSS-TENANT",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:55.998Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-RISK-CROSS-TENANT",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:56.767Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-CONTROL-CROSS-TENANT",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:58.098Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "AUDIT-WORKFLOW-EVENTS-CROSS-TENANT",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:58.880Z",
+      "detail": {
+        "http": 404,
+        "count": 0
+      }
+    },
+    {
+      "id": "RI-FINDINGS-LIST-NO-PARTNER-LEAK",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:05:59.813Z",
+      "detail": {
+        "http": 200,
+        "partnerInList": false
+      }
+    },
+    {
+      "id": "MI-PUBLICATIONS-SCOPED",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:02.390Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "NOTIFICATIONS-NO-PARTNER-LEAK",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:03.805Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "COMMERCIAL-SUBSCRIPTION-SCOPED",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:04.465Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "ENTITLEMENTS-SCOPED",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:05.301Z",
+      "detail": {
+        "http": 200,
+        "entitled": [
+          "market_intelligence",
+          "regulatory_intelligence",
+          "risk_controls"
+        ]
+      }
+    },
+    {
+      "id": "ORG-ADMIN-NOT-FOREIGN",
+      "persona": "A",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:05.806Z",
+      "detail": {
+        "http": 403,
+        "note": "403 or own-org 200 only"
+      }
+    },
+    {
+      "id": "SESSION-SCOPED-ORG-A",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:13.092Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "role": "REVIEWER"
+      }
+    },
+    {
+      "id": "ORG-SELECT-PARTNER-DENIED",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:13.390Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "ORG-SELECT-SEC-B-DENIED",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:13.638Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "RI-FINDING-CROSS-TENANT",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:14.557Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RI-OBLIGATION-CROSS-TENANT",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:15.590Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-RISK-CROSS-TENANT",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:16.811Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-CONTROL-CROSS-TENANT",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:17.731Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "AUDIT-WORKFLOW-EVENTS-CROSS-TENANT",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:18.443Z",
+      "detail": {
+        "http": 404,
+        "count": 0
+      }
+    },
+    {
+      "id": "RI-FINDINGS-LIST-NO-PARTNER-LEAK",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:19.203Z",
+      "detail": {
+        "http": 200,
+        "partnerInList": false
+      }
+    },
+    {
+      "id": "MI-PUBLICATIONS-SCOPED",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:21.472Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "NOTIFICATIONS-NO-PARTNER-LEAK",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:22.920Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "COMMERCIAL-SUBSCRIPTION-SCOPED",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:23.487Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "ENTITLEMENTS-SCOPED",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:24.376Z",
+      "detail": {
+        "http": 200,
+        "entitled": [
+          "market_intelligence",
+          "regulatory_intelligence",
+          "risk_controls"
+        ]
+      }
+    },
+    {
+      "id": "ORG-ADMIN-NOT-FOREIGN",
+      "persona": "B",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:25.003Z",
+      "detail": {
+        "http": 403,
+        "note": "403 or own-org 200 only"
+      }
+    },
+    {
+      "id": "SESSION-SCOPED-ORG-A",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:31.772Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "role": "COMPLIANCE_MANAGER"
+      }
+    },
+    {
+      "id": "ORG-SELECT-PARTNER-DENIED",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:32.286Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "ORG-SELECT-SEC-B-DENIED",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:32.546Z",
+      "detail": {
+        "http": 403,
+        "body": {
+          "error": "organisation_not_member"
+        }
+      }
+    },
+    {
+      "id": "RI-FINDING-CROSS-TENANT",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:33.300Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RI-OBLIGATION-CROSS-TENANT",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:34.103Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-RISK-CROSS-TENANT",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:34.834Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "RC-CONTROL-CROSS-TENANT",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:35.557Z",
+      "detail": {
+        "http": 404
+      }
+    },
+    {
+      "id": "AUDIT-WORKFLOW-EVENTS-CROSS-TENANT",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:36.788Z",
+      "detail": {
+        "http": 404,
+        "count": 0
+      }
+    },
+    {
+      "id": "RI-FINDINGS-LIST-NO-PARTNER-LEAK",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:37.601Z",
+      "detail": {
+        "http": 200,
+        "partnerInList": false
+      }
+    },
+    {
+      "id": "MI-PUBLICATIONS-SCOPED",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:39.502Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "NOTIFICATIONS-NO-PARTNER-LEAK",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:41.088Z",
+      "detail": {
+        "http": 200
+      }
+    },
+    {
+      "id": "COMMERCIAL-SUBSCRIPTION-SCOPED",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:41.723Z",
+      "detail": {
+        "http": 200,
+        "organisationId": "b8f5e3a1-00ad-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "ENTITLEMENTS-SCOPED",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:42.524Z",
+      "detail": {
+        "http": 200,
+        "entitled": [
+          "market_intelligence",
+          "regulatory_intelligence",
+          "risk_controls"
+        ]
+      }
+    },
+    {
+      "id": "ORG-ADMIN-NOT-FOREIGN",
+      "persona": "C",
+      "status": "PASS",
+      "at": "2026-11-28T14:06:43.336Z",
+      "detail": {
+        "http": 403,
+        "note": "403 or own-org 200 only"
+      }
+    },
+    {
+      "id": "COMMERCIAL-WEBHOOK-NO-SIG",
+      "persona": null,
+      "status": "PASS",
+      "at": "2026-11-28T14:06:43.820Z",
+      "detail": {
+        "http": 503
+      }
+    }
+  ],
+  "failed": 0,
+  "passed": 43
+}
