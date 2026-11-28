@@ -13,6 +13,14 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Auth smoke | **19/19** ×2 (candidate + official). |
 | Hosted R&C | `hosted-standalone-rc-lifecycle-uat.mjs` **8/8 PASS** (`standalone-rc-2026-11-28/RESULT.json`); harness fix `page.request` (was undefined `request`). |
 | Programme | **Commercial platform** tranche may proceed; **RI / Ask RI / FC / KYC on hold**. |
+| Docs commit | **`857b075`** — promote evidence, migration manifest, hosted UAT harness fix |
+
+## 2026-11-28 — Commercial platform programme (CP-0 kickoff)
+
+| Item | Outcome |
+|---|---|
+| Charter | `COMMERCIAL-PLATFORM-READINESS-SKETCH.md` updated (entitlements **PARTIAL**); **`COMMERCIAL-PLATFORM-PROGRAMME.md`** tranche plan CP-0→CP-4 |
+| Next | CP-1 Stripe test catalogue + entitlement sync design (no live billing) |
 
 ## 2026-11-28 — Risk & Controls tranche (implementation)
 
