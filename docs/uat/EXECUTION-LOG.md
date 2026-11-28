@@ -1211,6 +1211,17 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Hosted UAT | Nav modes **PASS** (screenshots `design-lab-nav-modes-2026-11-27/`); nav capability **32/32**; Ask RI baseline **16/16**; watchlist/consultation **7/7**; auth smoke **19/19**. |
 | Constraints | No paid AI; no production deploy; 7 legacy + 1 partner **DISCONNECTED** obligations preserved. |
 
+## 2026-11-28 — UI redesign Phase 1 sidebar (approved & promoted)
+
+| Item | Outcome |
+|---|---|
+| Design | User approved Phase 1 sidebar (icons, rail toggle, styling) unchanged |
+| Candidate | `dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna` @ `afed12c` |
+| Official promote | Alias → `staging-app.forgeniq.com` (no code change) |
+| Verification | Auth smoke **19/19**, browser smoke **13/13**, post-deploy QA **1/1** |
+| Rollback ref | `dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq` @ `b711b7b` |
+| Report | `UI-REDESIGN-PHASE1-PROMOTION-REPORT.md` |
+
 ## 2026-11-28 — Platform security & infrastructure programme
 
 | Item | Outcome |

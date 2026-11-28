@@ -1,32 +1,35 @@
 {
-  "capturedAt": "2026-11-28T13:24:20.106Z",
-  "gitHead": "b711b7b12f2bf9634bb51409f4df6fa5ba693290",
-  "buildId": "b711b7b12f2bf9634bb51409f4df6fa5ba693290",
+  "capturedAt": "2026-11-28T23:38:00.000Z",
+  "gitHead": "afed12c11c3d9143357c8c89893353ae24c9e6c7",
+  "buildId": "afed12c11c3d9143357c8c89893353ae24c9e6c7",
   "vercelScope": "imis-projects-8e15dca0",
   "vercelProjectName": "forgeniq-platform-staging",
-  "previewDeploymentId": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
-  "previewUrl": "https://forgeniq-platform-staging-nvejt9pxq-imis-projects-8e15dca0.vercel.app",
-  "deploymentId": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
+  "previewDeploymentId": "dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna",
+  "previewUrl": "https://forgeniq-platform-staging-6yalov8dk-imis-projects-8e15dca0.vercel.app",
+  "deploymentId": "dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna",
   "deploymentUrl": "https://staging-app.forgeniq.com",
   "alias": "https://staging-app.forgeniq.com",
   "candidateAlias": "https://candidate-staging.forgeniq.com",
-  "candidateDeploymentId": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
-  "protectedOfficialDeploymentId": "dpl_FB177rHsKSUfTfRKqjAvspc17239",
-  "officialDeploymentIdBeforePromotion": "dpl_FB177rHsKSUfTfRKqjAvspc17239",
+  "candidateDeploymentId": "dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna",
+  "protectedOfficialDeploymentId": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
+  "officialDeploymentIdBeforePromotion": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
   "prePromotionAuth": {
-    "mode": "candidate-first",
-    "host": "https://candidate-staging.forgeniq.com",
-    "exitCode": 0,
-    "status": "PASS"
+    "mode": "user-approved-phase1-sidebar",
+    "status": "PASS",
+    "note": "Candidate validated before promotion on 2026-11-28T23:26Z"
   },
   "postPromotionAuth": {
     "host": "https://staging-app.forgeniq.com",
-    "exitCode": 0,
-    "status": "PASS"
+    "authenticatedSmoke": "19/19 PASS",
+    "browserSmoke": "13/13 PASS",
+    "postDeployQa": "1/1 PASS (hosted-shell)"
   },
   "promoted": true,
-  "promotionMechanism": "vercel_alias_to_validated_preview",
-  "businessUatApproved": false,
+  "promotionMechanism": "vercel_alias_after_user_design_approval",
+  "candidateOnly": false,
+  "uatObjective": "UI redesign Phase 1 sidebar — promoted unchanged",
+  "rollbackDeploymentId": "dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq",
+  "businessUatApproved": true,
   "productionReleaseAuthorised": false,
-  "note": "Candidate validated before promotion when DNS is ready; otherwise promote-verify with post-promotion auth and rollback. Not a production tenant."
+  "note": "Phase 1 sidebar approved; official + candidate alias to dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna. No production deploy."
 }
