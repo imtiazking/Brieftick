@@ -51,7 +51,7 @@ DEF-007 detail (none of these was a product regression):
 | OPEN-008 | Medium (process) | Acceptance suites rewrite committed `docs/eval/*` evidence when run (restored after each sweep) | write suite output to an untracked directory |
 | OPEN-009 | Medium | DEF-011 below | investigate |
 | OPEN-010 | Low — **PARTIAL** | Reports: executive/board API routes verified offline (`RI-REPORTS-OPEN-010`); **scheduled** reports and board-pack export **not** implemented/verified | hosted export UAT when scheduled product scoped |
-| OPEN-011 | Info, not a defect | No billing or onboarding routes (Phase 18); live billing must stay off | design and approval |
+| OPEN-011 | Info, not a defect | Commercial billing **implemented staging** (test mode); **live billing off** until business + security approval | Stripe test env on Vercel |
 | OPEN-012 | Low | Effective hosted AI model is a Secret value and cannot be read back | confirm on first authorised run |
 
 **DEF-011 (OPEN-009), Medium:** intermittent, unexplained "Loading workflow events from staging…" on the first hosted visit to a freshly created assurance review; the events endpoint was fast and the state did not recur in three fresh-record runs or two network-logged reproductions. Diagnostics are now captured automatically if it recurs.

@@ -15,6 +15,16 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Programme | **Commercial platform** tranche may proceed; **RI / Ask RI / FC / KYC on hold**. |
 | Docs commit | **`857b075`** — promote evidence, migration manifest, hosted UAT harness fix |
 
+## 2026-11-28 — Commercial platform implementation (CP-0→CP-3)
+
+| Item | Outcome |
+|---|---|
+| Schema | `20261128150000_commercial_platform` applied staging; legacy orgs preserved |
+| Code | Stripe webhooks, onboarding, checkout, billing portal, org + super-admin APIs, `/onboarding`, `/account` |
+| Tests | Promote **62/62**; commercial acceptance suites PASS |
+| Stripe E2E | Hosted checkout **blocked** until test price env vars configured |
+| Report | `COMMERCIAL-PLATFORM-COMPLETION-REPORT.md` |
+
 ## 2026-11-28 — Commercial platform programme (CP-0 kickoff)
 
 | Item | Outcome |

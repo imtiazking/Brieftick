@@ -80,6 +80,10 @@ export const STAGING_MIGRATION_STEPS = [
     name: '20261128120000_organisation_product_entitlements',
     path: join(migrationsDir, '20261128120000_organisation_product_entitlements.sql'),
   },
+  {
+    name: '20261128150000_commercial_platform',
+    path: join(migrationsDir, '20261128150000_commercial_platform.sql'),
+  },
 ];
 
 /** Legacy MCP names that may exist without full DDL — do not treat as complete. */

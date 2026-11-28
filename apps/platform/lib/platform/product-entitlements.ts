@@ -54,11 +54,25 @@ export async function loadOrganisationProductEntitlements(
 ): Promise<ForgeniqProduct[]> {
   const { data, error } = await supabase
     .from('organisations')
-    .select('product_entitlements')
+    .select('product_entitlements, entitlement_source')
     .eq('id', organisationId)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return parseEntitlements(data?.product_entitlements);
+
+  let entitled = parseEntitlements(data?.product_entitlements);
+
+  const { data: commercial } = await supabase
+    .from('organisation_commercial')
+    .select('billing_suspended, subscription_status')
+    .eq('organisation_id', organisationId)
+    .maybeSingle();
+  if (commercial?.billing_suspended || commercial?.subscription_status === 'canceled') {
+    if (data?.entitlement_source === 'stripe') {
+      return [];
+    }
+  }
+
+  return entitled;
 }
 
 const GRC_ACTIONS: RiAction[] = [

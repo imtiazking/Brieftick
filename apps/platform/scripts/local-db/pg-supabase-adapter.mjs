@@ -64,7 +64,9 @@ function builder(run, table) {
           `(${cols
             .map((c) => {
               const v = r[c];
-              params.push(v !== null && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : v);
+              params.push(
+                v !== null && typeof v === 'object' ? (Array.isArray(v) ? v : JSON.stringify(v)) : v,
+              );
               return `$${params.length}`;
             })
             .join(', ')})`,
@@ -74,7 +76,7 @@ function builder(run, table) {
       const setCols = Object.keys(state.update || {});
       const sets = setCols.map((c) => {
         const v = state.update[c];
-        params.push(v !== null && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : v);
+        params.push(v !== null && typeof v === 'object' ? (Array.isArray(v) ? v : JSON.stringify(v)) : v);
         return `${ident(c)} = $${params.length}`;
       });
       sql = `update public.${ident(table)} set ${sets.join(', ')}${where.length ? ` where ${where.join(' and ')}` : ''}${state.returning ? ` returning ${state.columns === '*' ? '*' : state.columns.split(',').map((c) => ident(c.trim())).join(', ')}` : ''}`;

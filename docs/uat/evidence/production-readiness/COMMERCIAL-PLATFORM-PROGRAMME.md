@@ -39,6 +39,14 @@ Deliver shared customer platform capabilities: Clerk auth (existing), organisati
 
 ---
 
-## Next action (CP-0 → CP-1)
+## Status (2026-11-28)
 
-Author Stripe **test** catalogue (MI / RI / R&C bundles), draft webhook handler spec, and offline acceptance `PLATFORM-STRIPE-ENTITLEMENT-SYNC` — **local/staging test keys only**.
+| Tranche | Status |
+|---------|--------|
+| CP-0 | **Complete** — catalogue, webhook contract, feature flag |
+| CP-1 | **Implemented** — Stripe SDK, webhooks, entitlement sync (staging env for live checkout pending) |
+| CP-2 | **Implemented** — onboarding UI + org provision APIs |
+| CP-3 | **Implemented** — org admin + account UI |
+| CP-4 | **Blocked** — OPEN-003 second hosted org |
+
+**Report:** `COMMERCIAL-PLATFORM-COMPLETION-REPORT.md`

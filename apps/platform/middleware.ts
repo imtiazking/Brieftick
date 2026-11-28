@@ -6,6 +6,7 @@ const isPublicRoute = createRouteMatcher([
   '/sign-in(.*)',
   '/sign-up(.*)',
   '/sign-out(.*)',
+  '/onboarding(.*)',
   '/design-lab/regulatory-intelligence(.*)',
   '/design-lab/risk-controls(.*)',
   '/risk-controls',
@@ -21,6 +22,11 @@ const isHostedSchedulerRoute = createRouteMatcher([
   '/api/internal/ri-ingestion/scheduler-tick',
   '/api/internal/ri-ingestion/corpus-snapshot-tick',
 ]);
+
+/** Stripe webhook verifies its own signature; must bypass Clerk. */
+const isStripeWebhookRoute = createRouteMatcher(['/api/webhooks/stripe']);
+
+const isCommercialJsonApiRoute = createRouteMatcher(['/api/commercial(.*)', '/api/platform/super-admin(.*)']);
 
 const clerkEnabled =
   process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_') &&
@@ -38,10 +44,13 @@ const clerkHandler = clerkMiddleware(
     if (isHostedSchedulerRoute(request)) {
       return;
     }
+    if (isStripeWebhookRoute(request)) {
+      return;
+    }
     if (isSignOutAppSessionRoute(request)) {
       return;
     }
-    if (isRiLabJsonApiRoute(request)) {
+    if (isRiLabJsonApiRoute(request) || isCommercialJsonApiRoute(request)) {
       const { userId } = await auth();
       if (!userId) {
         return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 });
