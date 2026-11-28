@@ -91,13 +91,15 @@ Stripe billing, self-serve onboarding, subscription SKUs, second hosted org (OPE
 
 | Field | Value |
 |-------|--------|
-| Git | **`28bce41`** (`feat(rc): standalone Risk & Controls product shell and entitlements`) |
+| Git (deployed) | **`28bce41`** (`feat(rc): standalone Risk & Controls product shell and entitlements`) |
 | Promote gate | **58/58 PASS** (includes `RC-STANDALONE-LIFECYCLE-E2E`, `PLATFORM-PRODUCT-ENTITLEMENTS`) |
-| Candidate build | **`dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C`** @ `candidate-staging.forgeniq.com` |
-| Official alias promote | **BLOCKED** — `AUTH_BLOCKED uat_personas_not_ready` (staging sessions HTTP 500); official remains **`dpl_AeGwhGCEfGiyCLfNtnQKNStFvnDQ`** until sessions refreshed |
-| Migration | Apply `20261128120000_organisation_product_entitlements.sql` on staging before entitlements API |
-| Hosted R&C UAT | `hosted-standalone-rc-lifecycle-uat.mjs` — run after promote + migration |
-| Prior RI baseline | `b3c328e` corpus/RI on hold unchanged |
+| Official staging | **`dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C`** @ `https://staging-app.forgeniq.com` (reused validated candidate; rollback prior **`dpl_AeGwhGCEfGiyCLfNtnQKNStFvnDQ`**) |
+| Root cause (prior block) | Missing `organisations.product_entitlements` → `/api/ri-lab/session` **HTTP 500** (misreported as session expiry) |
+| Migration | **`20261128120000_organisation_product_entitlements`** applied staging; **4/4** orgs with defaults (MI + RI + R&C) |
+| Auth smoke | **19/19** candidate + **19/19** official (`staging-design-lab-authenticated-smoke.mjs`) |
+| Hosted R&C UAT | **`docs/uat/evidence/standalone-rc-2026-11-28/RESULT.json`** — **8/8 PASS** (shell, entitlements, report API, operational risk SoD) |
+| Evidence commit (docs) | **`246720c`** + follow-up for harness fix / migration manifest |
+| Prior RI baseline | Corpus/Ask RI on hold per programme directive |
 
 ---
 

@@ -32,17 +32,17 @@ async function ensureLabReady(page) {
 
 await requireUatPersonas(['A', 'C']);
 
-await runAs('A', async ({ page, request }) => {
+await runAs('A', async ({ page }) => {
   await page.goto(LAB, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await ensureLabReady(page);
   const nav = await page.locator('.ri-sidebar__link, .ri-sidebar__sublink').count();
   record('PRODUCT-NAV-RENDER', nav >= 8 ? 'PASS' : 'FAIL', { navCount: nav });
 
-  const ent = await request.get(`${STAGING_ORIGIN}/api/platform/entitlements`);
+  const ent = await page.request.get(`${STAGING_ORIGIN}/api/platform/entitlements`);
   const entBody = await ent.json().catch(() => ({}));
   record('ENTITLEMENTS-API', ent.ok() && entBody.ok ? 'PASS' : 'FAIL', { status: ent.status(), entitled: entBody.entitled });
 
-  const report = await request.get(`${STAGING_ORIGIN}/api/ri-lab/reports/risk-controls`);
+  const report = await page.request.get(`${STAGING_ORIGIN}/api/ri-lab/reports/risk-controls`);
   const repBody = await report.json().catch(() => ({}));
   record('RC-REPORT-API', report.ok() && repBody.ok && repBody.report ? 'PASS' : 'FAIL', {
     status: report.status(),

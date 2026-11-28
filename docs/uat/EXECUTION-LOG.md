@@ -2,6 +2,18 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-28 — Staging promote unblock (R&C @ `28bce41`)
+
+| Item | Outcome |
+|---|---|
+| Root cause | Staging DB lacked `organisations.product_entitlements`; `requireRiContext` SELECT failed → **`/api/ri-lab/session` HTTP 500** (not Clerk expiry). |
+| Migration | **`20261128120000_organisation_product_entitlements`** on `lhgzdicffkhaaykzthep`; **4/4** orgs entitled (MI + RI + R&C defaults). |
+| Sessions | UAT A/B/C preflight **OK** on candidate + official; no interactive re-auth. |
+| Promote | Reused candidate **`dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C`** → official `staging-app.forgeniq.com`; prior official **`dpl_AeGwhGCEfGiyCLfNtnQKNStFvnDQ`**. |
+| Auth smoke | **19/19** ×2 (candidate + official). |
+| Hosted R&C | `hosted-standalone-rc-lifecycle-uat.mjs` **8/8 PASS** (`standalone-rc-2026-11-28/RESULT.json`); harness fix `page.request` (was undefined `request`). |
+| Programme | **Commercial platform** tranche may proceed; **RI / Ask RI / FC / KYC on hold**. |
+
 ## 2026-11-28 — Risk & Controls tranche (implementation)
 
 | Time (UTC) | Decision | Reason | Outcome |

@@ -1,0 +1,91 @@
+{
+  "lab": "https://staging-app.forgeniq.com/design-lab/risk-controls/index.html",
+  "results": [
+    {
+      "id": "PRODUCT-SHELL-META",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:06.284Z",
+      "detail": {
+        "product": "risk_controls"
+      }
+    },
+    {
+      "id": "PRODUCT-NAV-RENDER",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:06.347Z",
+      "detail": {
+        "navCount": 16
+      }
+    },
+    {
+      "id": "ENTITLEMENTS-API",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:07.102Z",
+      "detail": {
+        "status": 200,
+        "entitled": [
+          "market_intelligence",
+          "regulatory_intelligence",
+          "risk_controls"
+        ]
+      }
+    },
+    {
+      "id": "RC-REPORT-API",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:08.630Z",
+      "detail": {
+        "status": 200,
+        "keys": [
+          "generatedAt",
+          "dataPopulation",
+          "risks",
+          "controls",
+          "assurance",
+          "remediation",
+          "evidence",
+          "ownershipGaps"
+        ]
+      }
+    },
+    {
+      "id": "PRODUCT-SHELL-META",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:16.431Z",
+      "detail": {
+        "product": "risk_controls"
+      }
+    },
+    {
+      "id": "RC-RISK-CREATE",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:17.994Z",
+      "detail": {
+        "http": 201,
+        "id": "f935d62a-6762-4b05-abb3-fdeb1e1cfa7c"
+      }
+    },
+    {
+      "id": "RC-RISK-SELF-APPROVE-DENIED",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:27.234Z",
+      "detail": {
+        "http": 403,
+        "ok": false,
+        "error": "forbidden"
+      }
+    },
+    {
+      "id": "RC-RISK-CHECKER-APPROVE",
+      "status": "PASS",
+      "at": "2026-11-28T10:35:37.221Z",
+      "detail": {
+        "http": 200,
+        "status": "Approved",
+        "ok": true
+      }
+    }
+  ],
+  "failed": 0,
+  "pass": 8
+}

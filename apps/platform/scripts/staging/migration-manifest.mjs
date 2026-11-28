@@ -76,6 +76,10 @@ export const STAGING_MIGRATION_STEPS = [
     name: '20261127083000_reviewer_stage2_approval_pin',
     path: join(migrationsDir, '20261127083000_reviewer_stage2_approval_pin.sql'),
   },
+  {
+    name: '20261128120000_organisation_product_entitlements',
+    path: join(migrationsDir, '20261128120000_organisation_product_entitlements.sql'),
+  },
 ];
 
 /** Legacy MCP names that may exist without full DDL — do not treat as complete. */

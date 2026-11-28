@@ -14,7 +14,7 @@
 | Platform roles (A/B/C style) | **Working** | RI governance suites |
 | **Customer onboarding funnel** | **NOT_IMPLEMENTED** | `OPEN-011`, Phase 18, `RI-GO-LIVE-REMAINING-WORK.md` |
 | **Stripe subscriptions / checkout** | **NOT_IMPLEMENTED** | No billing routes in `apps/platform` |
-| **Product entitlements (RI vs MI vs R&C)** | **NOT_IMPLEMENTED** | Roles only; no SKU matrix |
+| **Product entitlements (RI vs MI vs R&C)** | **PARTIAL** (staging) | `organisations.product_entitlements` + server enforcement; **no Stripe SKU map yet** |
 | **Self-serve admin (billing, seats, plans)** | **NOT_IMPLEMENTED** | Partial RI admin APIs only |
 | AI provider spend guard | **Lab-only** ledger | Not customer-facing metering |
 | Hosted cross-tenant security proof | **BLOCKED** | `OPEN-003` |
