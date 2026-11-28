@@ -322,6 +322,33 @@ if (candidateReady) {
     });
     process.exit(candidateAuth.status ?? 1);
   }
+  if (process.env.FORGENIQ_CANDIDATE_ONLY === '1') {
+    const evidence = {
+      capturedAt: new Date().toISOString(),
+      gitHead: head,
+      buildId,
+      status: 'CANDIDATE_ONLY',
+      vercelScope: SCOPE,
+      vercelProjectName: PROJECT_NAME,
+      previewDeploymentId: deploymentId,
+      previewUrl: deploymentUrl,
+      candidateAlias: CANDIDATE_STAGING_ORIGIN,
+      candidateDeploymentId: deploymentId,
+      alias: OFFICIAL_STAGING_ORIGIN,
+      deploymentId: protectedOfficial.id,
+      deploymentUrl: OFFICIAL_STAGING_ORIGIN,
+      protectedOfficialDeploymentId: protectedOfficial.id,
+      prePromotionAuth,
+      promoted: false,
+      candidateOnly: true,
+      uatObjective: 'UI redesign Phase 1 sidebar visual review',
+      note: 'Official staging alias not moved. Candidate hosts the preview deployment only.',
+    };
+    writeEvidence(evidence);
+    console.log('\nDeploy evidence (candidate only):', evidencePath);
+    console.log(JSON.stringify(evidence, null, 2));
+    process.exit(0);
+  }
 } else if (PREAUTH_MODE === 'promote-verify') {
   console.log(
     JSON.stringify({
