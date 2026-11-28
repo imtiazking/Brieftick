@@ -124,13 +124,53 @@ await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(400);
 await page.screenshot({ path: join(OUT, '10-workspace-sidebar-collapsed.png'), fullPage: false });
 
-const checks = await page.evaluate(() => ({
-  railToggle: Boolean(document.querySelector('.ri-sidebar__rail-toggle')),
-  iconStroke: document.querySelector('.ri-sidebar__icon svg')?.getAttribute('stroke') === 'currentColor',
-  labelsHiddenCollapsed: document.documentElement.dataset.riNavMode === 'collapsed',
-}));
+await page.setViewportSize({ width: 1440, height: 520 });
+await page.evaluate(() => {
+  localStorage.setItem('forgeniq-ri-sidebar-mode', 'expanded');
+});
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#ri-sidebar .ri-sidebar__scroll', { timeout: 60_000 });
+await page.evaluate(() => {
+  document.querySelector('.ri-sidebar__scroll')?.scrollTo(0, 120);
+});
+await page.waitForTimeout(300);
+await page.locator('#ri-sidebar-width-toggle').screenshot({ path: join(OUT, '11-rail-toggle-expanded-over-boundary.png') });
+await page.screenshot({ path: join(OUT, '12-sidebar-expanded-scrollbar-visible.png') });
+
+await page.evaluate(() => localStorage.setItem('forgeniq-ri-sidebar-mode', 'collapsed'));
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(400);
+await page.locator('#ri-sidebar-width-toggle').screenshot({ path: join(OUT, '13-rail-toggle-collapsed-over-boundary.png') });
+
+function railToggleHitTest() {
+  const btn = document.getElementById('ri-sidebar-width-toggle');
+  if (!btn) return { railToggle: false, hit: false };
+  const r = btn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const top = document.elementFromPoint(cx, cy);
+  const hit = Boolean(top && btn.contains(top));
+  const sidebar = document.getElementById('ri-sidebar');
+  const sb = sidebar?.getBoundingClientRect();
+  const straddlesBoundary = sb ? Math.abs(r.left + r.width / 2 - sb.right) < 2 : false;
+  return {
+    railToggle: true,
+    hit,
+    straddlesBoundary,
+    zIndex: getComputedStyle(btn).zIndex,
+    scrollShell: Boolean(document.querySelector('.ri-sidebar__scroll')),
+  };
+}
+
+const checks = {
+  ...(await page.evaluate(railToggleHitTest)),
+  iconStroke: await page.evaluate(
+    () => document.querySelector('.ri-sidebar__icon svg')?.getAttribute('stroke') === 'currentColor',
+  ),
+  labelsHiddenCollapsed: await page.evaluate(() => document.documentElement.dataset.riNavMode === 'collapsed'),
+};
 writeFileSync(join(OUT, 'CHECKS.json'), JSON.stringify({ base: BASE, checks, at: new Date().toISOString() }, null, 2));
 await browser.close();
 server.close();
 console.log('sidebar phase1 screenshots:', OUT);
-if (!checks.railToggle || !checks.iconStroke) process.exit(1);
+if (!checks.railToggle || !checks.iconStroke || !checks.hit || !checks.scrollShell) process.exit(1);

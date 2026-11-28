@@ -23,6 +23,8 @@ if (/ri-sidebar__rail-toggle/.test(css) && /right:\s*-13px/.test(css)) pass('edg
 else failMsg('rail toggle positioning');
 if (!/ri-sidebar__toolbar/.test(app) && app.includes('ri-sidebar__rail-toggle')) pass('sidebar markup uses rail toggle');
 else failMsg('sidebar markup');
+if (app.includes('ri-sidebar__scroll') && /\.ri-sidebar__scroll/.test(css)) pass('sidebar scroll shell isolates rail toggle');
+else failMsg('sidebar scroll shell');
 if (prefs.includes('navRailToggleChevrons') && prefs.includes('Collapse sidebar')) pass('toggle labels and chevrons');
 else failMsg('toggle preferences');
 if (nav.includes("icon: 'gitCompareArrows'") && nav.includes("icon: 'sparkles'")) pass('per-item icon mapping preserved');

@@ -606,7 +606,9 @@ function renderChrome() {
         <button type="button" class="ri-sidebar__rail-toggle" id="ri-sidebar-width-toggle" aria-pressed="false" aria-label="Collapse sidebar" title="Collapse sidebar">
           <span class="ri-sidebar__rail-toggle-icons" aria-hidden="true"></span>
         </button>
-        <nav class="ri-sidebar__nav" data-route-key="">${renderSidebarNav('dashboard', readCollapsedSectionSet())}</nav>
+        <div class="ri-sidebar__scroll">
+          <nav class="ri-sidebar__nav" data-route-key="">${renderSidebarNav('dashboard', readCollapsedSectionSet())}</nav>
+        </div>
       </aside>
       <div class="ri-layout__workspace">
         <main class="ri-main" id="ri-main"></main>
