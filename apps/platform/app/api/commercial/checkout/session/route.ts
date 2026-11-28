@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth/session';
-import { requireOrganisation } from '@/lib/auth/require-organisation';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { isCommercialPlatformEnabled } from '@/lib/commercial/config';
 import { getPlan, resolvePriceId } from '@/lib/commercial/stripe-catalogue';

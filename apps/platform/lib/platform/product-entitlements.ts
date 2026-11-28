@@ -59,7 +59,7 @@ export async function loadOrganisationProductEntitlements(
     .maybeSingle();
   if (error) throw new Error(error.message);
 
-  let entitled = parseEntitlements(data?.product_entitlements);
+  const entitled = parseEntitlements(data?.product_entitlements);
 
   const { data: commercial } = await supabase
     .from('organisation_commercial')
