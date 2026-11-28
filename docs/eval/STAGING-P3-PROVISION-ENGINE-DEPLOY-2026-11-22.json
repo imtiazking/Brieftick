@@ -1,36 +1,32 @@
 {
-  "capturedAt": "2026-11-28T10:36:00.000Z",
-  "gitHead": "28bce41edcbebc9bf2d928b1a5e4905f5ea3e349",
-  "buildId": "from-candidate-reuse",
+  "capturedAt": "2026-11-28T12:16:53.609Z",
+  "gitHead": "d41abce612e75d95efb37445a7d4d4079c67d437",
+  "buildId": "d41abce612e75d95efb37445a7d4d4079c67d437",
   "vercelScope": "imis-projects-8e15dca0",
   "vercelProjectName": "forgeniq-platform-staging",
-  "previewDeploymentId": "dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C",
-  "previewUrl": "https://forgeniq-platform-staging-hdyqqq3uw-imis-projects-8e15dca0.vercel.app",
-  "deploymentId": "dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C",
+  "previewDeploymentId": "dpl_FB177rHsKSUfTfRKqjAvspc17239",
+  "previewUrl": "https://forgeniq-platform-staging-24gtsstmf-imis-projects-8e15dca0.vercel.app",
+  "deploymentId": "dpl_FB177rHsKSUfTfRKqjAvspc17239",
   "deploymentUrl": "https://staging-app.forgeniq.com",
   "alias": "https://staging-app.forgeniq.com",
   "candidateAlias": "https://candidate-staging.forgeniq.com",
-  "candidateDeploymentId": "dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C",
-  "protectedOfficialDeploymentId": "dpl_AeGwhGCEfGiyCLfNtnQKNStFvnDQ",
-  "officialDeploymentIdBeforePromotion": "dpl_AeGwhGCEfGiyCLfNtnQKNStFvnDQ",
+  "candidateDeploymentId": "dpl_FB177rHsKSUfTfRKqjAvspc17239",
+  "protectedOfficialDeploymentId": "dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C",
+  "officialDeploymentIdBeforePromotion": "dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C",
   "prePromotionAuth": {
-    "mode": "candidate-first-reuse",
+    "mode": "candidate-first",
     "host": "https://candidate-staging.forgeniq.com",
     "exitCode": 0,
-    "status": "PASS",
-    "note": "19/19 authenticated smoke after migration 20261128120000_organisation_product_entitlements"
+    "status": "PASS"
   },
   "postPromotionAuth": {
     "host": "https://staging-app.forgeniq.com",
     "exitCode": 0,
-    "status": "PASS",
-    "note": "19/19 authenticated smoke on official alias"
+    "status": "PASS"
   },
   "promoted": true,
-  "promotionMechanism": "vercel_alias_reused_validated_candidate",
-  "rootCauseResolved": "missing organisations.product_entitlements column caused /api/ri-lab/session HTTP 500 (not expired Clerk sessions)",
-  "hostedStandaloneRcUat": "docs/uat/evidence/standalone-rc-2026-11-28/RESULT.json",
+  "promotionMechanism": "vercel_alias_to_validated_preview",
   "businessUatApproved": false,
   "productionReleaseAuthorised": false,
-  "note": "Official staging promoted without new Vercel build; candidate validated at 28bce41."
+  "note": "Candidate validated before promotion when DNS is ready; otherwise promote-verify with post-promotion auth and rollback. Not a production tenant."
 }

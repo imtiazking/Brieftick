@@ -76,9 +76,8 @@ Legacy staging orgs: `entitlement_source = legacy_default`, commercial rows back
 |-------|--------|
 | Required env | `FORGENIQ_COMMERCIAL_ENABLED=1`, `STRIPE_SECRET_KEY` (test), `STRIPE_WEBHOOK_SECRET`, `STRIPE_TEST_PRICE_*` |
 | Deploy | Run after commit; candidate-first + auth smoke |
-| Prior official | `dpl_4jW3Rsq8SWJYt1YjLcrNZVgp3K8C` @ `28bce41` |
-
-*(Update this section with post-deploy `dpl_*` and Git SHA after `phase85h` completes.)*
+| Official | **`dpl_FB177rHsKSUfTfRKqjAvspc17239`** @ **`d41abce`** → `staging-app.forgeniq.com` |
+| Auth smoke | **19/19** ×2 (candidate + official) |
 
 ---
 
@@ -111,4 +110,5 @@ Legacy staging orgs: `entitlement_source = legacy_default`, commercial rows back
 
 ## 10. Git
 
-*(Record commit SHA after commercial tranche commit.)*
+**`76f7f60`** — commercial platform implementation  
+**`d41abce`** — build fix + staged official deploy
