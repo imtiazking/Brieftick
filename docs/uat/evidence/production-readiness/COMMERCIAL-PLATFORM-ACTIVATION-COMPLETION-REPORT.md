@@ -107,9 +107,10 @@ None new for activation scope. Prior **ORG-ADMIN-API** harness false-negative fi
 | Item | Value |
 |------|--------|
 | Implementation Git (accepted) | `d41abce` |
-| Official deployment (accepted) | `dpl_FB177rHsKSUfTfRKqjAvspc17239` |
-| Activation commits | UAT harness + provision script + this report (pending commit) |
-| Redeploy | In progress / optional — commercial flag active on project (API verified **COMMERCIAL-ENABLED PASS**) |
+| Activation Git | **`0333764`** (UAT harness + Stripe provision script + this report) |
+| Official deployment (post-activation redeploy) | **`dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq`** @ `b711b7b` → `staging-app.forgeniq.com` |
+| Prior official | `dpl_FB177rHsKSUfTfRKqjAvspc17239` |
+| Auth smoke (redeploy) | **19/19** ×2 |
 
 ---
 
