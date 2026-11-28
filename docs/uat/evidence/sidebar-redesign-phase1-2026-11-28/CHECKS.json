@@ -1,0 +1,9 @@
+{
+  "base": "http://127.0.0.1:58272/design-lab/regulatory-intelligence/index.html",
+  "checks": {
+    "railToggle": true,
+    "iconStroke": true,
+    "labelsHiddenCollapsed": true
+  },
+  "at": "2026-11-28T23:02:04.069Z"
+}

@@ -1,6 +1,7 @@
 /**
  * Persisted Design Lab sidebar mode and section collapse state.
  */
+import { navRailToggleChevrons } from './nav-icons.js';
 
 export const NAV_MODE_KEY = 'forgeniq-ri-sidebar-mode';
 export const NAV_SECTIONS_KEY = 'forgeniq-ri-sidebar-sections';
@@ -49,11 +50,13 @@ export function applyNavMode(mode = readNavMode()) {
   }
   if (widthToggle) {
     widthToggle.hidden = safe === 'hidden';
-    widthToggle.setAttribute(
-      'aria-label',
-      safe === 'collapsed' ? 'Expand sidebar labels' : 'Collapse sidebar to icons',
-    );
-    widthToggle.setAttribute('aria-pressed', safe === 'collapsed' ? 'true' : 'false');
+    const collapsed = safe === 'collapsed';
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    widthToggle.setAttribute('aria-label', label);
+    widthToggle.setAttribute('title', label);
+    widthToggle.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+    const iconHost = widthToggle.querySelector('.ri-sidebar__rail-toggle-icons');
+    if (iconHost) iconHost.innerHTML = navRailToggleChevrons(collapsed);
   }
 }
 

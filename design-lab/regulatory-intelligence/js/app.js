@@ -603,11 +603,9 @@ function renderChrome() {
     </header>
     <div class="ri-layout" id="ri-layout">
       <aside class="ri-sidebar" id="ri-sidebar" aria-label="Regulatory Intelligence navigation">
-        <div class="ri-sidebar__toolbar">
-          <button type="button" class="ri-sidebar__width-toggle" id="ri-sidebar-width-toggle" aria-pressed="false" aria-label="Collapse sidebar to icons">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4 13 10 7 16V4Z"/></svg>
-          </button>
-        </div>
+        <button type="button" class="ri-sidebar__rail-toggle" id="ri-sidebar-width-toggle" aria-pressed="false" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <span class="ri-sidebar__rail-toggle-icons" aria-hidden="true"></span>
+        </button>
         <nav class="ri-sidebar__nav" data-route-key="">${renderSidebarNav('dashboard', readCollapsedSectionSet())}</nav>
       </aside>
       <div class="ri-layout__workspace">
