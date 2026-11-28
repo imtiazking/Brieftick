@@ -15,6 +15,16 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Programme | **Commercial platform** tranche may proceed; **RI / Ask RI / FC / KYC on hold**. |
 | Docs commit | **`857b075`** — promote evidence, migration manifest, hosted UAT harness fix |
 
+## 2026-11-28 — Commercial platform activation
+
+| Item | Outcome |
+|---|---|
+| Vercel | `FORGENIQ_COMMERCIAL_ENABLED=1` on `forgeniq-platform-staging` (Production) |
+| Stripe | MCP auth declined; no staging Stripe secrets — checkout UAT **BLOCKED** |
+| Hosted UAT | `commercial-activation-2026-11-28/RESULT.json` — enabled APIs PASS; payment lifecycle BLOCKED |
+| Script | `provision-stripe-test-catalogue.mjs` ready for sk_test |
+| Report | `COMMERCIAL-PLATFORM-ACTIVATION-COMPLETION-REPORT.md` |
+
 ## 2026-11-28 — Commercial platform implementation (CP-0→CP-3)
 
 | Item | Outcome |

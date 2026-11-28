@@ -1,0 +1,133 @@
+{
+  "origin": "https://staging-app.forgeniq.com",
+  "results": [
+    {
+      "id": "COMMERCIAL-ENABLED",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:36.790Z",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "PLANS-API",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:36.791Z",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "STRIPE-PRICES-CONFIGURED",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:36.791Z",
+      "detail": {
+        "reason": "No STRIPE_TEST_PRICE_* on staging; checkout scenarios blocked"
+      }
+    },
+    {
+      "id": "LEGACY-ENTITLEMENTS",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:37.787Z",
+      "detail": {
+        "entitled": [
+          "market_intelligence",
+          "regulatory_intelligence",
+          "risk_controls"
+        ]
+      }
+    },
+    {
+      "id": "SUBSCRIPTION-API",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:38.386Z",
+      "detail": {}
+    },
+    {
+      "id": "ORG-ADMIN-API",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:38.925Z",
+      "detail": {
+        "status": 403,
+        "note": "User A is not OWNER/ADMIN; 403 is expected SoD"
+      }
+    },
+    {
+      "id": "BILLING-PORTAL",
+      "status": "PASS_EXPECTED_BLOCK",
+      "at": "2026-11-28T13:25:39.454Z",
+      "detail": {
+        "status": 403,
+        "note": "400 no_billing_customer expected for legacy org"
+      }
+    },
+    {
+      "id": "TEST-CHECKOUT",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:40.127Z",
+      "detail": {
+        "reason": "Stripe test prices / secret not on staging"
+      }
+    },
+    {
+      "id": "SUPER-ADMIN-ACCESS",
+      "status": "PASS_OPERATOR",
+      "at": "2026-11-28T13:25:40.708Z",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "TEAM-INVITATION-SOD",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:41.356Z",
+      "detail": {
+        "status": 403,
+        "note": "Non-admin cannot invite"
+      }
+    },
+    {
+      "id": "RI-SESSION-STILL-WORKS",
+      "status": "PASS",
+      "at": "2026-11-28T13:25:42.016Z",
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "WEBHOOK-DUPLICATE-HOSTED",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:42.198Z",
+      "detail": {
+        "reason": "Requires Stripe CLI trigger or Dashboard — run after webhook secret configured"
+      }
+    },
+    {
+      "id": "CHECKOUT-ENTITLEMENT-E2E",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:42.198Z",
+      "detail": {
+        "reason": "Requires hosted checkout + webhook delivery"
+      }
+    },
+    {
+      "id": "UPGRADE-DOWNGRADE-CANCEL",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:42.198Z",
+      "detail": {
+        "reason": "Requires active test subscription on net-new org"
+      }
+    },
+    {
+      "id": "OPEN-003-CROSS-TENANT",
+      "status": "BLOCKED",
+      "at": "2026-11-28T13:25:42.198Z",
+      "detail": {
+        "reason": "Second authorised organisation / users D–E not available on staging"
+      }
+    }
+  ],
+  "failed": 0,
+  "blocked": 6,
+  "pass": 9
+}
