@@ -167,7 +167,8 @@ export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
         ? `<div class="ri-dash-c1-grid__chrome" data-c1-grid-chrome>
         <button type="button" class="ri-dash-c1-grid__handle" data-c1-drag-handle draggable="true" aria-label="Drag ${esc(rendered.ariaLabel)}">⠿</button>
         <button type="button" class="ri-dash-c1-grid__remove" data-c1-remove-widget aria-label="Remove ${esc(rendered.ariaLabel)}">×</button>
-        <button type="button" class="ri-dash-c1-grid__resize" data-c1-resize-widget aria-label="Resize ${esc(rendered.ariaLabel)}"></button>
+        <button type="button" class="ri-dash-c1-grid__resize" data-c1-resize-widget aria-label="Resize width ${esc(rendered.ariaLabel)}"></button>
+        <button type="button" class="ri-dash-c1-grid__resize ri-dash-c1-grid__resize--row" data-c1-resize-row aria-label="Resize height ${esc(rendered.ariaLabel)}">↕</button>
       </div>`
         : '';
       return `<div class="ri-dash-c1-grid__item" data-c1-layout-id="${esc(item.id)}" data-c1-widget-key="${esc(item.widgetKey)}" style="${style}" tabindex="${editing ? '0' : '-1'}">

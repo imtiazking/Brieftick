@@ -8,6 +8,8 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Scope | Eight fixed journey KPIs; customise mode; 12-column workspace; widget library rail; localStorage layout scoped by org+user |
 | Tests | `acceptance-design-lab-dashboard-phase2.mjs` PASS; `hosted-concept1-customize.mjs` |
+| Commit | `bad746b` (+ fixes `1841569`, `e9c88ea` for customise handler binding) |
+| Candidate | `dpl_vex2zF2Bc4m72DRXHpGLRJ9KPcF9` @ `bad746b` — follow-up deploy for `e9c88ea` recommended |
 | Deploy | Candidate only — await visual approval |
 
 ## 2026-11-29 — Concept 1 row 4 intelligence panels (candidate, visual approval pending)

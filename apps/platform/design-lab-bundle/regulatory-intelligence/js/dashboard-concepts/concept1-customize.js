@@ -21,7 +21,34 @@ import { navRailToggleChevrons } from '../nav-icons.js';
 
 let draftLayout = null;
 let snapshotLayout = null;
+let snapshotCarousel = null;
 let editing = false;
+
+const CAROUSEL_PREFIX = 'forgeniq-c1-carousel-';
+
+function readAllCarouselPrefs() {
+  const snap = {};
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(CAROUSEL_PREFIX)) snap[k] = localStorage.getItem(k);
+    }
+  } catch {
+    /* private mode */
+  }
+  return snap;
+}
+
+function writeCarouselPrefs(snap) {
+  try {
+    Object.entries(snap).forEach(([k, v]) => {
+      if (v == null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    });
+  } catch {
+    /* ignore */
+  }
+}
 
 function activeLayout() {
   return draftLayout || readConcept1LayoutPrefs() || defaultConcept1Layout();
@@ -80,6 +107,7 @@ function applyLibraryWidth(collapsed) {
   document.documentElement.dataset.c1WidgetLib = collapsed ? 'collapsed' : 'expanded';
   writeWidgetLibraryCollapsed(collapsed);
   const lib = document.querySelector('[data-c1-widget-lib]');
+  lib?.classList.toggle('ri-dash-c1-widget-lib--collapsed', collapsed);
   const toggle = lib?.querySelector('[data-c1-lib-toggle]');
   if (toggle) {
     const iconHost = toggle.querySelector('[data-c1-lib-toggle-icons]');
@@ -106,8 +134,8 @@ function renderLibrary(layout) {
       .map((w) => {
         const present = onDashboard.has(w.key) || (w.kind === 'panel' && panelOnce.has(w.key));
         const disabled = present || !canAddWidget(layout, w.key);
-        return `<li class="ri-dash-c1-lib__widget${present ? ' ri-dash-c1-lib__widget--on' : ''}" data-c1-lib-widget="${esc(w.key)}">
-          <span class="ri-dash-c1-lib__widget-icon">${catalogIcon(w)}</span>
+        return `<li class="ri-dash-c1-lib__widget${present ? ' ri-dash-c1-lib__widget--on' : ''}" data-c1-lib-widget="${esc(w.key)}" title="${esc(w.label)}">
+          <span class="ri-dash-c1-lib__widget-icon" title="${esc(w.label)}" data-c1-lib-drag="${esc(w.key)}" draggable="${disabled ? 'false' : 'true'}">${catalogIcon(w)}</span>
           <span class="ri-dash-c1-lib__widget-copy">
             <span class="ri-dash-c1-lib__widget-name">${esc(w.label)}</span>
             <span class="ri-dash-c1-lib__widget-desc">${esc(w.desc)}</span>
@@ -163,6 +191,7 @@ function paintWorkspace() {
 }
 
 function enterEditMode() {
+  snapshotCarousel = readAllCarouselPrefs();
   snapshotLayout = JSON.parse(JSON.stringify(readConcept1LayoutPrefs() || defaultConcept1Layout()));
   draftLayout = JSON.parse(JSON.stringify(snapshotLayout));
   editing = true;
@@ -173,9 +202,14 @@ function enterEditMode() {
 function exitEditMode(discard) {
   editing = false;
   setEditDataset(false);
-  if (!discard && draftLayout) writeConcept1LayoutPrefs(draftLayout);
+  if (discard) {
+    if (snapshotCarousel) writeCarouselPrefs(snapshotCarousel);
+  } else if (draftLayout) {
+    writeConcept1LayoutPrefs(draftLayout);
+  }
   draftLayout = null;
   snapshotLayout = null;
+  snapshotCarousel = null;
   paintWorkspace();
 }
 
@@ -244,6 +278,14 @@ function bindChrome() {
       const idx = seq.indexOf(it.colSpan || 4);
       it.colSpan = seq[(idx + 1) % seq.length];
       if (it.col + it.colSpan - 1 > 12) it.col = Math.max(1, 12 - it.colSpan + 1);
+      paintWorkspace();
+    } else if (ev.target.closest('[data-c1-resize-row]')) {
+      const itemEl = ev.target.closest('[data-c1-layout-id]');
+      const id = itemEl?.getAttribute('data-c1-layout-id');
+      const it = draftLayout?.items.find((x) => x.id === id);
+      if (!it) return;
+      const next = Math.min(3, Math.max(1, (it.rowSpan || 1) + 1));
+      it.rowSpan = next > 2 ? 1 : next;
       paintWorkspace();
     }
   });

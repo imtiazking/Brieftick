@@ -488,6 +488,24 @@ html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspa
 .ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__add {
   display: none;
 }
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__drag {
+  display: none;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding: 10px 4px;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon {
+  cursor: grab;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon:active {
+  cursor: grabbing;
+}
+.ri-dash-c1-grid__resize--row {
+  margin-left: 0;
+  font-size: 11px;
+}
 .ri-dash-c1-widget-lib__scroll {
   overflow: auto;
   flex: 1;
