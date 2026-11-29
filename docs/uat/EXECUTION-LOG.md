@@ -8,6 +8,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Scope | Panel only — ~85% charcoal glass fill, 28px blur retained; notify list scroll uses sidebar 4px thumb pattern |
 | Unchanged | Bell, data, header/sidebar/dashboard glass, carousels |
+| Hosted | Candidate `dpl_GrrL2ek4axn8gXiUTSCng2BF4RLK` @ `a8533b2` |
 
 ## 2026-11-29 — Concept 1 notification bell (candidate, visual approval pending)
 
