@@ -2,6 +2,13 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-29 — Concept 1 notification panel opacity + scrollbar (candidate)
+
+| Item | Outcome |
+|---|---|
+| Scope | Panel only — ~85% charcoal glass fill, 28px blur retained; notify list scroll uses sidebar 4px thumb pattern |
+| Unchanged | Bell, data, header/sidebar/dashboard glass, carousels |
+
 ## 2026-11-29 — Concept 1 notification bell (candidate, visual approval pending)
 
 | Item | Outcome |
