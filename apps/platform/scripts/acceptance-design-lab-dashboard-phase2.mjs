@@ -53,5 +53,9 @@ else failMsg('concept module');
 if (existsSync(join(bundle, 'js', 'dashboard-concepts', 'index.js'))) pass('bundle sync');
 else failMsg('bundle sync');
 
+const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
+if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');
+else failMsg('connectivity gate');
+
 console.log(`acceptance-design-lab-dashboard-phase2: ${fail ? 'FAIL' : 'PASS'}`);
 process.exit(fail ? 1 : 0);

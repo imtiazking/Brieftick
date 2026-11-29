@@ -40,10 +40,17 @@ export function shouldBlockLabViewsForConnectivity(state) {
 }
 
 /** Admin platform remains reachable for org selection and retry while reconnecting. */
+function isDashboardConceptsPreviewRoute(normalized) {
+  return normalized === '/dashboard-concepts' || normalized.startsWith('/dashboard-concepts/');
+}
+
 export function connectivityGateAllowsRoute(state, route) {
   if (!shouldBlockLabViewsForConnectivity(state)) return true;
   const mode = labConnectivityMode(state);
   const normalized = route.startsWith('/') ? route : `/${route}`;
+  if (isDashboardConceptsPreviewRoute(normalized)) {
+    return true;
+  }
   const adminAllowed =
     mode === 'connected_error' ||
     mode === 'org_selection_required' ||
