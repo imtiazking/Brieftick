@@ -80,6 +80,12 @@ const bellCss = readFileSync(join(lab, 'css', 'dashboard-concepts.css'), 'utf8')
 if (bellCss.includes('.ri-dash-c1-notify__bell') && bellCss.includes('#c1-chrome-notifications')) {
   pass('concept1 notification bell scoped CSS');
 } else failMsg('concept1 notification bell CSS');
+const renderJs2 = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept1-render.js'), 'utf8');
+if (renderJs2.includes('concept1Row4') && existsSync(join(lab, 'js', 'dashboard-concepts', 'concept1-row4-data.js'))) {
+  pass('concept1 row4 intelligence panels');
+} else failMsg('concept1 row4');
+if (bellCss.includes('ri-dash-c1__row--intel')) pass('concept1 row4 layout CSS');
+else failMsg('concept1 row4 layout CSS');
 
 const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');

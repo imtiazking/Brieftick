@@ -16,6 +16,7 @@ import {
   concept1KpiRow,
   concept1Row2,
   concept1Row3,
+  concept1Row4,
 } from './concept1-render.js';
 
 function shell(conceptId, title, body) {
@@ -27,7 +28,8 @@ export function layoutConcept1(m) {
   const body = `${concept1Header(m)}
     ${concept1KpiRow(m)}
     ${concept1Row2(m)}
-    ${concept1Row3(m)}`;
+    ${concept1Row3(m)}
+    ${concept1Row4(m)}`;
   return shell(1, 'Concept 1 — Premium Regulatory Command Centre', body);
 }
 

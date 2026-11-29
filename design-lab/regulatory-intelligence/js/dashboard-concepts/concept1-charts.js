@@ -225,3 +225,70 @@ export function renderConcept1LineSeries(points, { footnote, ariaLabel }) {
     ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
   </div>`;
 }
+
+export function renderConcept1ToneHBoxChart(rows, { footnote, ariaLabel }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  const items = rows
+    .map((r) => {
+      const tone = r.tone && /^[a-z]+$/.test(r.tone) ? ` ri-dash-c1-hbar__track--${r.tone}` : '';
+      return `<div class="ri-dash-c1-hbar__row">
+        <span class="ri-dash-c1-hbar__label">${esc(r.label)}</span>
+        <div class="ri-dash-c1-hbar__track${tone}" title="${esc(r.label)}: ${r.value}"><i style="width:${Math.round((r.value / max) * 100)}%"></i></div>
+        <span class="ri-dash-c1-hbar__val">${esc(String(r.value))}</span>
+      </div>`;
+    })
+    .join('');
+  return `<div class="ri-dash-c1-hbar ri-dash-c1-hbar--tone" role="img" aria-label="${esc(ariaLabel || 'Status chart')}">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+}
+
+export function renderConcept1RankedList(items, { footnote, ariaLabel }) {
+  if (!items.length) {
+    return renderConcept1Unavailable({
+      title: ariaLabel || 'Ranked view',
+      message: 'No ranked items in the current catalogue or register view.',
+      demo: false,
+    });
+  }
+  const max = Math.max(1, ...items.map((i) => i.value));
+  const rows = items
+    .map((item, idx) => {
+      const tone = item.tone && /^[a-z]+$/.test(item.tone) ? ` ri-dash-c1-ranked__bar--${item.tone}` : '';
+      const inner = item.href
+        ? `<a class="ri-dash-c1-ranked__label" href="${esc(item.href)}">${esc(item.label)}</a>`
+        : `<span class="ri-dash-c1-ranked__label">${esc(item.label)}</span>`;
+      return `<li class="ri-dash-c1-ranked__row">
+        <span class="ri-dash-c1-ranked__rank">${idx + 1}</span>
+        ${inner}
+        <div class="ri-dash-c1-ranked__bar${tone}"><i style="width:${Math.round((item.value / max) * 100)}%"></i></div>
+        <span class="ri-dash-c1-ranked__val">${esc(String(item.value))}</span>
+      </li>`;
+    })
+    .join('');
+  return `<ol class="ri-dash-c1-ranked" role="img" aria-label="${esc(ariaLabel || 'Ranked list')}">${rows}</ol>${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}`;
+}
+
+export function renderConcept1RiskHeatmap(cells, { footnote, ariaLabel }) {
+  const size = 5;
+  const flat = cells.flat();
+  const max = Math.max(1, ...flat);
+  const header = ['', 'I1', 'I2', 'I3', 'I4', 'I5']
+    .map((h) => `<span class="ri-dash-c1-heat__colhead">${esc(h)}</span>`)
+    .join('');
+  const rows = [];
+  for (let l = size - 1; l >= 0; l -= 1) {
+    const cellsHtml = cells[l]
+      .map((n, i) => {
+        const intensity = n / max;
+        const tone = intensity > 0.75 ? 'red' : intensity > 0.45 ? 'orange' : intensity > 0.2 ? 'amber' : n > 0 ? 'emerald' : 'none';
+        return `<span class="ri-dash-c1-heat__cell ri-dash-c1-heat__cell--${tone}" title="Likelihood ${l + 1}, Impact ${i + 1}: ${n}">${n > 0 ? esc(String(n)) : ''}</span>`;
+      })
+      .join('');
+    rows.push(`<div class="ri-dash-c1-heat__row"><span class="ri-dash-c1-heat__rowhead">L${l + 1}</span>${cellsHtml}</div>`);
+  }
+  return `<div class="ri-dash-c1-heat" role="img" aria-label="${esc(ariaLabel || 'Risk heatmap')}">
+    <div class="ri-dash-c1-heat__head">${header}</div>
+    ${rows.join('')}
+    <p class="ri-dash-c1-heat__legend"><span>Likelihood ↑</span><span>Impact →</span></p>
+    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+  </div>`;
+}

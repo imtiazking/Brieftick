@@ -8,6 +8,11 @@ import {
   buildCoverageCarouselSlides,
   renderConcept1Carousel,
 } from './concept1-carousel-data.js';
+import {
+  buildHotspotsCarouselSlides,
+  buildRiskMatrixCarouselSlides,
+  buildEmergingCarouselSlides,
+} from './concept1-row4-data.js';
 
 const PLATFORM_TAGLINE = 'Regulatory Intelligence — know what changed, understand what it means, prove what you did.';
 
@@ -96,6 +101,36 @@ export function concept1Row3(m) {
         <p class="ri-dash-c1-panel__sub">Integrated monthly view</p>
       </header>
       ${renderConcept1MonthCalendar(m)}
+    </section>
+  </div>`;
+}
+
+export function concept1Row4(m) {
+  const hotspotSlides = buildHotspotsCarouselSlides(m);
+  const riskSlides = buildRiskMatrixCarouselSlides(m);
+  const emergingSlides = buildEmergingCarouselSlides(m);
+
+  return `<div class="ri-dash-c1__row ri-dash-c1__row--intel">
+    <section class="ri-dash-c1-panel ri-dash-c1-panel--hotspots">
+      <header class="ri-dash-c1-panel__head">
+        <h2 class="ri-dash-c1-serif">Regulatory hotspots</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(hotspotSlides[0].sub)}</p>
+      </header>
+      ${renderConcept1Carousel('hotspots', hotspotSlides)}
+    </section>
+    <section class="ri-dash-c1-panel ri-dash-c1-panel--risk-matrix">
+      <header class="ri-dash-c1-panel__head">
+        <h2 class="ri-dash-c1-serif">Risk heatmap</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(riskSlides[0].sub)}</p>
+      </header>
+      ${renderConcept1Carousel('risk-matrix', riskSlides)}
+    </section>
+    <section class="ri-dash-c1-panel ri-dash-c1-panel--emerging">
+      <header class="ri-dash-c1-panel__head">
+        <h2 class="ri-dash-c1-serif">Emerging regulatory themes</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(emergingSlides[0].sub)}</p>
+      </header>
+      ${renderConcept1Carousel('emerging', emergingSlides)}
     </section>
   </div>`;
 }

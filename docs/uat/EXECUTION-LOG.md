@@ -2,6 +2,14 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-29 — Concept 1 row 4 intelligence panels (candidate, visual approval pending)
+
+| Item | Outcome |
+|---|---|
+| Scope | Fourth row only — Regulatory Hotspots, Risk heatmap, Emerging themes; 4 carousel views each; existing rows unchanged |
+| Data | Catalogue/register aggregations; explicit unavailable for 5×5 heatmap without likelihood/impact, watchlist preview, connected deadlines register |
+| Hosted | Candidate deploy + `hosted-concept1-row4.mjs` |
+
 ## 2026-11-29 — Concept 1 notification panel opacity + scrollbar (candidate)
 
 | Item | Outcome |
