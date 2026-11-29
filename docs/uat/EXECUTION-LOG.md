@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-29 — Concept 1 graph carousels (candidate, visual approval pending)
+
+| Item | Outcome |
+|---|---|
+| Scope | Three analytics panels only — chevrons, dots, select, swipe, keyboard, `localStorage` per panel; glass tokens unchanged (`0.06` / `0.16` / `0.10`, 28px blur) |
+| Data | Catalogue/register aggregations only; unavailable states where no API time-series or unloaded registers (e.g. connected obligation trend, remediation in connected mode) |
+| Local | `acceptance-design-lab-dashboard-phase2.mjs` PASS; bundle sync 234 modules |
+| Hosted | Candidate deploy + `hosted-concept1-carousel-chrome-compare.mjs` before/after evidence |
+| Promote | **Not** promoted to official staging or production — await explicit visual approval |
+
 ## 2026-11-28 — Staging promote unblock (R&C @ `28bce41`)
 
 | Item | Outcome |
@@ -1231,6 +1241,92 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Commit | `933c7a4` |
 | Evidence | `dashboard-phase2-2026-11-29/` screenshots; `UI-REDESIGN-PHASE2-DASHBOARD-EXPLORATION.md` |
 | Deploy | Candidate `dpl_C6R1pMhsNLNfzVjsNHmTSqYJAxtC` @ `3866ffe`; hosted **6/6 PASS** |
+
+## 2026-11-29 — Concept 1 glass header (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | `.ri-shell-header` glass matches sidebar material; body ambient for header backdrop — Concept 1 scoped |
+| Commit | `ad36ac4` |
+| Deploy | **CANDIDATE_ONLY** `dpl_ENTvvPo9jiAzLqZwkpTQZvZQ6p2g` |
+| Evidence | `dashboard-phase2-concept1-header-glass-2026-11-29/` |
+
+## 2026-11-29 — Concept 1 glass sidebar (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Concept 1–scoped glass sidebar + shared layout ambient; `ri.css` unchanged |
+| Commit | `195c620` |
+| Deploy | **CANDIDATE_ONLY** `dpl_GwRYX1yvDcsze9AsELDfJAfZrXmf` |
+| Evidence | `dashboard-phase2-concept1-sidebar-glass-2026-11-29/` |
+| Gate | Awaiting user visual approval |
+
+## 2026-11-29 — Concept 1 structural glass (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Removed `::before` under panels; lighter sheen + drop shadow; 12%/22% opacity, `#ri-main` ambient unchanged |
+| Commits | `7907738` + bundle restore `f0d653c` |
+| Deploy | **CANDIDATE_ONLY** `dpl_C8GVjJpDR9d9n8CY5kZyhSfuc8dk` |
+| Evidence | `dashboard-phase2-concept1-glass-structural-2026-11-29/` BEFORE + AFTER PNGs |
+| Gate | Awaiting user visual approval |
+
+## 2026-11-29 — Concept 1 glass opacity A/B (diagnostic, no CSS ship)
+
+| Item | Outcome |
+|---|---|
+| Work | Playwright computed-style audit + injected 0% / 6% / 12% on candidate; **no permanent CSS change** |
+| Evidence | `dashboard-phase2-concept1-glass-opacity-2026-11-29/` (`GLASS-OPACITY-COMPARE.json`, 3 PNGs) |
+| Script | `apps/platform/scripts/eval/hosted-dashboard-concept1-glass-opacity-compare.mjs` |
+| Gate | User to pick final opacity + structural glass fixes after visual review |
+
+## 2026-11-29 — Concept 1 ambient glass backdrop (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Layered navy/teal/charcoal workspace gradients; concept `::before` ambient sheen; flatter panel fills (12%/22% unchanged); softer internal card gradients |
+| Commit | `22e4db6` |
+| Deploy | **CANDIDATE_ONLY** `dpl_CzefoP69t9DBo3RTmG3puDWDkvqL` @ `22e4db6` (1st deploy auth flake; retry PASS) |
+| Gate | Awaiting user visual approval |
+
+## 2026-11-29 — Concept 1 glass transparency v4 (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Panel fill 12%, hover fill 22% only (`--c1-glass-bg` / `--c1-glass-bg-hover`) |
+| Commit | `d788ceb` |
+| Deploy | **CANDIDATE_ONLY** `dpl_49xQeLDYuM3yXTbf6k2Bo8JPZXpg` @ `d788ceb` |
+| Gate | Awaiting user visual approval |
+
+## 2026-11-29 — Concept 1 glass transparency v3 (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Panel fill 15%, hover fill 25%, border 0.06; blur 28px, reflections, gold hover unchanged — concept 1 CSS vars only |
+| Commit | `29f3d6e` |
+| Deploy | **CANDIDATE_ONLY** `dpl_AeK8VUY12Cx9ySdgEWfwb72iQjmp` @ `29f3d6e`; official unchanged |
+| Gate | Awaiting user visual approval |
+
+## 2026-11-29 — Concept 1 glass transparency v2 (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Outer concept shell transparent; workspace `#ri-main` navy gradient visible through KPI/panels; ~25% glass fill, `blur(28px) saturate(150%)`, vertical glass gradient, softer borders, lighter row hover + gold border — concept 1 CSS only |
+| Commit | `be26d65` |
+| Local | `sync-design-lab-bundle` + `acceptance-design-lab-dashboard-phase2` PASS |
+| Deploy | **CANDIDATE_ONLY** `dpl_6GwwBzf4VzVU99E8Ph4FRWHKLXAv` @ `be26d65`; official `dpl_42muYo7EF68TiggQYoX7CQFkd72E` not moved |
+| Evidence | `dashboard-phase2-concept1-2026-11-29/concept1-hosted-1920x1080.png`; `dashboard-phase2-concept1-glass-2026-11-29/` (refreshed hover set) |
+| Gate | Awaiting user visual approval — no official promote, no production |
+
+## 2026-11-29 — Concept 1 glass + hover (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | Frosted glass panels (`backdrop-filter`), 180ms gold-border hover on KPIs, chart panels, exposure/timeline/action/calendar rows — CSS scoped to concept 1 |
+| Commit | `8cf1a44` |
+| Deploy | Candidate `CANDIDATE_ONLY` `dpl_14ViwTqmDp1HcXmf1MfWg2j7Rrmo` @ `8cf1a44`; official unchanged |
+| Evidence | `dashboard-phase2-concept1-glass-2026-11-29/` (normal + hovered PNGs, `HOVER-EVIDENCE.json`) |
+| Gate | Visual approval pending |
 
 ## 2026-11-29 — Concept 1 reference charts + layout (candidate)
 

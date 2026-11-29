@@ -53,6 +53,23 @@ else failMsg('concept module');
 if (existsSync(join(bundle, 'js', 'dashboard-concepts', 'index.js'))) pass('bundle sync');
 else failMsg('bundle sync');
 
+const carouselFiles = [
+  'js/dashboard-concepts/concept1-carousel.js',
+  'js/dashboard-concepts/concept1-carousel-data.js',
+];
+for (const rel of carouselFiles) {
+  if (existsSync(join(lab, rel)) && existsSync(join(bundle, rel))) pass(`concept1 carousel: ${rel}`);
+  else failMsg(`concept1 carousel sync: ${rel}`);
+}
+const conceptsCss = readFileSync(join(lab, 'css', 'dashboard-concepts.css'), 'utf8');
+if (conceptsCss.includes('ri-dash-c1-carousel__track') && conceptsCss.includes('--c1-glass-bg:')) {
+  pass('concept1 carousel CSS present without removing glass tokens');
+} else failMsg('concept1 carousel CSS / glass tokens');
+const renderJs = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept1-render.js'), 'utf8');
+if (renderJs.includes('renderConcept1Carousel') && renderJs.includes('Regulatory Intelligence')) {
+  pass('concept1 row2 wired to carousels');
+} else failMsg('concept1 row2 carousel wiring');
+
 const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');
 else failMsg('connectivity gate');

@@ -1,0 +1,472 @@
+/**
+ * Concept 1 carousel slide definitions — real catalogue/register data only.
+ */
+import { esc } from './data.js';
+import { getViewPublications, getState, scenarioFilter, computeDashboardStats } from '../store.js';
+import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
+import {
+  concept1MonthlySeries,
+  buildConcept1ObligationSegments,
+  buildConcept1ExposureRows,
+} from './concept1-metrics.js';
+import {
+  renderConcept1ComboChart,
+  renderConcept1ObligationDoughnut,
+  renderConcept1ExposureBars,
+  renderConcept1HBoxChart,
+  renderConcept1VBoxChart,
+  renderConcept1LineSeries,
+  renderConcept1Unavailable,
+} from './concept1-charts.js';
+import { proposedWidgetNote } from './partials.js';
+
+function countBy(items, keyFn) {
+  const map = new Map();
+  for (const it of items) {
+    const k = keyFn(it);
+    if (!k) continue;
+    map.set(k, (map.get(k) || 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 8);
+}
+
+function monthBuckets(items, dateFn, monthCount = 6) {
+  const anchor = new Date();
+  anchor.setUTCDate(1);
+  const months = [];
+  for (let i = monthCount - 1; i >= 0; i -= 1) {
+    const d = new Date(anchor);
+    d.setUTCMonth(anchor.getUTCMonth() - i);
+    const y = d.getUTCFullYear();
+    const mo = d.getUTCMonth();
+    months.push({
+      label: d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }),
+      y,
+      mo,
+      value: 0,
+    });
+  }
+  for (const it of items) {
+    const raw = dateFn(it);
+    if (!raw) continue;
+    const iso = String(raw).slice(0, 10);
+    const [cy, cm] = iso.split('-').map(Number);
+    const bucket = months.find((m) => m.y === cy && m.mo === cm - 1);
+    if (bucket) bucket.value += 1;
+  }
+  return months.map(({ label, value }) => ({ label, value }));
+}
+
+function aggregateSeverity(items, field = 'severity') {
+  const order = ['Critical', 'High', 'Medium', 'Low'];
+  const rows = countBy(items, (r) => r[field] || r.inherentRisk || r.residualRisk || 'Unrated');
+  rows.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+  return rows;
+}
+
+function statusRows(items, field = 'status') {
+  return countBy(items, (r) => r[field] || 'Unknown');
+}
+
+function demoFoot(m) {
+  return m.connected ? '' : 'Demonstration scenario data — labelled for layout review.';
+}
+
+export function buildIntelCarouselSlides(m) {
+  const pubs = getViewPublications();
+  const monthly = concept1MonthlySeries();
+  const trendFootnote = monthly.sparse
+    ? m.connected
+      ? 'Sparse timestamps in range — bars and line show zero counts from catalogue (not illustrative filler).'
+      : demoFoot(m)
+    : demoFoot(m);
+
+  const regulators = countBy(pubs, (p) => p.regulator || p.display?.regulator || p.metadata?.regulator);
+  const types = countBy(pubs, (p) => p.publicationType || p.display?.documentType || p.metadata?.documentType || 'Unspecified');
+
+  const consultMonths = monthBuckets(
+    pubs.filter((p) => p.consultationDeadline || p.display?.consultationDeadlineStructured),
+    (p) => p.consultationDeadline || p.display?.consultationDeadlineStructured,
+  );
+  const consultHasData = consultMonths.some((x) => x.value > 0);
+
+  const stats = m.stats || computeDashboardStats();
+  let obligationTrend = null;
+  if (!m.connected) {
+    const obls = scenarioFilter(getState().obligations || []);
+    obligationTrend = monthBuckets(obls, (o) => o.effectiveDate);
+  }
+
+  const iaRows = m.connected
+    ? [
+        { label: 'Impacts in review', value: m.tenantSummary?.impactsInReview ?? 0 },
+        { label: 'Pending approvals', value: m.tenantSummary?.pendingApprovals ?? 0 },
+      ]
+    : [
+        { label: 'Draft', value: stats.iaDraft ?? 0 },
+        { label: 'In review', value: stats.iaReview ?? 0 },
+        { label: 'Awaiting approval', value: stats.iaApproval ?? 0 },
+        { label: 'In flight', value: stats.impactAssessments ?? 0 },
+      ];
+
+  const slides = [
+    {
+      id: 'reg-change-trend',
+      title: 'Regulatory change trend',
+      sub: 'Six-month publication volume (bars) and regulatory change detections (line)',
+      body: renderConcept1ComboChart(monthly, {
+        barLegend: 'Publications (catalogue dates)',
+        lineLegend: 'Regulatory changes detected',
+        footnote: trendFootnote,
+      }),
+    },
+    {
+      id: 'pub-by-regulator',
+      title: 'Publications by regulator',
+      sub: 'Catalogue counts grouped by regulator field',
+      body:
+        regulators.length > 0
+          ? renderConcept1HBoxChart(regulators, {
+              ariaLabel: 'Publications by regulator',
+              footnote: m.connected ? 'Staging catalogue regulators from tenant view.' : demoFoot(m),
+            })
+          : renderConcept1Unavailable({
+              title: 'Publications by regulator',
+              message: 'No regulator labels on publications in the current catalogue view.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'pub-by-type',
+      title: 'Publications by type',
+      sub: 'Catalogue counts grouped by publication type',
+      body:
+        types.length > 0
+          ? renderConcept1ObligationDoughnut(
+              types.slice(0, 6).map((r, i) => ({
+                label: r.label,
+                value: r.value,
+                color: ['#10D99B', '#14B8A6', '#F5C451', '#FFBE45', '#94A3B8', '#EF6464'][i % 6],
+              })),
+              { footnote: m.connected ? 'Types from catalogue metadata.' : demoFoot(m) },
+            )
+          : renderConcept1Unavailable({
+              title: 'Publications by type',
+              message: 'Publication type is not populated on catalogue rows in this tenant view.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'obligation-trend',
+      title: 'Obligation trend',
+      sub: 'Effective dates by month (demonstration scenario only)',
+      body: obligationTrend
+        ? renderConcept1LineSeries(obligationTrend, {
+            ariaLabel: 'Obligation effective dates by month',
+            footnote: demoFoot(m),
+          })
+        : renderConcept1Unavailable({
+            title: 'Obligation trend',
+            message:
+              'Connected dashboard API exposes obligation counts only — no monthly obligation time-series is available on this surface.',
+            demo: false,
+          }),
+    },
+    {
+      id: 'consultation-deadlines',
+      title: 'Consultation deadlines',
+      sub: 'Structured consultation deadlines by month',
+      body: consultHasData
+        ? renderConcept1VBoxChart(consultMonths, {
+            ariaLabel: 'Consultation deadlines by month',
+            footnote: m.connected
+              ? 'Derived from consultationDeadline fields on catalogue publications.'
+              : demoFoot(m),
+          })
+        : renderConcept1Unavailable({
+            title: 'Consultation deadlines',
+            message:
+              'No structured consultation deadlines in catalogue for the selected window (distinct from zero consultations).',
+            demo: !m.connected,
+          }),
+    },
+    {
+      id: 'impact-assessments',
+      title: 'Regulatory impact assessments',
+      sub: 'Impact assessment workflow status',
+      body: renderConcept1HBoxChart(iaRows, {
+        ariaLabel: 'Impact assessment status',
+        footnote: m.connected ? 'Counts from connected dashboard summary.' : demoFoot(m),
+      }),
+    },
+  ];
+  return slides;
+}
+
+export function buildGrcCarouselSlides(m) {
+  const obligSegments = buildConcept1ObligationSegments(m);
+  const obligFootnote =
+    m.connected && obligSegments.every((s) => s.value === 0)
+      ? 'Tenant obligation breakdown unavailable as zero counts — doughnut reflects API summary fields only.'
+      : demoFoot(m);
+
+  const st = getState();
+  const cat = getConnectedCatalogue(st);
+  const risks = m.connected ? (cat.risks || []).filter((r) => r._connected !== false) : scenarioFilter(st.risks || []);
+  const controls = m.connected ? (cat.controls || []) : scenarioFilter(st.controls || []);
+  const findings = m.connected ? (cat.findings || []) : scenarioFilter(st.assuranceFindings || st.findings || []);
+  const assurance = m.connected ? (cat.assuranceReviews || []) : scenarioFilter(st.assuranceReviews || []);
+  const actions = scenarioFilter(st.actions || []);
+
+  const slides = [
+    {
+      id: 'obligation-status',
+      title: 'Obligation status',
+      sub: 'Portfolio distribution · centre total',
+      body: renderConcept1ObligationDoughnut(obligSegments, { footnote: obligFootnote }),
+    },
+    {
+      id: 'risk-distribution',
+      title: 'Risk distribution',
+      sub: 'Severity breakdown from register rows',
+      body:
+        risks.length > 0
+          ? renderConcept1HBoxChart(aggregateSeverity(risks), {
+              ariaLabel: 'Risk severity distribution',
+              footnote: m.connected ? 'Connected risks register.' : demoFoot(m),
+            })
+          : renderConcept1Unavailable({
+              title: 'Risk distribution',
+              message: m.connected
+                ? 'Risks summary count is available but severity breakdown requires loaded register rows.'
+                : 'No scenario risks in the active demonstration portfolio.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'control-effectiveness',
+      title: 'Control effectiveness',
+      sub: 'Assessment results from control register',
+      body:
+        controls.length > 0
+          ? renderConcept1HBoxChart(countBy(controls, (c) => c.effectiveness || c.testingStatus || 'Unrated'), {
+              ariaLabel: 'Control effectiveness',
+              footnote: m.connected ? 'Connected controls register.' : demoFoot(m),
+            })
+          : renderConcept1Unavailable({
+              title: 'Control effectiveness',
+              message: 'Control effectiveness breakdown not available — only aggregate controls count on connected dashboard.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'assurance-results',
+      title: 'Assurance results',
+      sub: 'Passed, failed and pending assurance reviews',
+      body:
+        assurance.length > 0
+          ? renderConcept1HBoxChart(statusRows(assurance, 'outcome'), {
+              ariaLabel: 'Assurance results',
+              footnote: m.connected ? 'Connected assurance reviews.' : demoFoot(m),
+            })
+          : renderConcept1Unavailable({
+              title: 'Assurance results',
+              message: 'Assurance outcome distribution is not exposed on the dashboard API for this tenant.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'remediation-status',
+      title: 'Remediation status',
+      sub: 'Remediation and action status distribution',
+      body:
+        actions.length > 0
+          ? renderConcept1HBoxChart(statusRows(actions), {
+              ariaLabel: 'Remediation status',
+              footnote: demoFoot(m),
+            })
+          : renderConcept1Unavailable({
+              title: 'Remediation status',
+              message: m.connected
+                ? 'Remediation actions are not loaded in the dashboard preview model for connected mode.'
+                : 'No open remediation actions in the scenario portfolio.',
+              demo: !m.connected,
+            }),
+    },
+    {
+      id: 'findings-triage',
+      title: 'Findings & triage',
+      sub: 'Review status distribution',
+      body:
+        findings.length > 0
+          ? renderConcept1HBoxChart(statusRows(findings), {
+              ariaLabel: 'Findings and triage status',
+              footnote: m.connected ? 'Connected findings register.' : demoFoot(m),
+            })
+          : m.connected
+            ? renderConcept1HBoxChart(
+                [
+                  { label: 'Open findings', value: m.tenantSummary?.findingsOpen ?? 0 },
+                  { label: 'Not triaged (catalogue)', value: m.stats?.notTriaged ?? 0 },
+                  { label: 'Triage persisted', value: m.stats?.triagePersisted ?? 0 },
+                ],
+                { ariaLabel: 'Findings and triage summary counts', footnote: 'Summary counts only — no findings status breakdown loaded.' },
+              )
+            : renderConcept1Unavailable({
+                title: 'Findings & triage',
+                message: 'No findings register rows in the demonstration scenario.',
+                demo: true,
+              }),
+    },
+  ];
+  return slides;
+}
+
+export function buildCoverageCarouselSlides(m) {
+  const exposureRows = buildConcept1ExposureRows(m);
+  const exposureNote = m.connected
+    ? 'Register counts below — composite regulatory exposure index not computed on operational dashboard.'
+    : 'Demonstration register linkage counts — not a composite exposure score.';
+
+  const st = getState();
+  const obls = m.connected ? [] : scenarioFilter(st.obligations || []);
+  const risks = m.connected ? (getConnectedCatalogue(st).risks || []) : scenarioFilter(st.risks || []);
+  const controls = m.connected ? (getConnectedCatalogue(st).controls || []) : scenarioFilter(st.controls || []);
+  const evidence = scenarioFilter(st.evidence || []);
+  const policies = scenarioFilter(st.policies || []);
+
+  const riskControl = risks.length
+    ? [
+        { label: 'Linked to controls', value: risks.filter((r) => (r.controlIds || []).length > 0).length },
+        { label: 'Without control mapping', value: risks.filter((r) => !(r.controlIds || []).length).length },
+      ]
+    : null;
+  const oblControl = obls.length
+    ? [
+        { label: 'Mapped controls', value: obls.filter((o) => o.coverage && o.coverage !== 'None').length },
+        { label: 'Unmapped', value: obls.filter((o) => !o.coverage || o.coverage === 'None').length },
+      ]
+    : null;
+  const assuranceCov = controls.length
+    ? [
+        { label: 'Testing due / in progress', value: controls.filter((c) => c.testingStatus && c.testingStatus !== 'Effective').length },
+        { label: 'Effective', value: controls.filter((c) => c.testingStatus === 'Effective').length },
+      ]
+    : null;
+  const evidenceCov = obls.length
+    ? [
+        { label: 'Obligations with evidence', value: obls.filter((o) => (o.evidenceIds || []).length > 0).length },
+        { label: 'Without evidence', value: obls.filter((o) => !(o.evidenceIds || []).length).length },
+      ]
+    : evidence.length
+      ? [{ label: 'Evidence items', value: evidence.length }]
+      : null;
+  const policyReview = policies.length ? statusRows(policies, 'reviewStatus') : statusRows(policies, 'status');
+
+  const slides = [
+    {
+      id: 'regulatory-exposure',
+      title: 'Regulatory exposure',
+      sub: 'Operational register indicators',
+      body: `${proposedWidgetNote(m, 'regulatory-exposure')}${renderConcept1ExposureBars(exposureRows, { footnote: exposureNote })}`,
+    },
+    {
+      id: 'obligation-control-coverage',
+      title: 'Obligation-to-control coverage',
+      sub: 'Mapping coverage from obligation register',
+      body: oblControl
+        ? renderConcept1HBoxChart(oblControl, { ariaLabel: 'Obligation to control coverage', footnote: demoFoot(m) })
+        : renderConcept1Unavailable({
+            title: 'Obligation-to-control coverage',
+            message: 'Connected tenant does not load obligation mapping rows on this dashboard preview.',
+            demo: !m.connected,
+          }),
+    },
+    {
+      id: 'risk-control-coverage',
+      title: 'Risk-to-control coverage',
+      sub: 'Risks linked to control register',
+      body: riskControl
+        ? renderConcept1HBoxChart(riskControl, { ariaLabel: 'Risk to control coverage', footnote: demoFoot(m) })
+        : renderConcept1Unavailable({
+            title: 'Risk-to-control coverage',
+            message: 'Risk-to-control linkage not available without loaded risk register rows.',
+            demo: !m.connected,
+          }),
+    },
+    {
+      id: 'assurance-coverage',
+      title: 'Assurance coverage',
+      sub: 'Control testing and assurance posture',
+      body: assuranceCov
+        ? renderConcept1HBoxChart(assuranceCov, { ariaLabel: 'Assurance coverage', footnote: demoFoot(m) })
+        : renderConcept1Unavailable({
+            title: 'Assurance coverage',
+            message: 'Assurance coverage requires controls register detail not loaded for connected preview.',
+            demo: !m.connected,
+          }),
+    },
+    {
+      id: 'evidence-coverage',
+      title: 'Evidence coverage',
+      sub: 'Obligations supported by evidence artefacts',
+      body: evidenceCov
+        ? renderConcept1HBoxChart(
+            Array.isArray(evidenceCov) ? evidenceCov : [evidenceCov],
+            { ariaLabel: 'Evidence coverage', footnote: demoFoot(m) },
+          )
+        : renderConcept1Unavailable({
+            title: 'Evidence coverage',
+            message: 'Evidence linkage not available on the connected dashboard summary.',
+            demo: !m.connected,
+          }),
+    },
+    {
+      id: 'policy-review-status',
+      title: 'Policy review status',
+      sub: 'Policy register review states',
+      body:
+        policyReview.length > 0
+          ? renderConcept1HBoxChart(policyReview, { ariaLabel: 'Policy review status', footnote: demoFoot(m) })
+          : renderConcept1Unavailable({
+              title: 'Policy review status',
+              message: 'Policy review distribution not available for this tenant on the dashboard preview.',
+              demo: !m.connected,
+            }),
+    },
+  ];
+  return slides;
+}
+
+export function renderConcept1Carousel(panelKey, slides) {
+  const slideHtml = slides
+    .map(
+      (s, i) => `<div class="ri-dash-c1-carousel__slide" data-slide-index="${i}" data-slide-id="${esc(s.id)}" data-slide-title="${esc(s.title)}" data-slide-sub="${esc(s.sub)}" id="c1-slide-${esc(panelKey)}-${i}" role="group" aria-roledescription="slide" aria-label="${esc(s.title)}">
+        ${s.body}
+      </div>`,
+    )
+    .join('');
+
+  const options = slides
+    .map((s, i) => `<option value="${i}">${esc(s.title)}</option>`)
+    .join('');
+  const dots = slides.map((_, i) => `<button type="button" class="ri-dash-c1-carousel__dot" data-c1-go="${i}" aria-label="Show chart ${i + 1} of ${slides.length}"></button>`).join('');
+
+  return `<div class="ri-dash-c1-carousel" data-c1-carousel="${esc(panelKey)}" data-c1-slide-count="${slides.length}" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(panelKey)} graph carousel">
+    <div class="ri-dash-c1-carousel__toolbar">
+      <button type="button" class="ri-dash-c1-carousel__chev ri-dash-c1-carousel__chev--prev" data-c1-prev aria-label="Previous chart">‹</button>
+      <label class="ri-dash-c1-carousel__select-wrap">
+        <span class="sr-only">Select graph</span>
+        <select class="ri-dash-c1-carousel__select" data-c1-select>${options}</select>
+      </label>
+      <div class="ri-dash-c1-carousel__dots" data-c1-dots role="tablist" aria-label="Chart pages">${dots}</div>
+      <button type="button" class="ri-dash-c1-carousel__chev ri-dash-c1-carousel__chev--next" data-c1-next aria-label="Next chart">›</button>
+    </div>
+    <div class="ri-dash-c1-carousel__viewport" data-c1-viewport>
+      <div class="ri-dash-c1-carousel__track" data-c1-track>${slideHtml}</div>
+    </div>
+  </div>`;
+}

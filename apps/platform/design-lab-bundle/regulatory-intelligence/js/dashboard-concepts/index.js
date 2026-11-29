@@ -1,3 +1,4 @@
+import './concept1-carousel.js';
 import { buildDashboardExplorationModel } from './data.js';
 import { esc } from './data.js';
 import { renderConceptLayout } from './layouts.js';

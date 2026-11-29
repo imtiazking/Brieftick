@@ -137,3 +137,91 @@ export function renderConcept1ExposureBars(rows, { footnote }) {
     .join('');
   return `<div class="ri-dash-c1-exposure">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
 }
+
+export function renderConcept1Unavailable({ title, message, demo }) {
+  const tag = demo ? 'Demonstration unavailable' : 'Data not available';
+  return `<div class="ri-dash-c1-chart-unavail" role="status">
+    <p class="ri-dash-c1-chart-unavail__title">${esc(title || 'Metric unavailable')}</p>
+    <p class="ri-dash-c1-muted">${esc(message)}</p>
+    <p class="ri-dash-c1-demo-tag">${esc(tag)}</p>
+  </div>`;
+}
+
+export function renderConcept1HBoxChart(rows, { footnote, ariaLabel }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  const items = rows
+    .map(
+      (r) => `<div class="ri-dash-c1-hbar__row">
+        <span class="ri-dash-c1-hbar__label">${esc(r.label)}</span>
+        <div class="ri-dash-c1-hbar__track" title="${esc(r.label)}: ${r.value}"><i style="width:${Math.round((r.value / max) * 100)}%"></i></div>
+        <span class="ri-dash-c1-hbar__val">${esc(String(r.value))}</span>
+      </div>`,
+    )
+    .join('');
+  return `<div class="ri-dash-c1-hbar" role="img" aria-label="${esc(ariaLabel || 'Horizontal bar chart')}">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+}
+
+export function renderConcept1VBoxChart(months, { footnote, ariaLabel }) {
+  const max = Math.max(1, ...months.map((m) => m.value));
+  const W = 440;
+  const H = 188;
+  const pad = { l: 8, r: 8, t: 12, b: 32 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const n = months.length;
+  const step = plotW / Math.max(1, n);
+  const bars = months
+    .map((m, i) => {
+      const bh = (m.value / max) * plotH;
+      const x = pad.l + i * step + step * 0.16;
+      const w = step * 0.56;
+      const y = pad.t + plotH - bh;
+      return `<rect class="ri-dash-c1-svg__bar" fill="url(#riC1BarGrad)" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="4"><title>${esc(m.label)}: ${m.value}</title></rect>
+        <text class="ri-dash-c1-svg__month" x="${(x + w / 2).toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle">${esc(m.label)}</text>`;
+    })
+    .join('');
+  return `<div class="ri-dash-c1-vbar">
+    <svg class="ri-dash-c1-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ariaLabel || 'Monthly bar chart')}">
+      <defs><linearGradient id="riC1BarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10D99B"/><stop offset="100%" stop-color="#10D99B" stop-opacity="0.28"/></linearGradient></defs>
+      <line class="ri-dash-c1-svg__baseline" x1="${pad.l}" y1="${pad.t + plotH}" x2="${W - pad.r}" y2="${pad.t + plotH}"/>
+      ${bars}
+    </svg>
+    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+  </div>`;
+}
+
+export function renderConcept1LineSeries(points, { footnote, ariaLabel }) {
+  const W = 440;
+  const H = 188;
+  const pad = { l: 8, r: 8, t: 12, b: 32 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const max = Math.max(1, ...points.map((p) => p.value));
+  const n = points.length;
+  const step = plotW / Math.max(1, n);
+  const pts = points.map((p, i) => ({
+    x: pad.l + i * step + step * 0.38,
+    y: pad.t + plotH - (p.value / max) * plotH,
+    p,
+  }));
+  const lineD = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dots = pts
+    .map(
+      (p) => `<circle class="ri-dash-c1-svg__dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"><title>${esc(p.p.label)}: ${p.p.value}</title></circle>`,
+    )
+    .join('');
+  const labels = pts
+    .map(
+      (p) => `<text class="ri-dash-c1-svg__month" x="${p.x.toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle">${esc(p.p.label)}</text>`,
+    )
+    .join('');
+  return `<div class="ri-dash-c1-line">
+    <svg class="ri-dash-c1-svg ri-dash-c1-svg--combo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ariaLabel || 'Time series chart')}">
+      <line class="ri-dash-c1-svg__baseline" x1="${pad.l}" y1="${pad.t + plotH}" x2="${W - pad.r}" y2="${pad.t + plotH}"/>
+      <path class="ri-dash-c1-svg__line" d="${lineD}"/>
+      ${dots}
+      ${labels}
+    </svg>
+    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+  </div>`;
+}

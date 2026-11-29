@@ -1,14 +1,13 @@
 import { esc } from './data.js';
-import { timelineList, priorityActions, proposedWidgetNote } from './partials.js';
-import {
-  buildConcept1Kpis,
-  concept1MonthlySeries,
-  buildConcept1ObligationSegments,
-  buildConcept1ExposureRows,
-  formatConcept1Movement,
-} from './concept1-metrics.js';
-import { renderConcept1ComboChart, renderConcept1ObligationDoughnut, renderConcept1ExposureBars } from './concept1-charts.js';
+import { timelineList, priorityActions } from './partials.js';
+import { buildConcept1Kpis, formatConcept1Movement } from './concept1-metrics.js';
 import { renderConcept1MonthCalendar } from './concept1-calendar.js';
+import {
+  buildIntelCarouselSlides,
+  buildGrcCarouselSlides,
+  buildCoverageCarouselSlides,
+  renderConcept1Carousel,
+} from './concept1-carousel-data.js';
 
 const PLATFORM_TAGLINE = 'Regulatory Intelligence — know what changed, understand what it means, prove what you did.';
 
@@ -46,54 +45,31 @@ export function concept1KpiRow(m) {
 }
 
 export function concept1Row2(m) {
-  const monthly = concept1MonthlySeries();
-  const trendFootnote = monthly.sparse
-    ? m.connected
-      ? 'Sparse timestamps in range — bars and line show zero counts from catalogue (not illustrative filler).'
-      : 'Demonstration scenario — counts derive from scenario catalogue dates only.'
-    : m.connected
-      ? ''
-      : 'Demonstration scenario data — labelled for layout review.';
-
-  const obligSegments = buildConcept1ObligationSegments(m);
-  const obligFootnote =
-    m.connected && obligSegments.every((s) => s.value === 0)
-      ? 'Tenant obligation breakdown unavailable as zero counts — doughnut reflects API summary fields only.'
-      : !m.connected
-        ? 'Demonstration obligation portfolio — scenario-scoped counts.'
-        : '';
-
-  const exposureRows = buildConcept1ExposureRows(m);
-  const exposureNote = m.connected
-    ? 'Register counts below — composite regulatory exposure index not computed on operational dashboard.'
-    : 'Demonstration register linkage counts — not a composite exposure score.';
+  const intelSlides = buildIntelCarouselSlides(m);
+  const grcSlides = buildGrcCarouselSlides(m);
+  const coverageSlides = buildCoverageCarouselSlides(m);
 
   return `<div class="ri-dash-c1__row ri-dash-c1__row--analytics">
     <section class="ri-dash-c1-panel ri-dash-c1-panel--trend">
       <header class="ri-dash-c1-panel__head">
-        <h2 class="ri-dash-c1-serif">Regulatory change trend</h2>
-        <p class="ri-dash-c1-panel__sub">Six-month publication volume (bars) and regulatory change detections (line)</p>
+        <h2 class="ri-dash-c1-serif">Regulatory Intelligence</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(intelSlides[0].sub)}</p>
       </header>
-      ${renderConcept1ComboChart(monthly, {
-        barLegend: 'Publications (catalogue dates)',
-        lineLegend: 'Regulatory changes detected',
-        footnote: trendFootnote,
-      })}
+      ${renderConcept1Carousel('intel', intelSlides)}
     </section>
     <section class="ri-dash-c1-panel ri-dash-c1-panel--oblig">
       <header class="ri-dash-c1-panel__head">
-        <h2 class="ri-dash-c1-serif">Obligation status</h2>
-        <p class="ri-dash-c1-panel__sub">Portfolio distribution · centre total</p>
+        <h2 class="ri-dash-c1-serif">Risk, Controls and Assurance</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(grcSlides[0].sub)}</p>
       </header>
-      ${renderConcept1ObligationDoughnut(obligSegments, { footnote: obligFootnote })}
+      ${renderConcept1Carousel('grc', grcSlides)}
     </section>
     <section class="ri-dash-c1-panel ri-dash-c1-panel--exposure">
       <header class="ri-dash-c1-panel__head">
-        <h2 class="ri-dash-c1-serif">Regulatory exposure</h2>
-        <p class="ri-dash-c1-panel__sub">Operational register indicators</p>
+        <h2 class="ri-dash-c1-serif">Regulatory coverage</h2>
+        <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(coverageSlides[0].sub)}</p>
       </header>
-      ${proposedWidgetNote(m, 'regulatory-exposure')}
-      ${renderConcept1ExposureBars(exposureRows, { footnote: exposureNote })}
+      ${renderConcept1Carousel('coverage', coverageSlides)}
     </section>
   </div>`;
 }

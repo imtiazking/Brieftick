@@ -28,6 +28,7 @@ await runAs('A', async ({ page }) => {
   await page.goto(`${LAB}#/dashboard-concepts/1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await page.waitForSelector('#ri-sidebar .ri-sidebar__nav', { timeout: 60_000 });
   await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
+  await page.waitForSelector('[data-dash-concept="1"] .ri-dash-c1-carousel', { timeout: 45_000 });
   await page.waitForSelector('[data-dash-concept="1"] .ri-dash-c1-svg--combo', { timeout: 45_000 });
   await page.waitForSelector('[data-dash-concept="1"] .ri-dash-c1-doughnut__chart', { timeout: 30_000 });
   const railHidden = await page.evaluate(() => {
