@@ -8,7 +8,7 @@ export const DASHBOARD_CONCEPTS = [
     id: 1,
     slug: '1',
     title: 'Premium Regulatory Command Centre',
-    blurb: 'Executive command centre — navy, gold, emerald data panels.',
+    blurb: 'Premium Regulatory Command Centre — navy #0B1420, gold KPI rail, emerald analytics.',
   },
   {
     id: 2,

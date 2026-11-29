@@ -11,6 +11,13 @@ import {
   proposedWidgetNote,
   secondaryMetrics,
 } from './partials.js';
+import {
+  concept1Header,
+  concept1KpiRow,
+  concept1Row2,
+  concept1Row3,
+  concept1RowFeedCalendar,
+} from './concept1-render.js';
 
 function shell(conceptId, title, body) {
   return `${exploreBanner(title, conceptId)}
@@ -18,54 +25,11 @@ function shell(conceptId, title, body) {
 }
 
 export function layoutConcept1(m) {
-  const body = `
-    <header class="ri-dash-c1__hero">
-      <p class="ri-dash-c1__eyebrow">REGULATORY POSITION</p>
-      <h1 class="ri-dash-c1__title">${esc(m.headline)}</h1>
-      ${dataProvenance(m)}
-    </header>
-    ${kpiCards(m, { className: 'ri-dash-c1-kpi' })}
-    <div class="ri-dash-c1__grid">
-      <section class="ri-dash-c1-panel">
-        <h2>Regulatory change trend</h2>
-        <p class="ri-muted">Publication cadence from catalogue (counts, not a live trend API).</p>
-        <div class="ri-dash-c1-spark">
-          <span style="--h: ${Math.min(100, (m.stats.publishedThisWeek || 0) * 20)}%"></span>
-          <span style="--h: ${Math.min(100, (m.stats.newWeek || m.stats.publishedThisWeek || 0) * 15)}%"></span>
-          <span style="--h: ${Math.min(100, (m.materialOpenCount || 0) * 25)}%"></span>
-          <span style="--h: ${Math.min(100, (m.catalogueCount || m.feed.length) / 4)}%"></span>
-        </div>
-        <p class="ri-muted">This week · material open · catalogue</p>
-        ${proposedWidgetNote(m, 'change-trend-chart')}
-      </section>
-      <section class="ri-dash-c1-panel">
-        <h2>Obligation status</h2>
-        ${obligationStatusBars(m)}
-      </section>
-      <section class="ri-dash-c1-panel ri-dash-c1-panel--gold">
-        <h2>Regulatory exposure</h2>
-        ${proposedWidgetNote(m, 'regulatory-exposure')}
-        ${secondaryMetrics(m)}
-      </section>
-    </div>
-    <div class="ri-dash-c1__split">
-      <section class="ri-dash-c1-panel">
-        <h2>Regulatory activity timeline</h2>
-        ${timelineList(m)}
-      </section>
-      <section class="ri-dash-c1-panel">
-        <h2>Priority actions</h2>
-        ${priorityActions(m)}
-      </section>
-    </div>
-    <section class="ri-dash-c1-panel">
-      <h2>Regulatory intelligence feed</h2>
-      ${feedList(m, { className: 'ri-dash-c1-feed' })}
-    </section>
-    <section class="ri-dash-c1-panel ri-dash-c1-panel--cal">
-      <h2>Regulatory calendar</h2>
-      ${calendarPanel(m)}
-    </section>`;
+  const body = `${concept1Header(m)}
+    ${concept1KpiRow(m)}
+    ${concept1Row2(m)}
+    ${concept1Row3(m)}
+    ${concept1RowFeedCalendar(m)}`;
   return shell(1, 'Concept 1 — Premium Regulatory Command Centre', body);
 }
 
