@@ -1232,6 +1232,40 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Evidence | `dashboard-phase2-2026-11-29/` screenshots; `UI-REDESIGN-PHASE2-DASHBOARD-EXPLORATION.md` |
 | Deploy | Candidate `dpl_C6R1pMhsNLNfzVjsNHmTSqYJAxtC` @ `3866ffe`; hosted **6/6 PASS** |
 
+## 2026-11-29 — Concept 1 reference charts + layout (candidate)
+
+| Item | Outcome |
+|---|---|
+| Charts | Combo bar/line (6 mo), obligation doughnut + %, emerald exposure bars, monthly calendar grid |
+| Bottom row | Timeline · Priority actions · Calendar (3-up); feed row removed from concept 1 |
+| Commit | `a694c68` |
+| Deploy | Candidate `CANDIDATE_ONLY` @ `a694c68` |
+| Evidence | `dashboard-phase2-concept1-2026-11-29/concept1-hosted-1920x1080.png`, `CONCEPT1-VISUAL-COMPARE.md` |
+| Gate | Visual approval pending — no official promote |
+
+## 2026-11-29 — Concept 1 command centre redesign (candidate)
+
+| Item | Outcome |
+|---|---|
+| Scope | `#/dashboard-concepts/1` only — navy palette `#0B1420`, five KPI cards, three-row layout |
+| Data | KPIs, 7-day trend buckets, movements from operational model only (no invented metrics) |
+| Refresh | `data-retry-view` (existing shell re-render) |
+| Commit | `114ff5c` |
+| Protected | Sidebar, header, concepts 2–5, `#/dashboard`, global `ri.css` unchanged |
+| Deploy | Candidate-only `CANDIDATE_ONLY` after `114ff5c` |
+
+## 2026-11-29 — Phase 2 concept previews: remove external calendar rail (candidate)
+
+| Item | Outcome |
+|---|---|
+| Change | `calendar-rail-policy.js`: `dashboard-concepts/*` → `hidden`; `dashboard-concepts.css` full-width main (no rail gutter/toggle) |
+| Scope | Preview routes only; standalone calendar page + in-concept calendar widgets unchanged; operational `#/dashboard` unchanged |
+| Commit | `8458ebc` |
+| Local | `acceptance-design-lab-dashboard-phase2.mjs` PASS |
+| Deploy | **CANDIDATE_ONLY** `dpl_5ywwSE6xhaxxeM5L5oocinE8KxgZ` @ `8458ebc`; official `dpl_42muYo7EF68TiggQYoX7CQFkd72E` not moved |
+| Hosted | `hosted-dashboard-phase2-concepts.mjs` **6/6 PASS** (`railHidden: true`); evidence `dashboard-phase2-candidate-2026-11-29/` |
+| Gate | Awaiting user visual approval — no official promote, no production |
+
 ## 2026-11-29 — Sidebar rail toggle clip fix (approved & promoted)
 
 | Item | Outcome |

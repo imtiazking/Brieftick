@@ -5,6 +5,11 @@
 #ri-main:has(.ri-dash-compare, [data-dash-concept]) {
   max-width: none;
 }
+.ri-main:has([data-dash-concept="1"]) .ri-dash-explore-banner {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
 .ri-layout__workspace:has(#ri-main .ri-dash-compare, #ri-main [data-dash-concept]) {
   flex: 1 1 auto;
   min-width: 0;
@@ -163,7 +168,7 @@
     radial-gradient(120% 80% at 100% 0%, rgba(20, 184, 166, 0.08), transparent 55%),
     radial-gradient(80% 60% at 0% 100%, rgba(245, 196, 81, 0.06), transparent 50%),
     var(--c1-bg);
-  padding: 22px 20px 28px;
+  padding: 16px 18px 18px;
   border-radius: 12px;
   border: 1px solid var(--c1-border);
   font-family: Inter, "Inter Tight", system-ui, sans-serif;
@@ -266,7 +271,7 @@
   background: linear-gradient(165deg, var(--c1-panel) 0%, var(--c1-panel-2) 100%);
   border: 1px solid var(--c1-border);
   border-radius: 10px;
-  min-height: 132px;
+  min-height: 118px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -357,7 +362,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   align-items: stretch;
-  min-height: 240px;
+  min-height: 200px;
 }
 .ri-dash-c1-panel {
   padding: 16px;
@@ -719,6 +724,13 @@
 .ri-dash-c1-actions li,
 .ri-dash-concept--1 .ri-dash-cal li {
   border-color: rgba(52, 65, 77, 0.75);
+}
+.ri-dash-c1__row--triple .ri-dash-c1-timeline,
+.ri-dash-c1__row--triple .ri-dash-c1-actions,
+.ri-dash-c1__row--triple .ri-dash-c1-cal {
+  max-height: 168px;
+  overflow: auto;
+  padding-right: 4px;
 }
 @media (max-width: 1180px) {
   .ri-dash-c1__row--kpi {

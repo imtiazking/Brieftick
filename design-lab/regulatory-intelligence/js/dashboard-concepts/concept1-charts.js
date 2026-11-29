@@ -19,7 +19,7 @@ function donutSlice(cx, cy, rOut, rIn, startDeg, endDeg) {
 export function renderConcept1ComboChart(series, { barLegend, lineLegend, footnote }) {
   const months = series.months;
   const W = 440;
-  const H = 210;
+  const H = 188;
   const pad = { l: 8, r: 8, t: 12, b: 32 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
