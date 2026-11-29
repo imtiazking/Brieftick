@@ -2,6 +2,14 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-29 — Concept 1 customisable dashboard + eight KPI journey (candidate, visual approval pending)
+
+| Item | Outcome |
+|---|---|
+| Scope | Eight fixed journey KPIs; customise mode; 12-column workspace; widget library rail; localStorage layout scoped by org+user |
+| Tests | `acceptance-design-lab-dashboard-phase2.mjs` PASS; `hosted-concept1-customize.mjs` |
+| Deploy | Candidate only — await visual approval |
+
 ## 2026-11-29 — Concept 1 row 4 intelligence panels (candidate, visual approval pending)
 
 | Item | Outcome |

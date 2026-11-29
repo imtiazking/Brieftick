@@ -86,6 +86,10 @@ if (renderJs2.includes('concept1Row4') && existsSync(join(lab, 'js', 'dashboard-
 } else failMsg('concept1 row4');
 if (bellCss.includes('ri-dash-c1__row--intel')) pass('concept1 row4 layout CSS');
 else failMsg('concept1 row4 layout CSS');
+if (existsSync(join(lab, 'js', 'dashboard-concepts', 'concept1-customize.js'))) pass('concept1 dashboard customise module');
+else failMsg('concept1 customise module');
+if (renderJs2.includes('concept1CustomizeShell') && bellCss.includes('ri-dash-c1__row--journey')) pass('concept1 eight KPI journey + workspace');
+else failMsg('concept1 customisable workspace');
 
 const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');

@@ -2,7 +2,9 @@
  * Concept 1 — KPI mapping and trend buckets from real operational / staging data only.
  */
 import { esc } from './data.js';
-import { getViewPublications, getViewChanges } from '../store.js';
+import { getState, getViewPublications, getViewChanges, scenarioFilter } from '../store.js';
+import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
+import { slaStatus } from '../workflow-helpers.js';
 
 const SVG_STROKE =
   'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"';
@@ -23,7 +25,62 @@ const KPI_ICONS = {
     '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   ),
   remediation: icon('<path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/>'),
+  impact: icon(
+    '<path d="M3 3v18h18"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-3"/>',
+  ),
+  controls: icon(
+    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  ),
+  assurance: icon(
+    '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/><rect width="8" height="4" x="8" y="2" rx="1"/>',
+  ),
 };
+
+function countOpenChanges() {
+  return getViewChanges().filter((c) => !['Implemented', 'Closed', 'Complete'].includes(c.status || '')).length;
+}
+
+function countPendingAssessments(m, stats) {
+  if (m.connected) {
+    const n = m.tenantSummary?.impactsInReview;
+    return n == null ? null : n;
+  }
+  return (stats.iaDraft ?? 0) + (stats.iaReview ?? 0) + (stats.iaApproval ?? 0);
+}
+
+function countControlsAttention(m) {
+  const st = getState();
+  if (m.connected) {
+    const controls = (getConnectedCatalogue(st).controls || []).filter(Boolean);
+    return controls.filter((c) => {
+      const blob = `${c.status || ''} ${c.testResult || ''} ${c.effectiveness || ''}`.toLowerCase();
+      return /fail|ineffective|attention|overdue/.test(blob);
+    }).length;
+  }
+  return scenarioFilter(st.controls).filter(
+    (c) => c.testResult === 'Fail' || String(c.status || '').toLowerCase().includes('attention'),
+  ).length;
+}
+
+function countAssuranceAttention(m) {
+  const st = getState();
+  const reviews = m.connected
+    ? getConnectedCatalogue(st).assuranceReviews || []
+    : scenarioFilter(st.assuranceReviews || []);
+  return reviews.filter((r) => {
+    const status = String(r.reviewStatus || r.status || '').toLowerCase();
+    if (status.includes('fail')) return true;
+    if (r.nextReviewDate && slaStatus(r.nextReviewDate) === 'overdue') return true;
+    return false;
+  }).length;
+}
+
+function formatKpiValue(value) {
+  if (value == null || value === 'unavailable') {
+    return { display: '—', unavailable: true };
+  }
+  return { display: String(value), unavailable: false };
+}
 
 function movement({ count, label, tone }) {
   if (count == null || !Number.isFinite(count)) return null;
@@ -32,105 +89,112 @@ function movement({ count, label, tone }) {
 
 export function buildConcept1Kpis(m) {
   const stats = m.stats || {};
-  if (m.connected) {
-    const changesTotal = stats.regulatoryChangesCount ?? getViewChanges().length;
-    const obligations = stats.obligationCount ?? 0;
-    return [
-      {
-        key: 'publications',
-        label: 'Publications',
-        value: m.catalogueCount ?? stats.catalogueCount ?? 0,
-        border: 'gold',
-        icon: KPI_ICONS.publications,
-        movement: movement({
-          count: stats.publishedThisWeek ?? stats.detectedThisWeek ?? null,
-          label: 'this week',
-          tone: 'up',
-        }),
-      },
-      {
-        key: 'changes',
-        label: 'Regulatory Changes',
-        value: changesTotal,
-        border: 'teal',
-        icon: KPI_ICONS.changes,
-        movement: movement({
-          count: stats.materialChanges ?? m.materialOpenCount ?? null,
-          label: 'material open',
-          tone: stats.materialChanges > 0 ? 'warn' : 'neutral',
-        }),
-      },
-      {
-        key: 'obligations',
-        label: 'Obligations',
-        value: obligations,
-        border: 'emerald',
-        icon: KPI_ICONS.obligations,
-        movement: m.tenantSummary?.obligationsOverdue
-          ? movement({ count: m.tenantSummary.obligationsOverdue, label: 'overdue', tone: 'down' })
-          : null,
-      },
-      {
-        key: 'risks',
-        label: 'Open Risks',
-        value: m.tenantSummary?.risksOpen ?? m.secondary.find((x) => x.label === 'Open risks')?.value ?? 0,
-        border: 'amber',
-        icon: KPI_ICONS.risks,
-        movement: null,
-      },
-      {
-        key: 'remediation',
-        label: 'Open Remediation',
-        value: m.tenantSummary?.findingsOpen ?? 0,
-        border: 'risk',
-        icon: KPI_ICONS.remediation,
-        movement: null,
-      },
-    ];
-  }
-  return [
+  const pubsVal = formatKpiValue(m.catalogueCount ?? stats.catalogueCount ?? 0);
+  const changesVal = formatKpiValue(countOpenChanges());
+  const obligationsVal = formatKpiValue(
+    m.connected ? stats.obligationCount ?? m.tenantSummary?.activeObligations ?? null : stats.openObligations ?? 0,
+  );
+  const impactsVal = formatKpiValue(countPendingAssessments(m, stats));
+  const risksVal = formatKpiValue(
+    m.connected
+      ? m.tenantSummary?.risksOpen ?? m.secondary.find((x) => x.label === 'Open risks')?.value ?? 0
+      : stats.risksLinked ?? m.secondary.find((x) => x.label === 'Risks linked')?.value ?? 0,
+  );
+  const controlsVal = formatKpiValue(countControlsAttention(m));
+  const assuranceVal = formatKpiValue(countAssuranceAttention(m));
+  const remediationVal = formatKpiValue(
+    m.connected ? m.tenantSummary?.findingsOpen ?? stats.actionsOpen ?? 0 : stats.actionsOpen ?? 0,
+  );
+
+  const journey = [
     {
       key: 'publications',
       label: 'Publications',
-      value: m.catalogueCount ?? stats.catalogueCount ?? 0,
+      href: '#/library',
+      ...pubsVal,
+      value: pubsVal.display,
       border: 'gold',
       icon: KPI_ICONS.publications,
-      movement: movement({ count: stats.newWeek ?? null, label: '7d', tone: 'up' }),
+      movement: movement({
+        count: m.connected ? stats.publishedThisWeek ?? stats.detectedThisWeek ?? null : stats.newWeek ?? null,
+        label: m.connected ? 'this week' : '7d',
+        tone: 'up',
+      }),
     },
     {
       key: 'changes',
       label: 'Regulatory Changes',
-      value: stats.newChanges ?? getViewChanges().length,
+      href: '#/changes',
+      ...changesVal,
+      value: changesVal.display,
       border: 'teal',
       icon: KPI_ICONS.changes,
       movement: movement({
-        count: m.materialOpenCount ?? null,
+        count: m.materialOpenCount ?? stats.materialChanges ?? null,
         label: 'material open',
-        tone: m.materialOpenCount > 0 ? 'warn' : 'neutral',
+        tone: (m.materialOpenCount ?? 0) > 0 ? 'warn' : 'neutral',
       }),
     },
     {
       key: 'obligations',
       label: 'Obligations',
-      value: stats.openObligations ?? 0,
+      href: '#/obligations',
+      ...obligationsVal,
+      value: obligationsVal.display,
       border: 'emerald',
       icon: KPI_ICONS.obligations,
-      movement: stats.oblOverdue
-        ? movement({ count: stats.oblOverdue, label: 'overdue', tone: 'down' })
-        : null,
+      movement: m.tenantSummary?.obligationsOverdue
+        ? movement({ count: m.tenantSummary.obligationsOverdue, label: 'overdue', tone: 'down' })
+        : stats.oblOverdue
+          ? movement({ count: stats.oblOverdue, label: 'overdue', tone: 'down' })
+          : null,
+    },
+    {
+      key: 'impacts',
+      label: 'Impact Assessments',
+      href: '#/assessments',
+      ...impactsVal,
+      value: impactsVal.display,
+      border: 'teal',
+      icon: KPI_ICONS.impact,
+      movement: null,
     },
     {
       key: 'risks',
       label: 'Open Risks',
-      value: stats.risksLinked ?? m.secondary.find((x) => x.label === 'Risks linked')?.value ?? 0,
+      href: '#/risks',
+      ...risksVal,
+      value: risksVal.display,
       border: 'amber',
       icon: KPI_ICONS.risks,
       movement: null,
     },
     {
+      key: 'controls',
+      label: 'Controls',
+      href: '#/controls',
+      ...controlsVal,
+      value: controlsVal.display,
+      border: 'emerald',
+      icon: KPI_ICONS.controls,
+      movement: null,
+    },
+    {
+      key: 'assurance',
+      label: 'Assurance',
+      href: '#/assurance',
+      ...assuranceVal,
+      value: assuranceVal.display,
+      border: 'amber',
+      icon: KPI_ICONS.assurance,
+      movement: null,
+    },
+    {
       key: 'remediation',
       label: 'Open Remediation',
-      value: stats.actionsOpen ?? 0,
+      href: '#/issues',
+      ...remediationVal,
+      value: remediationVal.display,
       border: 'risk',
       icon: KPI_ICONS.remediation,
       movement: stats.actionsOverdue
@@ -138,6 +202,7 @@ export function buildConcept1Kpis(m) {
         : null,
     },
   ];
+  return journey;
 }
 
 export function concept1PublicationTrendSeries() {
