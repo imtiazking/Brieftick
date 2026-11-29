@@ -1222,6 +1222,16 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Rollback ref | `dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq` @ `b711b7b` |
 | Report | `UI-REDESIGN-PHASE1-PROMOTION-REPORT.md` |
 
+## 2026-11-29 — Phase 2 dashboard design exploration (candidate)
+
+| Item | Outcome |
+|---|---|
+| Concepts | Five isolated previews `#/dashboard-concepts/1–5`; comparison `#/dashboard-concepts` |
+| Protected | Sidebar, header, `#/dashboard` operational view unchanged (acceptance PASS) |
+| Commit | `933c7a4` |
+| Evidence | `dashboard-phase2-2026-11-29/` screenshots; `UI-REDESIGN-PHASE2-DASHBOARD-EXPLORATION.md` |
+| Deploy | Candidate staging only — await visual approval |
+
 ## 2026-11-29 — Sidebar rail toggle clip fix (approved & promoted)
 
 | Item | Outcome |
