@@ -1222,6 +1222,16 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Rollback ref | `dpl_7XdrJeB6vE1bkS4w2xh3KbhvQjTq` @ `b711b7b` |
 | Report | `UI-REDESIGN-PHASE1-PROMOTION-REPORT.md` |
 
+## 2026-11-29 — Sidebar rail toggle clip fix (approved & promoted)
+
+| Item | Outcome |
+|---|---|
+| Fix | `.ri-sidebar__scroll` — toggle above scrollbar; gold hover unchanged @ `3dd5002` |
+| Official promote | `dpl_42muYo7EF68TiggQYoX7CQFkd72E` → `staging-app.forgeniq.com` (alias only) |
+| Verification | Auth smoke **19/19**, browser smoke **13/13**, post-deploy QA **1/1** |
+| Rollback ref | `dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna` @ `afed12c` |
+| Report | `UI-REDESIGN-PHASE1-RAIL-TOGGLE-PROMOTION-REPORT.md` |
+
 ## 2026-11-28 — Platform security & infrastructure programme
 
 | Item | Outcome |
