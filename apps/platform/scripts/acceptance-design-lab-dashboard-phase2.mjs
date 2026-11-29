@@ -69,6 +69,10 @@ const renderJs = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept1-re
 if (renderJs.includes('renderConcept1Carousel') && renderJs.includes('Regulatory Intelligence')) {
   pass('concept1 row2 wired to carousels');
 } else failMsg('concept1 row2 carousel wiring');
+const carouselData = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept1-carousel-data.js'), 'utf8');
+if (carouselData.includes('data-c1-title') && !carouselData.includes('data-c1-select')) {
+  pass('concept1 minimalist carousel nav (title + chevrons)');
+} else failMsg('concept1 minimalist carousel nav');
 
 const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');

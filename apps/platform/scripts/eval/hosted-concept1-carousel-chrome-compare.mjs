@@ -56,13 +56,28 @@ await runAs('A', async ({ page }) => {
     const header = document.querySelector('.ri-shell-header');
     const sidebar = document.querySelector('#ri-sidebar');
     const cs = panel ? getComputedStyle(panel) : null;
+    const carousels = [...document.querySelectorAll('[data-dash-concept="1"] .ri-dash-c1-carousel')];
     return {
       panelBackground: cs?.backgroundColor || null,
       panelBlur: cs?.backdropFilter || cs?.webkitBackdropFilter || null,
       headerBg: header ? getComputedStyle(header).backgroundColor : null,
       sidebarBg: sidebar ? getComputedStyle(sidebar).backgroundColor : null,
-      carouselCount: document.querySelectorAll('[data-dash-concept="1"] .ri-dash-c1-carousel').length,
+      carouselCount: carousels.length,
+      minimalistNav: carousels.every(
+        (c) => c.querySelector('[data-c1-title]') && !c.querySelector('[data-c1-select]') && !c.querySelector('[data-c1-go]'),
+      ),
+      navTitles: carousels.map((c) => c.querySelector('[data-c1-title]')?.textContent?.trim() || ''),
     };
+  });
+
+  for (let n = 0; n < 3; n += 1) {
+    const next = page.locator('[data-dash-concept="1"] .ri-dash-c1-carousel').nth(n).locator('[data-c1-next]');
+    await next.click();
+    await page.waitForTimeout(450);
+  }
+  await page.screenshot({
+    path: join(OUT, 'concept1-after-carousel-nav-click.png'),
+    fullPage: false,
   });
 
   writeFileSync(

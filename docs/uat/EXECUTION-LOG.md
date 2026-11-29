@@ -2,6 +2,14 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-11-29 — Concept 1 minimalist carousel nav (candidate)
+
+| Item | Outcome |
+|---|---|
+| Scope | Navigation only — removed dropdown + dots; centred graph title between gold-hover chevrons; circular prev/next; swipe, keyboard, `localStorage` unchanged |
+| Graphs / glass | Unchanged |
+| Hosted | Candidate deploy + carousel screenshots (await deploy SHA) |
+
 ## 2026-11-29 — Concept 1 graph carousels (candidate, visual approval pending)
 
 | Item | Outcome |

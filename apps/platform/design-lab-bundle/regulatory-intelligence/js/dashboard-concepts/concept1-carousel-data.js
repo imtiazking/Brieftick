@@ -450,19 +450,12 @@ export function renderConcept1Carousel(panelKey, slides) {
     )
     .join('');
 
-  const options = slides
-    .map((s, i) => `<option value="${i}">${esc(s.title)}</option>`)
-    .join('');
-  const dots = slides.map((_, i) => `<button type="button" class="ri-dash-c1-carousel__dot" data-c1-go="${i}" aria-label="Show chart ${i + 1} of ${slides.length}"></button>`).join('');
+  const initialTitle = slides[0]?.title || '';
 
   return `<div class="ri-dash-c1-carousel" data-c1-carousel="${esc(panelKey)}" data-c1-slide-count="${slides.length}" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(panelKey)} graph carousel">
     <div class="ri-dash-c1-carousel__toolbar">
       <button type="button" class="ri-dash-c1-carousel__chev ri-dash-c1-carousel__chev--prev" data-c1-prev aria-label="Previous chart">‹</button>
-      <label class="ri-dash-c1-carousel__select-wrap">
-        <span class="sr-only">Select graph</span>
-        <select class="ri-dash-c1-carousel__select" data-c1-select>${options}</select>
-      </label>
-      <div class="ri-dash-c1-carousel__dots" data-c1-dots role="tablist" aria-label="Chart pages">${dots}</div>
+      <p class="ri-dash-c1-carousel__title" data-c1-title aria-live="polite">${esc(initialTitle)}</p>
       <button type="button" class="ri-dash-c1-carousel__chev ri-dash-c1-carousel__chev--next" data-c1-next aria-label="Next chart">›</button>
     </div>
     <div class="ri-dash-c1-carousel__viewport" data-c1-viewport>

@@ -30,8 +30,7 @@ function mountCarousel(root) {
   if (!panelKey || slideCount < 1) return;
 
   const track = root.querySelector('[data-c1-track]');
-  const select = root.querySelector('[data-c1-select]');
-  const dots = [...root.querySelectorAll('[data-c1-go]')];
+  const titleEl = root.querySelector('[data-c1-title]');
   const panel = root.closest('.ri-dash-c1-panel');
   const panelSub = panel?.querySelector('[data-c1-panel-sub]');
 
@@ -42,16 +41,14 @@ function mountCarousel(root) {
   function apply(i) {
     index = ((i % slideCount) + slideCount) % slideCount;
     track.style.transform = `translate3d(${-index * 100}%, 0, 0)`;
-    dots.forEach((d, di) => {
-      const on = di === index;
-      d.classList.toggle('is-active', on);
-      d.setAttribute('aria-current', on ? 'true' : 'false');
-    });
-    if (select) select.value = String(index);
     const slide = track.children[index];
-    if (slide && panelSub) {
-      const sub = slide.getAttribute('data-slide-sub');
-      if (sub) panelSub.textContent = sub;
+    if (slide) {
+      const graphTitle = slide.getAttribute('data-slide-title');
+      if (titleEl && graphTitle) titleEl.textContent = graphTitle;
+      if (panelSub) {
+        const sub = slide.getAttribute('data-slide-sub');
+        if (sub) panelSub.textContent = sub;
+      }
     }
     root.setAttribute('data-c1-active', String(index));
     writeIndex(panelKey, index);
@@ -59,10 +56,6 @@ function mountCarousel(root) {
 
   root.querySelector('[data-c1-prev]')?.addEventListener('click', () => apply(index - 1));
   root.querySelector('[data-c1-next]')?.addEventListener('click', () => apply(index + 1));
-  dots.forEach((d) => {
-    d.addEventListener('click', () => apply(Number(d.getAttribute('data-c1-go'))));
-  });
-  select?.addEventListener('change', () => apply(Number(select.value)));
 
   root.addEventListener('keydown', (ev) => {
     if (ev.key === 'ArrowLeft') {
@@ -130,7 +123,7 @@ function startObserver() {
   if (!main) return;
   const run = () => {
     if (document.querySelector('[data-dash-concept="1"] .ri-dash-c1-carousel')) {
-      initConcept1Carousels(document);
+      initConcept1Carousels();
     }
   };
   run();
