@@ -20,6 +20,13 @@ The rail toggle lived inside `.ri-sidebar`, which used `overflow-x: hidden` and 
 
 Evidence PNGs: `docs/uat/evidence/sidebar-redesign-phase1-2026-11-28/11–13*.png`
 
-## Staging
+## Staging (candidate only)
 
-- **Candidate only** — official `staging-app.forgeniq.com` unchanged until approval.
+| | |
+|---|---|
+| **Commit** | `3dd5002` |
+| **Candidate deployment** | `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| **Review URL** | https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/index.html#/dashboard |
+| **Official staging** | Unchanged (`dpl_2s6PgLJt3qVhGxQ6HbAEw2owMYna` on `staging-app.forgeniq.com`) |
+
+Pre-promote gates: promote QA **63/63**, authenticated smoke **19/19**, browser smoke **13/13** on candidate.
