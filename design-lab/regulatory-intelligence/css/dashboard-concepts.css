@@ -169,8 +169,8 @@
   --c1-amber: #ffbe45;
   --c1-risk: #ef6464;
   --c1-grey: #94a3b8;
-  --c1-glass-bg: rgba(20, 30, 41, 0.15);
-  --c1-glass-bg-hover: rgba(40, 50, 65, 0.25);
+  --c1-glass-bg: rgba(20, 30, 41, 0.12);
+  --c1-glass-bg-hover: rgba(40, 50, 65, 0.22);
   --c1-glass-row-hover: rgba(40, 50, 65, 0.16);
   --c1-glass-border: rgba(255, 255, 255, 0.06);
   --c1-glass-border-hover: rgba(245, 196, 81, 0.45);
