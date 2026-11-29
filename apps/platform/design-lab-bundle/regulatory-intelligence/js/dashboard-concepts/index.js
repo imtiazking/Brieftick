@@ -1,4 +1,5 @@
 import './concept1-carousel.js';
+import './concept1-notifications-bell.js';
 import { buildDashboardExplorationModel } from './data.js';
 import { esc } from './data.js';
 import { renderConceptLayout } from './layouts.js';

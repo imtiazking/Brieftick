@@ -73,6 +73,13 @@ const carouselData = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept
 if (carouselData.includes('data-c1-title') && !carouselData.includes('data-c1-select')) {
   pass('concept1 minimalist carousel nav (title + chevrons)');
 } else failMsg('concept1 minimalist carousel nav');
+if (existsSync(join(lab, 'js', 'dashboard-concepts', 'concept1-notifications-bell.js'))) {
+  pass('concept1 notification bell module present');
+} else failMsg('concept1 notification bell module');
+const bellCss = readFileSync(join(lab, 'css', 'dashboard-concepts.css'), 'utf8');
+if (bellCss.includes('.ri-dash-c1-notify__bell') && bellCss.includes('#c1-chrome-notifications')) {
+  pass('concept1 notification bell scoped CSS');
+} else failMsg('concept1 notification bell CSS');
 
 const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), 'utf8');
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');
