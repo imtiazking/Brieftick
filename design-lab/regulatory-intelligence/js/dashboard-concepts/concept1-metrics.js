@@ -179,3 +179,55 @@ export function formatConcept1Movement(mv) {
   const val = Math.abs(mv.count);
   return `<p class="ri-dash-c1-kpi__delta ri-dash-c1-kpi__delta--${esc(mv.tone)}"><span class="ri-dash-c1-kpi__delta-num">${prefix}${esc(String(val))}</span> <span class="ri-dash-c1-kpi__delta-lbl">${esc(mv.label)}</span></p>`;
 }
+
+export function concept1MonthlySeries() {
+  const pubs = getViewPublications();
+  const changes = getViewChanges();
+  const months = [];
+  const anchor = new Date();
+  anchor.setUTCDate(1);
+  for (let i = 5; i >= 0; i -= 1) {
+    const d = new Date(anchor);
+    d.setUTCMonth(anchor.getUTCMonth() - i);
+    const y = d.getUTCFullYear();
+    const mo = d.getUTCMonth();
+    const label = d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+    const bar = pubs.filter((p) => {
+      if (!p.publishedDate) return false;
+      const [py, pm] = p.publishedDate.split('-').map(Number);
+      return py === y && pm - 1 === mo;
+    }).length;
+    const line = changes.filter((c) => {
+      const raw = c.detectedAt || c.updatedAt || c.createdAt;
+      if (!raw) return false;
+      const iso = String(raw).slice(0, 10);
+      const [cy, cm] = iso.split('-').map(Number);
+      return cy === y && cm - 1 === mo;
+    }).length;
+    months.push({ label, bar, line });
+  }
+  const sparse = months.every((m) => m.bar === 0 && m.line === 0);
+  return { months, sparse };
+}
+
+export function buildConcept1ObligationSegments(m) {
+  if (m.connected && m.tenantSummary) {
+    return [
+      { label: 'Overdue obligations', value: m.tenantSummary.obligationsOverdue ?? 0, color: '#EF6464' },
+      { label: 'Open findings', value: m.tenantSummary.findingsOpen ?? 0, color: '#FFBE45' },
+      { label: 'Impacts in review', value: m.tenantSummary.impactsInReview ?? 0, color: '#14B8A6' },
+      { label: 'Pending approvals', value: m.tenantSummary.pendingApprovals ?? m.pendingApprovals?.length ?? 0, color: '#10D99B' },
+    ];
+  }
+  const stats = m.stats || {};
+  return [
+    { label: 'Open obligations', value: stats.openObligations || 0, color: '#10D99B' },
+    { label: 'Overdue', value: stats.oblOverdue || 0, color: '#EF6464' },
+    { label: 'Upcoming deadlines', value: stats.upcomingDeadlines || 0, color: '#F5C451' },
+    { label: 'In review', value: stats.iaReview || stats.oblInReview || 0, color: '#14B8A6' },
+  ];
+}
+
+export function buildConcept1ExposureRows(m) {
+  return (m.secondary || []).map((k) => ({ label: k.label, value: Number(k.value) || 0 }));
+}

@@ -1,0 +1,139 @@
+import { esc } from './data.js';
+
+function polar(cx, cy, r, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function donutSlice(cx, cy, rOut, rIn, startDeg, endDeg) {
+  const sweep = Math.min(endDeg - startDeg, 359.99);
+  const e = startDeg + sweep;
+  const large = sweep > 180 ? 1 : 0;
+  const o1 = polar(cx, cy, rOut, startDeg);
+  const o2 = polar(cx, cy, rOut, e);
+  const i1 = polar(cx, cy, rIn, e);
+  const i2 = polar(cx, cy, rIn, startDeg);
+  return `M ${o1.x.toFixed(2)} ${o1.y.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${o2.x.toFixed(2)} ${o2.y.toFixed(2)} L ${i1.x.toFixed(2)} ${i1.y.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${i2.x.toFixed(2)} ${i2.y.toFixed(2)} Z`;
+}
+
+export function renderConcept1ComboChart(series, { barLegend, lineLegend, footnote }) {
+  const months = series.months;
+  const W = 440;
+  const H = 210;
+  const pad = { l: 8, r: 8, t: 12, b: 32 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const maxBar = Math.max(1, ...months.map((m) => m.bar));
+  const maxLine = Math.max(1, ...months.map((m) => m.line));
+  const n = months.length;
+  const step = plotW / n;
+
+  const bars = months
+    .map((m, i) => {
+      const bh = (m.bar / maxBar) * plotH;
+      const x = pad.l + i * step + step * 0.12;
+      const w = step * 0.52;
+      const y = pad.t + plotH - bh;
+      return `<rect class="ri-dash-c1-svg__bar" fill="url(#riC1BarGrad)" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="4"><title>${esc(m.label)}: ${m.bar} publications</title></rect>`;
+    })
+    .join('');
+
+  const pts = months.map((m, i) => {
+    const x = pad.l + i * step + step * 0.38;
+    const y = pad.t + plotH - (m.line / maxLine) * plotH;
+    return { x, y, m };
+  });
+  const lineD = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dots = pts
+    .map(
+      (p) => `<circle class="ri-dash-c1-svg__dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"><title>${esc(p.m.label)}: ${p.m.line} changes</title></circle>`,
+    )
+    .join('');
+  const labels = pts
+    .map(
+      (p) =>
+        `<text class="ri-dash-c1-svg__month" x="${p.x.toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle">${esc(p.m.label)}</text>`,
+    )
+    .join('');
+
+  return `<div class="ri-dash-c1-combo">
+    <svg class="ri-dash-c1-svg ri-dash-c1-svg--combo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Regulatory change trend, six month bar and line chart">
+      <defs>
+        <linearGradient id="riC1BarGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10D99B"/>
+          <stop offset="100%" stop-color="#10D99B" stop-opacity="0.28"/>
+        </linearGradient>
+      </defs>
+      <line class="ri-dash-c1-svg__baseline" x1="${pad.l}" y1="${pad.t + plotH}" x2="${W - pad.r}" y2="${pad.t + plotH}"/>
+      ${bars}
+      <path class="ri-dash-c1-svg__line" d="${lineD}"/>
+      ${dots}
+      ${labels}
+    </svg>
+    <ul class="ri-dash-c1-chart-legend" aria-hidden="true">
+      <li><span class="ri-dash-c1-legend__bar"></span>${esc(barLegend)}</li>
+      <li><span class="ri-dash-c1-legend__line"></span>${esc(lineLegend)}</li>
+    </ul>
+    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+  </div>`;
+}
+
+export function renderConcept1ObligationDoughnut(segments, { footnote }) {
+  const total = segments.reduce((s, x) => s + x.value, 0);
+  const cx = 92;
+  const cy = 92;
+  const rOut = 72;
+  const rIn = 50;
+  let start = -90;
+  const slices =
+    total > 0
+      ? segments
+          .filter((s) => s.value > 0)
+          .map((seg) => {
+            const sweep = (seg.value / total) * 360;
+            const d = donutSlice(cx, cy, rOut, rIn, start, start + sweep);
+            start += sweep;
+            return `<path d="${d}" fill="${seg.color}"><title>${esc(seg.label)}: ${seg.value}</title></path>`;
+          })
+          .join('')
+      : `<circle cx="${cx}" cy="${cy}" r="${rOut}" fill="none" stroke="#34414D" stroke-width="18" stroke-dasharray="4 6"/>`;
+
+  const legend = segments
+    .map((seg) => {
+      const pct = total > 0 ? Math.round((seg.value / total) * 100) : 0;
+      return `<li><span class="ri-dash-c1-doughnut-legend__dot" style="--seg:${seg.color}"></span>
+        <span class="ri-dash-c1-doughnut-legend__lbl">${esc(seg.label)}</span>
+        <span class="ri-dash-c1-doughnut-legend__vals"><strong>${esc(String(seg.value))}</strong> · ${pct}%</span></li>`;
+    })
+    .join('');
+
+  return `<div class="ri-dash-c1-doughnut">
+    <div class="ri-dash-c1-doughnut__chart">
+      <svg viewBox="0 0 184 184" role="img" aria-label="Obligation status doughnut">
+        ${slices}
+      </svg>
+      <div class="ri-dash-c1-doughnut__center">
+        <span class="ri-dash-c1-serif ri-dash-c1-doughnut__total">${esc(String(total))}</span>
+        <span class="ri-dash-c1-doughnut__cap">Total</span>
+      </div>
+    </div>
+    <ul class="ri-dash-c1-doughnut-legend">${legend}</ul>
+    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+  </div>`;
+}
+
+export function renderConcept1ExposureBars(rows, { footnote }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  const items = rows
+    .map(
+      (r) => `<div class="ri-dash-c1-exposure__row">
+        <div class="ri-dash-c1-exposure__meta">
+          <span class="ri-dash-c1-exposure__label">${esc(r.label)}</span>
+          <span class="ri-dash-c1-serif ri-dash-c1-exposure__val">${esc(String(r.value))}</span>
+        </div>
+        <div class="ri-dash-c1-exposure__track"><i style="width:${Math.round((r.value / max) * 100)}%"></i></div>
+      </div>`,
+    )
+    .join('');
+  return `<div class="ri-dash-c1-exposure">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+}
