@@ -9,7 +9,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Scope | Three analytics panels only — chevrons, dots, select, swipe, keyboard, `localStorage` per panel; glass tokens unchanged (`0.06` / `0.16` / `0.10`, 28px blur) |
 | Data | Catalogue/register aggregations only; unavailable states where no API time-series or unloaded registers (e.g. connected obligation trend, remediation in connected mode) |
 | Local | `acceptance-design-lab-dashboard-phase2.mjs` PASS; bundle sync 234 modules |
-| Hosted | Candidate deploy + `hosted-concept1-carousel-chrome-compare.mjs` before/after evidence |
+| Hosted | Candidate `dpl_2vEistxsnveR3eVmrWsWjmwD4aff` @ `4617513`; auth smoke 19/19; carousel chrome compare + screenshot evidence |
 | Promote | **Not** promoted to official staging or production — await explicit visual approval |
 
 ## 2026-11-28 — Staging promote unblock (R&C @ `28bce41`)
