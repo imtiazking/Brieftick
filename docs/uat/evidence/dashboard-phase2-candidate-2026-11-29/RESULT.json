@@ -1,0 +1,55 @@
+{
+  "origin": "https://candidate-staging.forgeniq.com",
+  "lab": "https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/index.html",
+  "at": "2026-11-29T01:15:51.886Z",
+  "results": [
+    {
+      "label": "comparison",
+      "hash": "#/dashboard-concepts",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    },
+    {
+      "label": "c1",
+      "hash": "#/dashboard-concepts/1",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    },
+    {
+      "label": "c2",
+      "hash": "#/dashboard-concepts/2",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    },
+    {
+      "label": "c3",
+      "hash": "#/dashboard-concepts/3",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    },
+    {
+      "label": "c4",
+      "hash": "#/dashboard-concepts/4",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    },
+    {
+      "label": "c5",
+      "hash": "#/dashboard-concepts/5",
+      "pass": true,
+      "notFound": false,
+      "backendGate": false,
+      "conceptVisible": true
+    }
+  ]
+}

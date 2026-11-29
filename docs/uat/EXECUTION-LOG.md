@@ -1230,7 +1230,7 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Protected | Sidebar, header, `#/dashboard` operational view unchanged (acceptance PASS) |
 | Commit | `933c7a4` |
 | Evidence | `dashboard-phase2-2026-11-29/` screenshots; `UI-REDESIGN-PHASE2-DASHBOARD-EXPLORATION.md` |
-| Deploy | Candidate staging only — await visual approval |
+| Deploy | Candidate `dpl_C6R1pMhsNLNfzVjsNHmTSqYJAxtC` @ `3866ffe`; hosted **6/6 PASS** |
 
 ## 2026-11-29 — Sidebar rail toggle clip fix (approved & promoted)
 

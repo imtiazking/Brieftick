@@ -55,6 +55,17 @@ Screenshots: `docs/uat/evidence/dashboard-phase2-2026-11-29/` (comparison index,
 | `acceptance-design-lab-dashboard-phase2.mjs` | PASS (protected sidebar files unchanged) |
 | `design-lab-dashboard-phase2-screenshots.mjs` | PASS (rail toggle + concepts 1–5) |
 
+## Candidate deployment (verified 2026-11-29)
+
+| | |
+|---|---|
+| **Git** | `3866ffe` (includes `933c7a4` concepts + connectivity gate fix) |
+| **Candidate deployment** | `dpl_C6R1pMhsNLNfzVjsNHmTSqYJAxtC` |
+| **Hosted auth verification** | **6/6 PASS** (`hosted-dashboard-phase2-concepts.mjs`, User A) |
+| **Screenshots (hosted)** | `docs/uat/evidence/dashboard-phase2-candidate-2026-11-29/` |
+
+**Root cause fixed:** Phase 2 never reached candidate (`933c7a4`); connectivity gate blocked previews when backend session pending.
+
 ## Approval gate
 
 **Candidate staging only** until visual approval. No official promote, no replacement of `#/dashboard`, no production, no Phase 2 implementation beyond previews.
