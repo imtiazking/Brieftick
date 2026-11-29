@@ -22,7 +22,8 @@ await runAs('A', async ({ page }) => {
   await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
 
   await page.locator('[data-c1-customize-open]').click();
-  await page.waitForSelector('[data-c1-widget-lib]:not([hidden])', { timeout: 30_000 });
+  await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
+  await page.waitForSelector('[data-c1-widget-lib]', { timeout: 30_000 });
   await page.screenshot({ path: join(OUT, '02-edit-mode-library-expanded.png'), fullPage: true });
 
   const toggle = page.locator('[data-c1-lib-toggle]');

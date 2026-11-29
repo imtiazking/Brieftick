@@ -215,12 +215,13 @@ function swapItems(aId, bId) {
 
 let dragId = null;
 
-let chromeBound = false;
+let boundRoot = null;
 
 function bindChrome() {
   const root = conceptRoot();
-  if (!root || chromeBound) return;
-  chromeBound = true;
+  if (!root) return;
+  if (boundRoot === root) return;
+  boundRoot = root;
   root.addEventListener('click', (ev) => {
     if (ev.target.closest('[data-c1-customize-open]')) enterEditMode();
     else if (ev.target.closest('[data-c1-edit-done]')) exitEditMode(false);
@@ -313,7 +314,7 @@ function startCustomizeObserver() {
   const obs = new MutationObserver(() => requestAnimationFrame(run));
   obs.observe(main, { childList: true, subtree: true });
   window.addEventListener('hashchange', () => {
-    chromeBound = false;
+    boundRoot = null;
     requestAnimationFrame(run);
   });
 }
