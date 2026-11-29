@@ -1,0 +1,495 @@
+/**
+ * Phase 2 dashboard concept previews — scoped to main workspace only.
+ * Does not modify sidebar, header, or global ri.css navigation tokens.
+ */
+.ri-main .ri-dash-explore-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(212, 168, 90, 0.35);
+  border-radius: 8px;
+  background: rgba(212, 168, 90, 0.06);
+  font-size: 13px;
+}
+.ri-dash-explore-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+.ri-dash-explore-banner__tag {
+  font-weight: 600;
+  color: var(--ri-gold, #d4a85a);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.ri-dash-explore-banner__note a {
+  color: inherit;
+}
+.ri-dash-explore__provenance {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 4px 0 0;
+}
+.ri-dash-explore__unavail,
+.ri-dash-explore__future {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.ri-dash-explore__back {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.ri-dash-compare__intro h1 {
+  font-size: 1.35rem;
+  margin: 0 0 8px;
+}
+.ri-dash-compare__grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  margin-top: 20px;
+}
+.ri-dash-compare-card {
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(12, 16, 24, 0.85);
+}
+.ri-dash-compare-card h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.ri-dash-compare-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.ri-dash-compare-card h2 a:hover {
+  color: var(--ri-gold, #d4a85a);
+}
+
+/* Shared widgets */
+.ri-dash-bars__row {
+  display: grid;
+  grid-template-columns: 1fr 100px 32px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.ri-dash-bars__track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ri-dash-bars__track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.ri-dash-bars__row--danger i {
+  background: #f87171;
+}
+.ri-dash-bars__row--warn i {
+  background: #fbbf24;
+}
+.ri-dash-bars__row--progress i {
+  background: #34d399;
+}
+.ri-dash-secondary {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ri-dash-secondary li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+.ri-dash-actions,
+.ri-dash-cal,
+.ri-dash-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.ri-dash-actions li,
+.ri-dash-cal li,
+.ri-dash-timeline li {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ri-dash-timeline time {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Concept 1 — Premium Command Centre */
+.ri-dash-concept--1 {
+  --dc-bg: #060a14;
+  --dc-panel: #0c1220;
+  --dc-gold: #d4a85a;
+  --dc-emerald: #34d399;
+  background: var(--dc-bg);
+  padding: 20px;
+  border-radius: 12px;
+  font-family: "Inter Tight", Inter, system-ui, sans-serif;
+}
+.ri-dash-c1__hero {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(212, 168, 90, 0.25);
+}
+.ri-dash-c1__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--dc-gold);
+  margin: 0;
+}
+.ri-dash-c1__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.65rem;
+  margin: 6px 0 0;
+  font-weight: 500;
+}
+.ri-dash-c1-kpi {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.ri-dash-c1-kpi__item {
+  padding: 14px 12px;
+  background: var(--dc-panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  border-top: 2px solid var(--dc-gold);
+}
+.ri-dash-c1-kpi__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 4px 0;
+  color: #f4f1ea;
+}
+.ri-dash-c1-kpi__label,
+.ri-dash-c1-kpi__hint {
+  font-size: 11px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+}
+.ri-dash-c1__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ri-dash-c1-panel {
+  padding: 14px;
+  background: var(--dc-panel);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ri-dash-c1-panel h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.ri-dash-c1-panel--gold {
+  border-color: rgba(212, 168, 90, 0.35);
+}
+.ri-dash-c1-spark {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: 72px;
+  margin: 12px 0;
+}
+.ri-dash-c1-spark span {
+  flex: 1;
+  height: var(--h, 20%);
+  background: linear-gradient(180deg, var(--dc-emerald), rgba(52, 211, 153, 0.2));
+  border-radius: 3px 3px 0 0;
+}
+.ri-dash-c1__split {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* Concept 2 — Minimalist */
+.ri-dash-concept--2 {
+  background: #08090c;
+  padding: 24px 20px;
+  font-family: Inter, system-ui, sans-serif;
+}
+.ri-dash-c2__head h1 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.ri-dash-c2__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  margin: 20px 0 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ri-dash-c2__metrics p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.ri-dash-c2__metrics strong {
+  display: block;
+  font-size: 1.35rem;
+  color: #e8eaed;
+  font-weight: 500;
+}
+.ri-dash-c2__layout {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 28px;
+}
+.ri-dash-c2-main h2,
+.ri-dash-c2-aside h2 {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0 0 12px;
+}
+.ri-dash-c2-aside section {
+  margin-bottom: 24px;
+}
+.ri-dash-c2-feed a {
+  text-decoration: none;
+}
+.ri-dash-c2-feed li {
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Concept 3 — Terminal */
+.ri-dash-concept--3 {
+  background: #050608;
+  padding: 12px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+.ri-dash-c3__strip {
+  border-bottom: 1px solid #1a1f28;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+.ri-dash-c3__strip h1 {
+  font-size: 14px;
+  margin: 0 0 6px;
+  font-weight: 500;
+}
+.ri-dash-c3-kpi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.ri-dash-c3-kpi b {
+  color: #9ae6b4;
+  margin-left: 4px;
+}
+.ri-dash-c3__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ri-dash-c3-panel {
+  border: 1px solid #1a1f28;
+  padding: 10px;
+  min-height: 120px;
+  background: #0a0d12;
+}
+.ri-dash-c3-panel--feed {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.ri-dash-c3-panel h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Concept 4 — GRC cards */
+.ri-dash-concept--4 {
+  background: #0b0d11;
+  padding: 20px;
+  font-family: Inter, system-ui, sans-serif;
+}
+.ri-dash-c4__head h1 {
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+}
+.ri-dash-c4__sub {
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0 0 8px;
+}
+.ri-dash-c4__cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.ri-dash-c4-card {
+  background: #12161e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+.ri-dash-c4-card h3 {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.ri-dash-c4-card__val {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+}
+.ri-dash-c4-card__hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 6px 0 0;
+}
+.ri-dash-c4__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.ri-dash-c4-card--wide {
+  grid-column: span 2;
+}
+
+/* Concept 5 — Executive */
+.ri-dash-concept--5 {
+  background: linear-gradient(180deg, #070910 0%, #0a0e16 100%);
+  padding: 28px 24px;
+  font-family: "Inter Tight", Inter, sans-serif;
+}
+.ri-dash-c5__hero {
+  margin-bottom: 32px;
+}
+.ri-dash-c5__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ri-gold, #d4a85a);
+  margin: 0;
+}
+.ri-dash-c5__hero h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  margin: 8px 0 0;
+  max-width: 28ch;
+}
+.ri-dash-c5__headline-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.ri-dash-c5__headline-metrics div {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(212, 168, 90, 0.2);
+}
+.ri-dash-c5__headline-metrics span {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.ri-dash-c5__headline-metrics strong {
+  font-size: 2rem;
+  font-weight: 500;
+  color: #f8f6f2;
+}
+.ri-dash-c5__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.ri-dash-c5-panel {
+  padding: 20px;
+  background: rgba(14, 18, 28, 0.9);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ri-dash-c5-panel--accent {
+  border-color: rgba(212, 168, 90, 0.25);
+}
+.ri-dash-c5-panel--wide {
+  grid-column: span 2;
+}
+.ri-dash-c5-panel h2 {
+  font-size: 13px;
+  margin: 0 0 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.ri-dash-c5__quote {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  border-left: 2px solid var(--ri-gold, #d4a85a);
+  padding-left: 16px;
+}
+
+@media (max-width: 1100px) {
+  .ri-dash-c1-kpi,
+  .ri-dash-c4__cards,
+  .ri-dash-c5__headline-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ri-dash-c1__grid,
+  .ri-dash-c3__grid {
+    grid-template-columns: 1fr;
+  }
+  .ri-dash-c3-panel--feed {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+  .ri-dash-c2__layout {
+    grid-template-columns: 1fr;
+  }
+  .ri-dash-c1__split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .ri-dash-c1-kpi,
+  .ri-dash-c4__cards,
+  .ri-dash-c5__headline-metrics {
+    grid-template-columns: 1fr;
+  }
+  .ri-dash-c4-card--wide,
+  .ri-dash-c5-panel--wide {
+    grid-column: span 1;
+  }
+  .ri-dash-explore-banner__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ri-dash-explore__back {
+    margin-left: 0;
+  }
+}

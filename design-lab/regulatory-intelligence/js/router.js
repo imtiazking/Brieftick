@@ -12,6 +12,7 @@ import {
 /** Must match top-level segments handled in views.js */
 const KNOWN_TOP_LEVEL = new Set([
   'dashboard',
+  'dashboard-concepts',
   'demo',
   'ingestion',
   'governance',

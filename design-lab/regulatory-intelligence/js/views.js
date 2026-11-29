@@ -125,6 +125,7 @@ import {
   renderConnectedOperationsMetrics,
   renderConnectedSourceMonitoringSummary,
 } from './platform/connected-operations-ui.js';
+import { renderDashboardConceptsExplorer } from './dashboard-concepts/index.js';
 import { viewPublication } from './publication-views.js';
 import { viewChange } from './change-views.js';
 import {
@@ -267,6 +268,8 @@ export function renderView(route) {
       return viewChange(id);
     case 'ask-ri':
       return viewAskRi();
+    case 'dashboard-concepts':
+      return renderDashboardConceptsExplorer(rest);
     case 'dashboard':
       return viewDashboard();
     case 'intake':

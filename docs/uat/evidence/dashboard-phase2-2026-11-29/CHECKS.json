@@ -1,0 +1,46 @@
+{
+  "base": "http://127.0.0.1:51080/design-lab/regulatory-intelligence/index.html",
+  "checks": {
+    "c1Expanded": {
+      "toggle": true,
+      "concept": "1"
+    },
+    "c1Collapsed": {
+      "toggle": true,
+      "concept": "1"
+    },
+    "c2Expanded": {
+      "toggle": true,
+      "concept": "2"
+    },
+    "c2Collapsed": {
+      "toggle": true,
+      "concept": "2"
+    },
+    "c3Expanded": {
+      "toggle": true,
+      "concept": "3"
+    },
+    "c3Collapsed": {
+      "toggle": true,
+      "concept": "3"
+    },
+    "c4Expanded": {
+      "toggle": true,
+      "concept": "4"
+    },
+    "c4Collapsed": {
+      "toggle": true,
+      "concept": "4"
+    },
+    "c5Expanded": {
+      "toggle": true,
+      "concept": "5"
+    },
+    "c5Collapsed": {
+      "toggle": true,
+      "concept": "5"
+    }
+  },
+  "at": "2026-11-29T00:48:12.592Z"
+}

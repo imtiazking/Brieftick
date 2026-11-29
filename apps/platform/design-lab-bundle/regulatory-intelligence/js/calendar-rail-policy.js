@@ -30,7 +30,8 @@ export function writeCalendarRailUserOpen(open) {
 }
 
 export function calendarRailPolicyForRoute(routeKey) {
-  const key = (routeKey || 'dashboard').replace(/^\//, '');
+  const raw = (routeKey || 'dashboard').replace(/^\//, '');
+  const key = raw.startsWith('dashboard-concepts') ? 'dashboard' : raw;
   if (DEFAULT_OPEN.has(key)) return 'default-open';
   if (key === 'changes' || key.startsWith('changes/')) return 'optional';
   if (key === 'horizon/consultations' || key.startsWith('horizon/consultations')) return 'optional';
