@@ -8,7 +8,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Scope | Navigation only — removed dropdown + dots; centred graph title between gold-hover chevrons; circular prev/next; swipe, keyboard, `localStorage` unchanged |
 | Graphs / glass | Unchanged |
-| Hosted | Candidate deploy + carousel screenshots (await deploy SHA) |
+| Hosted | Candidate `dpl_HMXuwrT3g6MYTsGsTKzJ5be6VQcx` @ `80d84a2`; hosted compare asserts minimalistNav + click-through |
 
 ## 2026-11-29 — Concept 1 graph carousels (candidate, visual approval pending)
 

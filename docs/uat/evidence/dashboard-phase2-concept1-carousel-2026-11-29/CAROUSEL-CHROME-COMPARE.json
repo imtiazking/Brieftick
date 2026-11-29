@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-29T20:17:05.634Z",
+  "capturedAt": "2026-11-29T20:57:10.916Z",
   "origin": "https://candidate-staging.forgeniq.com#/dashboard-concepts/1",
   "beforeReference": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\dashboard-phase2-concept1-2026-11-29\\concept1-hosted-1920x1080.png",
   "afterFull": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\dashboard-phase2-concept1-carousel-2026-11-29\\concept1-after-carousel-full.png",
@@ -8,6 +8,12 @@
     "panelBlur": "blur(28px) saturate(1.5)",
     "headerBg": "rgba(8, 13, 22, 0.62)",
     "sidebarBg": "rgba(8, 13, 22, 0.62)",
-    "carouselCount": 3
+    "carouselCount": 3,
+    "minimalistNav": true,
+    "navTitles": [
+      "Regulatory change trend",
+      "Obligation status",
+      "Regulatory exposure"
+    ]
   }
 }
