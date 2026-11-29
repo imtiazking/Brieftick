@@ -295,9 +295,10 @@ function bindChrome() {
 }
 
 function initCustomize() {
-  if (!conceptRoot()) return;
-  paintWorkspace();
+  const root = conceptRoot();
+  if (!root) return;
   bindChrome();
+  if (!root.querySelector('[data-c1-grid]') || editing) paintWorkspace();
 }
 
 let obsStarted = false;
