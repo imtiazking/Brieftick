@@ -8,7 +8,10 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Scope | Fourth row only — Regulatory Hotspots, Risk heatmap, Emerging themes; 4 carousel views each; existing rows unchanged |
 | Data | Catalogue/register aggregations; explicit unavailable for 5×5 heatmap without likelihood/impact, watchlist preview, connected deadlines register |
-| Hosted | Candidate deploy + `hosted-concept1-row4.mjs` |
+| Commit | `84a0b1d` |
+| Candidate | `dpl_4MDxRV2BCo6GQot54qZKDdgxtJZJ` → https://candidate-staging.forgeniq.com#/dashboard-concepts/1 |
+| Hosted | `hosted-concept1-row4.mjs` PASS — 6 carousels (3 row2 + 3 row4); evidence `docs/uat/evidence/dashboard-phase2-concept1-row4-2026-11-29/` |
+| Promote | **No** — official staging unchanged (`dpl_42muYo7EF68TiggQYoX7CQFkd72E`) |
 
 ## 2026-11-29 — Concept 1 notification panel opacity + scrollbar (candidate)
 

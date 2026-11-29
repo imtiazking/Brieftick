@@ -25,26 +25,22 @@ await runAs('A', async ({ page }) => {
 
   await page.screenshot({ path: join(OUT, 'concept1-full-with-row4.png'), fullPage: true });
 
-  const rowBox = await page.locator('[data-dash-concept="1"] .ri-dash-c1__row--intel').boundingBox();
-  if (rowBox) {
-    await page.screenshot({
-      path: join(OUT, 'concept1-row4-intel-panels.png'),
-      clip: rowBox,
-    });
-  }
+  const row = page.locator('[data-dash-concept="1"] .ri-dash-c1__row--intel');
+  await row.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await row.screenshot({ path: join(OUT, 'concept1-row4-intel-panels.png') });
 
-  const keys = ['hotspots', 'risk-matrix', 'emerging'];
-  for (const key of keys) {
-    const panel = page.locator(`[data-c1-carousel="${key}"]`);
-    await panel.locator('[data-c1-next]').click();
+  const panels = [
+    { key: 'hotspots', section: '.ri-dash-c1-panel--hotspots' },
+    { key: 'risk-matrix', section: '.ri-dash-c1-panel--risk-matrix' },
+    { key: 'emerging', section: '.ri-dash-c1-panel--emerging' },
+  ];
+  for (const { key, section } of panels) {
+    const panel = page.locator(`[data-dash-concept="1"] ${section}`);
+    await panel.locator(`[data-c1-carousel="${key}"] [data-c1-next]`).click();
     await page.waitForTimeout(400);
-    const box = await panel.locator('..').locator('..').boundingBox();
-    if (box) {
-      await page.screenshot({
-        path: join(OUT, `concept1-panel-${key}-slide2.png`),
-        clip: box,
-      });
-    }
+    await panel.scrollIntoViewIfNeeded();
+    await panel.screenshot({ path: join(OUT, `concept1-panel-${key}-slide2.png`) });
   }
 
   const probe = await page.evaluate(() => ({
