@@ -1,9 +1,30 @@
 /**
- * Phase 2 dashboard concept previews — scoped to main workspace (+ Concept 1 sidebar glass).
- * Does not modify global ri.css navigation tokens; sidebar overrides apply only on Concept 1.
+ * Phase 2 dashboard concept previews — Concept 1 glass chrome (header + sidebar + workspace).
+ * Does not modify global ri.css; shell overrides apply only on Concept 1 route.
  */
 #ri-main:has(.ri-dash-compare, [data-dash-concept]) {
   max-width: none;
+}
+/* Ambient canvas for header chrome + layout (Concept 1 only) */
+body.ri-body:has([data-dash-concept="1"]) {
+  background-color: #080f18;
+  background-image:
+    linear-gradient(168deg, #0a131d 0%, #0b1420 42%, #09111a 100%),
+    radial-gradient(110% 90% at 100% 0%, rgba(20, 184, 166, 0.17), transparent 54%),
+    radial-gradient(85% 75% at 0% 100%, rgba(52, 65, 77, 0.14), transparent 56%),
+    radial-gradient(60% 50% at 14% 18%, rgba(148, 163, 184, 0.07), transparent 62%),
+    radial-gradient(65% 55% at 78% 82%, rgba(245, 196, 81, 0.06), transparent 58%),
+    radial-gradient(95% 85% at 48% 52%, rgba(11, 20, 32, 0.35), transparent 68%);
+  background-attachment: scroll, fixed, fixed, fixed, fixed, fixed;
+}
+body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
+    rgba(8, 13, 22, 0.62);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 /* Shared ambient canvas behind workspace + glass sidebar (Concept 1 only) */
 .ri-layout:has(#ri-main [data-dash-concept="1"]) {
