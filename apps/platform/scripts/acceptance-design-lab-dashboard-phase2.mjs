@@ -57,5 +57,9 @@ const gate = readFileSync(join(lab, 'js', 'platform', 'connectivity-gate.js'), '
 if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts allowed through connectivity gate');
 else failMsg('connectivity gate');
 
+const cal = readFileSync(join(lab, 'js', 'calendar-rail-policy.js'), 'utf8');
+if (/dashboard-concepts/.test(cal) && cal.includes("return 'hidden'")) pass('dashboard-concepts hide external calendar rail');
+else failMsg('calendar rail policy');
+
 console.log(`acceptance-design-lab-dashboard-phase2: ${fail ? 'FAIL' : 'PASS'}`);
 process.exit(fail ? 1 : 0);

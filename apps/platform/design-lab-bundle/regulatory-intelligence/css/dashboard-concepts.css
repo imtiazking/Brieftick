@@ -2,6 +2,20 @@
  * Phase 2 dashboard concept previews — scoped to main workspace only.
  * Does not modify sidebar, header, or global ri.css navigation tokens.
  */
+#ri-main:has(.ri-dash-compare, [data-dash-concept]) {
+  max-width: none;
+}
+.ri-layout__workspace:has(#ri-main .ri-dash-compare, #ri-main [data-dash-concept]) {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+.ri-main:has(.ri-dash-compare, [data-dash-concept]) .ri-dash-explore,
+.ri-main:has(.ri-dash-compare, [data-dash-concept]) .ri-dash-concept {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
 .ri-main .ri-dash-explore-banner {
   margin: 0 0 16px;
   padding: 12px 14px;

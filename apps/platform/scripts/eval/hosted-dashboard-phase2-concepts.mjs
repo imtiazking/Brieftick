@@ -39,8 +39,13 @@ await runAs('A', async ({ page }) => {
     } catch {
       conceptVisible = false;
     }
-    const pass = conceptVisible && !notFound;
-    results.push({ label, hash, pass, notFound, backendGate: gate, conceptVisible });
+    const railHidden = await page.evaluate(() => {
+      const rail = document.getElementById('ri-calendar-rail');
+      const reopen = document.getElementById('ri-calendar-rail-reopen');
+      return Boolean(rail?.hidden) && Boolean(!reopen || reopen.hidden);
+    });
+    const pass = conceptVisible && !notFound && railHidden;
+    results.push({ label, hash, pass, notFound, backendGate: gate, conceptVisible, railHidden });
     await page.screenshot({ path: join(OUT, `hosted-${label}.png`), fullPage: false });
     console.log(`${pass ? 'PASS' : 'FAIL'} ${label} @ ${ORIGIN}${hash}`);
   }
