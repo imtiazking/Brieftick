@@ -8,7 +8,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Scope | Concept 1 chrome only — Lucide bell + gold badge; glass dropdown panel; hides text Alerts link on concept route; reuses notification APIs / demo register |
 | Unchanged | Header chrome material, dimensions, sidebar, carousels, glass tokens |
-| Hosted | Candidate deploy + `hosted-concept1-notification-bell.mjs` (default, hover, open) |
+| Hosted | Candidate `dpl_Gf2KCrGtPoGxKhkSuzto9PyLFjzs` @ `b8f20c7`; bell UAT screenshots (default, hover, open) |
 
 ## 2026-11-29 — Concept 1 minimalist carousel nav (candidate)
 

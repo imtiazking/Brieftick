@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-11-29T21:34:38.703Z",
+  "origin": "https://candidate-staging.forgeniq.com#/dashboard-concepts/1",
+  "badgeText": "40",
+  "probe": {
+    "alertsHidden": true,
+    "bellPresent": true,
+    "panelOpen": true,
+    "badgeText": "40",
+    "listItems": 8,
+    "viewAllHref": "#/notifications"
+  }
+}
