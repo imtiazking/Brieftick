@@ -12,11 +12,13 @@ import {
   candidateHostResolves,
   candidateHttpsReachable,
 } from './staging-release-hosts.mjs';
+import { inspectDeploymentText, pollDeploymentReady } from './vercel-deployment-poll.mjs';
 
 const repoRoot = resolve(process.cwd(), '..', '..');
 const platformRoot = join(repoRoot, 'apps', 'platform');
 const evidencePath = join(repoRoot, 'docs', 'eval', 'STAGING-P3-PROVISION-ENGINE-DEPLOY-2026-11-22.json');
 const MIN_DEPLOY_INTERVAL_MS = Number(process.env.FORGENIQ_STAGING_DEPLOY_MIN_MS || 15 * 60 * 1000);
+const DEPLOY_POLL_TIMEOUT_MS = Number(process.env.FORGENIQ_DEPLOY_POLL_TIMEOUT_MS || 20 * 60 * 1000);
 
 const SCOPE = 'imis-projects-8e15dca0';
 const PROJECT_NAME = 'forgeniq-platform-staging';
@@ -137,6 +139,47 @@ function writeEvidence(payload) {
   writeFileSync(evidencePath, JSON.stringify(payload, null, 2));
 }
 
+function inspectAliasDeployment(url) {
+  return inspectDeploymentText(VERCEL_BIN, url, SCOPE, repoRoot, vercelEnv());
+}
+
+async function tryReuseReadyCandidate(head, protectedOfficial) {
+  if (process.env.FORGENIQ_FORCE_STAGING_DEPLOY === '1' || process.env.FORCE_STAGING_DEPLOY === '1') {
+    return false;
+  }
+  let prior = null;
+  try {
+    if (existsSync(evidencePath)) prior = JSON.parse(readFileSync(evidencePath, 'utf8'));
+  } catch {
+    return false;
+  }
+  if (!prior?.candidateDeploymentId || prior.gitHead !== head) return false;
+
+  const candidate = inspectAliasDeployment(CANDIDATE_STAGING_ORIGIN);
+  if (candidate.status !== 'READY' || candidate.id !== prior.candidateDeploymentId) return false;
+
+  const official = inspectAliasDeployment(OFFICIAL_STAGING_ORIGIN);
+  if (protectedOfficial.id && official.id && official.id !== protectedOfficial.id) return false;
+
+  const evidence = {
+    ...prior,
+    capturedAt: new Date().toISOString(),
+    gitHead: head,
+    status: 'CANDIDATE_ONLY',
+    previewDeploymentId: candidate.id,
+    candidateDeploymentId: candidate.id,
+    protectedOfficialDeploymentId: protectedOfficial.id,
+    deploymentId: protectedOfficial.id,
+    promoted: false,
+    candidateOnly: true,
+    reusedExistingDeployment: true,
+    note: 'Skipped new Vercel deploy — candidate alias already serves READY deployment for current HEAD.',
+  };
+  writeEvidence(evidence);
+  console.log(JSON.stringify({ ok: true, code: 'reuse_candidate_deployment', deploymentId: candidate.id, gitHead: head }));
+  return true;
+}
+
 console.log('P3 provision engine — staging platform deploy\n');
 
 if (process.env.FORCE_STAGING_DEPLOY !== '1' && existsSync(evidencePath) && MIN_DEPLOY_INTERVAL_MS > 0) {
@@ -178,6 +221,11 @@ try {
 
 console.log(`Deploying HEAD ${head} buildId ${buildId} → ${PROJECT_NAME} (production build, candidate validate, alias promote)\n`);
 
+if (await tryReuseReadyCandidate(head, protectedOfficial)) {
+  console.log('\nDeploy skipped — reused existing candidate deployment for this commit.');
+  process.exit(0);
+}
+
 run('assert vercel staging target', 'node', ['./scripts/staging/assert-vercel-staging-target.mjs'], platformRoot);
 
 const officialHost = new URL(OFFICIAL_STAGING_ORIGIN).hostname;
@@ -201,6 +249,20 @@ if (!deploymentUrl) {
   console.error('deploy did not return a URL — staging alias was not changed');
   process.exit(1);
 }
+
+const pollTarget = deploymentId || deploymentUrl;
+const poll = await pollDeploymentReady(VERCEL_BIN, pollTarget, {
+  scope: SCOPE,
+  cwd: repoRoot,
+  env: vercelEnv(),
+  timeoutMs: DEPLOY_POLL_TIMEOUT_MS,
+  label: pollTarget,
+});
+if (!poll.ok) {
+  console.error(JSON.stringify({ ok: false, code: 'deploy_poll_failed', poll }));
+  process.exit(1);
+}
+console.log(JSON.stringify({ ok: true, code: 'deploy_ready', deploymentId: poll.deploymentId || deploymentId, attempts: poll.attempt }));
 
 if (protectedOfficial.id) {
   run(
