@@ -26,6 +26,7 @@ import {
   moveLayoutItem,
   removeAndCompact,
 } from './concept1-layout-engine.js';
+import { mountConcept1CustomizeChrome } from './concept1-customize-chrome.js';
 
 const LIB_PORTAL_ID = 'c1-widget-lib-portal';
 
@@ -491,6 +492,7 @@ function restoreEditSessionIfNeeded() {
 function initCustomize() {
   const root = conceptRoot();
   if (!root) return;
+  mountConcept1CustomizeChrome();
   bindChrome();
   restoreEditSessionIfNeeded();
   if (!root.querySelector('[data-c1-grid]')) paintWorkspace();

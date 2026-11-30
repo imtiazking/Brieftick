@@ -170,6 +170,12 @@ await runAs('A', async ({ page }) => {
     record('kpi-links', hrefs.every(Boolean) ? 'PASS' : 'FAIL', hrefs.join(','));
 
     await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit, null, { timeout: 30_000 });
+    await page.waitForFunction(
+      () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
+      null,
+      { timeout: 60_000 },
+    );
+    await page.waitForSelector('#c1-chrome-customize [data-c1-customize-open]', { timeout: 30_000 });
     const headerCustomize = await page.locator('#c1-chrome-customize [data-c1-customize-open]').count();
     record('header-customize-icon', headerCustomize === 1 ? 'PASS' : 'FAIL');
     record(

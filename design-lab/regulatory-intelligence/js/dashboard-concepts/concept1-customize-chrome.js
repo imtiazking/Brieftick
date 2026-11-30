@@ -23,10 +23,11 @@ function createHost() {
   return host;
 }
 
-function mount() {
-  const concept = document.querySelector('#ri-main [data-dash-concept="1"]');
+export function mountConcept1CustomizeChrome() {
+  const onRoute = /#\/dashboard-concepts\/1(?:\b|\/|$)/.test(window.location.hash || '');
+  const concept = document.querySelector('[data-dash-concept="1"]');
   const chromeRight = document.querySelector('.ri-chrome__right');
-  if (!concept || !chromeRight) {
+  if (!onRoute || !concept || !chromeRight) {
     document.getElementById(ROOT_ID)?.remove();
     return;
   }
@@ -43,13 +44,13 @@ function mount() {
 }
 
 function start() {
-  const obs = new MutationObserver(() => requestAnimationFrame(mount));
+  const obs = new MutationObserver(() => requestAnimationFrame(mountConcept1CustomizeChrome));
   const main = document.getElementById('ri-main');
   if (main) obs.observe(main, { childList: true, subtree: true });
-  window.addEventListener('hashchange', () => requestAnimationFrame(mount));
+  window.addEventListener('hashchange', () => requestAnimationFrame(mountConcept1CustomizeChrome));
   const editObs = new MutationObserver(() => syncActive());
   editObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-c1-dashboard-edit'] });
-  mount();
+  mountConcept1CustomizeChrome();
 }
 
 if (typeof document !== 'undefined') {
