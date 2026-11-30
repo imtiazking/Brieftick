@@ -455,6 +455,13 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
 #c1-widget-lib-portal[hidden] {
   display: none !important;
 }
+/* Keep right-column widget controls clear of the fixed drawer while editing. */
+html[data-c1-dashboard-edit='1'][data-c1-widget-lib='expanded'] [data-dash-concept='1'] {
+  padding-right: 290px;
+}
+html[data-c1-dashboard-edit='1'][data-c1-widget-lib='collapsed'] [data-dash-concept='1'] {
+  padding-right: 64px;
+}
 .ri-dash-c1-widget-lib {
   position: relative;
   box-sizing: border-box;

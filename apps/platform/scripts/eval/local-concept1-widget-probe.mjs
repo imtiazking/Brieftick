@@ -95,6 +95,23 @@ try {
   record('drawer-position', drawer.gap !== null && Math.abs(drawer.gap) <= 2 && drawer.right === 0 && drawer.bottom === 0, JSON.stringify(drawer));
   await page.screenshot({ path: join(OUT, '01-edit-expanded.png') });
 
+  const clearance = () =>
+    page.evaluate(() => {
+      const lib = document.querySelector('aside[data-c1-widget-lib]')?.getBoundingClientRect();
+      const items = [...document.querySelectorAll('[data-c1-layout-id]')].map((el) => el.getBoundingClientRect());
+      const kpis = [...document.querySelectorAll('[data-c1-kpi-journey] a')].map((el) => el.getBoundingClientRect());
+      const maxRight = Math.max(...items.map((r) => r.right), ...kpis.map((r) => r.right));
+      const blocked = [...document.querySelectorAll('[data-c1-resize-widget], [data-c1-remove-widget]')].filter((btn) => {
+        const r = btn.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return false;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit !== btn && !btn.contains(hit);
+      }).length;
+      return { libLeft: Math.round(lib?.left || 0), maxRight: Math.round(maxRight), blocked };
+    });
+  const clearExpanded = await clearance();
+  record('drawer-clears-widgets-expanded', clearExpanded.maxRight <= clearExpanded.libLeft && clearExpanded.blocked === 0, JSON.stringify(clearExpanded));
+
   const libState = () =>
     page.evaluate(() => {
       const aside = document.querySelector('aside[data-c1-widget-lib]');
@@ -111,6 +128,8 @@ try {
   const s1 = await libState();
   record('lib-collapse-single-click', s1.ds === 'collapsed' && s1.cls && s1.width < 100, `${JSON.stringify(s0)} -> ${JSON.stringify(s1)}`);
   await page.screenshot({ path: join(OUT, '02-edit-collapsed.png') });
+  const clearCollapsed = await clearance();
+  record('drawer-clears-widgets-collapsed', clearCollapsed.maxRight <= clearCollapsed.libLeft && clearCollapsed.blocked === 0, JSON.stringify(clearCollapsed));
   await toggle.click();
   await page.waitForTimeout(400);
   const s2 = await libState();
