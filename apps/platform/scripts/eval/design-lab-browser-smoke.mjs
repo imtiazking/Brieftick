@@ -233,7 +233,9 @@ for (const route of ROUTES) {
     const shotDir = join(repoRoot, 'docs', 'uat', 'evidence', 'stability-gate-2026-11-24');
     mkdirSync(shotDir, { recursive: true });
     const file = route.name.toLowerCase().replace(/\s+/g, '-') + '.png';
-    await page.screenshot({ path: join(shotDir, file), fullPage: true });
+    await page.screenshot({ path: join(shotDir, file), fullPage: true }).catch((err) => {
+      console.warn(`WARN evidence screenshot not written (${file}): ${err?.code || err?.message || err}`);
+    });
   }
 }
 
