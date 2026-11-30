@@ -47,6 +47,11 @@ await runAs('A', async ({ page, context }) => {
 
   await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
 
+  await page.waitForFunction(
+    () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
+    null,
+    { timeout: 45_000 },
+  );
   await page.locator('[data-c1-customize-open]').click();
   await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
   await page.waitForSelector('[data-c1-widget-lib]', { timeout: 30_000 });
