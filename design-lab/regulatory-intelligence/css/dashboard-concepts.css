@@ -41,22 +41,28 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
 }
 .ri-layout:has(#ri-main [data-dash-concept="1"]) .ri-sidebar {
   /*
-   * Stretch to the layout column (which is at least the viewport beneath the chrome)
-   * so the glass and border reach the bottom when nav content is short. Cap height so
-   * sticky positioning still keeps an independent scroll pane on long dashboards.
+   * Explicit viewport band (not content height, not percentage-of-min-height parent).
+   * Solid underlay beneath the existing glass so the empty region below nav items still
+   * reads as the sidebar column — translucent glass alone matched the page ambient and
+   * looked like a gap even when the box already reached the viewport bottom.
    */
   box-sizing: border-box;
-  align-self: stretch;
-  min-height: 100%;
-  height: auto;
+  align-self: flex-start;
+  position: sticky;
   top: var(--ri-c1-chrome-h, var(--ri-chrome-h));
+  height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
+  height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
+  min-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
+  min-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
   max-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  background:
+  max-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
+  background-color: #0b1420;
+  background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
-    rgba(8, 13, 22, 0.62);
+    linear-gradient(rgba(8, 13, 22, 0.62), rgba(8, 13, 22, 0.62));
   backdrop-filter: blur(28px) saturate(150%);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
-  border-right-color: rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
   isolation: auto;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
 }

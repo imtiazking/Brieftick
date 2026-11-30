@@ -1,0 +1,46 @@
+{
+  "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "scrollY": 900
+  },
+  "chrome": {
+    "top": 0,
+    "bottom": 65,
+    "height": 65
+  },
+  "layout": {
+    "top": -835,
+    "bottom": 1367.53125,
+    "height": 2202.53125,
+    "minHeight": "1032px",
+    "heightCss": "2202.53px",
+    "alignItems": "stretch"
+  },
+  "sidebar": {
+    "top": 65,
+    "bottom": 1080,
+    "height": 1015,
+    "gapBottom": 0,
+    "position": "sticky",
+    "topCss": "65px",
+    "heightCss": "1015px",
+    "minHeight": "100%",
+    "maxHeight": "1015px",
+    "alignSelf": "stretch",
+    "boxSizing": "border-box",
+    "bg": "rgba(8, 13, 22, 0.62)",
+    "borderRight": "1px solid rgba(255, 255, 255, 0.06)",
+    "paddingBottom": "16px",
+    "c1Chrome": "65px",
+    "chromeVar": "48px",
+    "hasConcept": true,
+    "ruleHit": true
+  },
+  "scroll": {
+    "height": 991,
+    "overflowY": "auto"
+  },
+  "mainHeight": 2202.53125,
+  "navMode": "expanded"
+}
