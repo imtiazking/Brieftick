@@ -36,11 +36,13 @@ export function mountConcept1CustomizeChrome() {
   if (!host) host = createHost();
   const platformHome = chromeRight.querySelector('a[href="/"]');
   const bell = document.getElementById('c1-chrome-notifications');
-  if (host.parentElement?.id === 'chrome-notifications' || host.parentElement !== chromeRight) {
+  if (bell?.parentElement === chromeRight) {
+    if (host.previousElementSibling !== bell) bell.after(host);
+  } else if (platformHome?.parentElement === chromeRight) {
+    if (host.nextElementSibling !== platformHome) chromeRight.insertBefore(host, platformHome);
+  } else if (host.parentElement !== chromeRight) {
     chromeRight.appendChild(host);
   }
-  if (bell?.parentElement === chromeRight) bell.after(host);
-  else if (platformHome) chromeRight.insertBefore(host, platformHome);
   syncActive();
 }
 

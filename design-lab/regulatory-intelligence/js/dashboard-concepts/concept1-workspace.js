@@ -165,7 +165,7 @@ export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
       const style = `grid-column: ${item.col} / span ${colSpan}; grid-row: ${item.row} / span ${rowSpan};`;
       const chrome = editing
         ? `<div class="ri-dash-c1-grid__chrome" data-c1-grid-chrome>
-        <button type="button" class="ri-dash-c1-grid__handle" data-c1-drag-handle draggable="true" aria-label="Drag ${esc(rendered.ariaLabel)}">⠿</button>
+        <span class="ri-dash-c1-grid__handle" data-c1-drag-handle draggable="true" role="button" tabindex="0" aria-label="Drag ${esc(rendered.ariaLabel)}">⠿</span>
         <button type="button" class="ri-dash-c1-grid__remove" data-c1-remove-widget aria-label="Remove ${esc(rendered.ariaLabel)}">×</button>
         <span class="ri-dash-c1-grid__chrome-spacer" aria-hidden="true"></span>
         <button type="button" class="ri-dash-c1-grid__resize" data-c1-resize-widget aria-label="Resize width ${esc(rendered.ariaLabel)}">↔</button>

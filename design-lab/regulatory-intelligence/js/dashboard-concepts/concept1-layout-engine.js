@@ -25,12 +25,19 @@ export function clampSpan(colSpan, rowSpan) {
   };
 }
 
+function readingOrder(items) {
+  return [...items].sort((a, b) => a.row - b.row || a.col - b.col || String(a.id).localeCompare(String(b.id)));
+}
+
 /** Pack items upward into the earliest valid slots (masonry-style compaction). */
 export function compactLayoutItems(items) {
   if (!items?.length) return [];
-  const order = [...items].sort(
-    (a, b) => a.row - b.row || a.col - b.col || String(a.id).localeCompare(String(b.id)),
-  );
+  return packLayoutItems(readingOrder(items));
+}
+
+/** First-fit pack in the given order, so earlier items claim earlier slots. */
+export function packLayoutItems(order) {
+  if (!order?.length) return [];
   const placed = [];
   for (const item of order) {
     const { colSpan, rowSpan } = clampSpan(item.colSpan, item.rowSpan);
@@ -71,25 +78,50 @@ export function gridCellFromPointer(gridEl, clientX, clientY) {
   const colWidth = (rect.width - gap * 11) / 12;
   const relX = Math.max(0, clientX - rect.left);
   const col = Math.min(12, Math.max(1, Math.floor(relX / (colWidth + gap)) + 1));
-  const rowSize = parseFloat(style.gridAutoRows) || 200;
   const rowGap = parseFloat(style.rowGap || style.gap) || 14;
+  const tracks = String(style.gridTemplateRows || '')
+    .split(/\s+/)
+    .map((v) => parseFloat(v))
+    .filter((v) => Number.isFinite(v) && v > 0);
   const relY = Math.max(0, clientY - rect.top);
-  const row = Math.max(1, Math.floor(relY / (rowSize + rowGap)) + 1);
+  let row = 1;
+  if (tracks.length) {
+    let edge = 0;
+    row = tracks.length + 1;
+    for (let i = 0; i < tracks.length; i += 1) {
+      edge += tracks[i] + rowGap;
+      if (relY < edge) {
+        row = i + 1;
+        break;
+      }
+    }
+  } else {
+    row = Math.max(1, Math.floor(relY / (200 + rowGap)) + 1);
+  }
   return { col, row };
 }
 
+/** Drop onto a free cell: insert at that cell's reading-order position, then pack. */
 export function moveLayoutItem(items, id, col, row) {
-  const list = items.map((it) => ({ ...it }));
-  const it = list.find((x) => x.id === id);
-  if (!it) return compactLayoutItems(list);
-  const { colSpan, rowSpan } = clampSpan(it.colSpan, it.rowSpan);
-  let targetCol = Math.min(col, 12 - colSpan + 1);
-  targetCol = Math.max(1, targetCol);
-  it.col = targetCol;
-  it.row = Math.max(1, row);
-  it.colSpan = colSpan;
-  it.rowSpan = rowSpan;
-  return compactLayoutItems(list);
+  const list = readingOrder(items.map((it) => ({ ...it })));
+  const from = list.findIndex((x) => x.id === id);
+  if (from < 0) return packLayoutItems(list);
+  const [moving] = list.splice(from, 1);
+  let to = list.findIndex((it) => it.row > row || (it.row === row && it.col >= col));
+  if (to < 0) to = list.length;
+  list.splice(to, 0, moving);
+  return packLayoutItems(list);
+}
+
+/** Drop onto another widget: take its place in reading order (sortable semantics), then pack. */
+export function reorderLayoutItem(items, id, targetId) {
+  const list = readingOrder(items.map((it) => ({ ...it })));
+  const from = list.findIndex((x) => x.id === id);
+  const to = list.findIndex((x) => x.id === targetId);
+  if (from < 0 || to < 0 || from === to) return packLayoutItems(list);
+  const [moving] = list.splice(from, 1);
+  list.splice(to, 0, moving);
+  return packLayoutItems(list);
 }
 
 export function removeAndCompact(items, id) {

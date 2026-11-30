@@ -221,6 +221,16 @@ function bindBell(host) {
   });
 }
 
+const CUSTOMIZE_CHROME_ID = 'c1-chrome-customize';
+
+/** Bell sits directly before Alerts, or before the customise control that itself precedes Alerts. */
+function bellPrecedesAlerts(host, chromeRight, alerts) {
+  if (host.parentElement !== chromeRight) return false;
+  const next = host.nextElementSibling;
+  if (next === alerts) return true;
+  return next?.id === CUSTOMIZE_CHROME_ID && next.nextElementSibling === alerts;
+}
+
 export function remountConcept1NotificationBell() {
   sync();
 }
@@ -236,11 +246,11 @@ function mountBell() {
   }
   if (!chromeRight || !alerts || !askRi) return;
   let host = document.getElementById(ROOT_ID);
-  if (!host) {
-    host = createBellHost();
-    alerts.insertAdjacentElement('beforebegin', host);
-  } else if (host.parentElement !== chromeRight || host.nextElementSibling?.id !== 'chrome-notifications') {
-    alerts.insertAdjacentElement('beforebegin', host);
+  if (!host) host = createBellHost();
+  if (!bellPrecedesAlerts(host, chromeRight, alerts)) {
+    const customize = document.getElementById(CUSTOMIZE_CHROME_ID);
+    const anchor = customize?.parentElement === chromeRight && customize.nextElementSibling === alerts ? customize : alerts;
+    anchor.insertAdjacentElement('beforebegin', host);
   }
   bindBell(host);
   const state = getState();

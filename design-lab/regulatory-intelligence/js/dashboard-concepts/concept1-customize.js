@@ -25,6 +25,7 @@ import {
   gridCellFromPointer,
   moveLayoutItem,
   removeAndCompact,
+  reorderLayoutItem,
 } from './concept1-layout-engine.js';
 import { mountConcept1CustomizeChrome } from './concept1-customize-chrome.js';
 
@@ -160,13 +161,12 @@ function applyLibraryWidth(collapsed) {
   }
 }
 
-function renderLibrary(layout) {
-  const collapsed = readWidgetLibraryCollapsed();
+function renderLibraryCategories(layout) {
   const search = (document.querySelector('[data-c1-lib-search]')?.value || '').trim().toLowerCase();
   const onDashboard = new Set(layout.items.map((it) => it.widgetKey));
   const panelOnce = uniquePanelKeys(layout);
 
-  const cats = WIDGET_CATEGORIES.map((cat) => {
+  return WIDGET_CATEGORIES.map((cat) => {
     const widgets = cat.widgets.filter((w) => {
       if (search && !w.label.toLowerCase().includes(search) && !w.desc.toLowerCase().includes(search)) return false;
       return true;
@@ -192,7 +192,11 @@ function renderLibrary(layout) {
       <ul class="ri-dash-c1-lib__list">${rows}</ul>
     </details>`;
   }).join('');
+}
 
+function renderLibrary(layout) {
+  const collapsed = readWidgetLibraryCollapsed();
+  const cats = renderLibraryCategories(layout);
   return `<aside class="ri-dash-c1-widget-lib${collapsed ? ' ri-dash-c1-widget-lib--collapsed' : ''}" data-c1-widget-lib role="complementary" aria-label="Widget Library">
     <button type="button" class="ri-dash-c1-widget-lib__rail-toggle" data-c1-lib-toggle aria-pressed="${collapsed ? 'true' : 'false'}">
       <span data-c1-lib-toggle-icons aria-hidden="true">${navRailToggleChevrons(!collapsed)}</span>
@@ -224,8 +228,13 @@ function paintLibraryPanel() {
   const portal = ensureLibPortal();
   portal.hidden = false;
   syncLibPortalTop();
-  const libraryHtml = renderLibrary(layout);
-  if (portal.innerHTML !== libraryHtml) portal.innerHTML = libraryHtml;
+  const scroll = portal.querySelector('aside[data-c1-widget-lib] .ri-dash-c1-widget-lib__scroll');
+  if (scroll) {
+    const catsHtml = renderLibraryCategories(layout);
+    if (scroll.innerHTML !== catsHtml) scroll.innerHTML = catsHtml;
+  } else {
+    portal.innerHTML = renderLibrary(layout);
+  }
   applyLibraryWidth(readWidgetLibraryCollapsed());
 }
 
@@ -327,9 +336,9 @@ function moveWidget(layoutId, col, row) {
   paintWorkspace();
 }
 
-function reflowDraft() {
+function reorderWidget(layoutId, targetId) {
   if (!draftLayout) return;
-  draftLayout.items = compactLayoutItems(draftLayout.items);
+  draftLayout.items = reorderLayoutItem(draftLayout.items, layoutId, targetId);
   paintWorkspace();
 }
 
@@ -464,7 +473,8 @@ function bindChrome() {
       const grid = activeRoot.querySelector('[data-c1-grid]');
       const cell = gridCellFromPointer(grid, ev.clientX, ev.clientY);
       if (key) addWidget(key, cell);
-      else if (sourceId) moveWidget(sourceId, cell.col, cell.row);
+      else if (sourceId && targetId && targetId !== sourceId) reorderWidget(sourceId, targetId);
+      else if (sourceId && !targetId) moveWidget(sourceId, cell.col, cell.row);
       dragId = null;
     },
     true,
