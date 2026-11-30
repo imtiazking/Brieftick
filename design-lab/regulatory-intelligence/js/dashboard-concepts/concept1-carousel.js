@@ -97,6 +97,12 @@ function mountCarousel(root) {
   );
 
   root.addEventListener('wheel', (ev) => {
+    if (
+      document.documentElement.dataset.c1DashboardEdit === '1' &&
+      ev.target.closest('[data-c1-drag-handle], [data-c1-lib-drag], .ri-dash-c1-grid__item--dragging')
+    ) {
+      return;
+    }
     if (!ev.shiftKey && Math.abs(ev.deltaX) < Math.abs(ev.deltaY)) return;
     const delta = ev.deltaX || (ev.shiftKey ? ev.deltaY : 0);
     if (Math.abs(delta) < 8) return;
@@ -118,20 +124,38 @@ let observerStarted = false;
 
 function startObserver() {
   if (observerStarted) return;
-  observerStarted = true;
-  const main = document.getElementById('ri-main');
-  if (!main) return;
-  const run = () => {
-    if (document.querySelector('[data-dash-concept="1"] .ri-dash-c1-carousel')) {
-      initConcept1Carousels();
-    }
+
+  const attach = (main) => {
+    if (observerStarted) return;
+    observerStarted = true;
+    const run = () => {
+      if (document.querySelector('[data-dash-concept="1"] .ri-dash-c1-carousel')) {
+        initConcept1Carousels();
+      }
+    };
+    run();
+    const obs = new MutationObserver(() => requestAnimationFrame(run));
+    obs.observe(main, { childList: true, subtree: true });
+    window.addEventListener('hashchange', () => {
+      requestAnimationFrame(run);
+    });
   };
-  run();
-  const obs = new MutationObserver(() => run());
-  obs.observe(main, { childList: true, subtree: true });
-  window.addEventListener('hashchange', () => {
-    requestAnimationFrame(run);
+
+  const main = document.getElementById('ri-main');
+  if (main) {
+    attach(main);
+    return;
+  }
+
+  const bootHost = document.getElementById('ri-app') || document.body;
+  if (!bootHost) return;
+  const bootObs = new MutationObserver(() => {
+    const readyMain = document.getElementById('ri-main');
+    if (!readyMain) return;
+    bootObs.disconnect();
+    attach(readyMain);
   });
+  bootObs.observe(bootHost, { childList: true, subtree: true });
 }
 
 if (typeof document !== 'undefined') {
