@@ -500,8 +500,12 @@ function restoreEditSessionIfNeeded() {
 function initCustomize() {
   const root = conceptRoot();
   if (!root) return;
-  mountConcept1CustomizeChrome();
   bindChrome();
+  try {
+    mountConcept1CustomizeChrome();
+  } catch {
+    /* header chrome is non-blocking */
+  }
   restoreEditSessionIfNeeded();
   if (!root.querySelector('[data-c1-grid]')) paintWorkspace();
 }

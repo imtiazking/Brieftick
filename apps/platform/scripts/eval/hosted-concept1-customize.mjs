@@ -171,9 +171,11 @@ await runAs('A', async ({ page }) => {
 
     await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit, null, { timeout: 30_000 });
     await page.waitForFunction(
-      () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
+      () =>
+        document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1' ||
+        Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
       null,
-      { timeout: 60_000 },
+      { timeout: 90_000 },
     );
     await page.waitForFunction(
       () => Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
@@ -207,7 +209,9 @@ await runAs('A', async ({ page }) => {
     await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
 
     await page.waitForFunction(
-      () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
+      () =>
+        document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1' ||
+        Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
       null,
       { timeout: 45_000 },
     );

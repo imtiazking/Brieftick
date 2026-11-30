@@ -24,7 +24,7 @@ function createHost() {
 }
 
 export function mountConcept1CustomizeChrome() {
-  const onRoute = /#\/dashboard-concepts\/1(?:\b|\/|$)/.test(window.location.hash || '');
+  const onRoute = (window.location.hash || '').includes('/dashboard-concepts/1');
   const concept = document.querySelector('[data-dash-concept="1"]');
   const chromeRight = document.querySelector('.ri-chrome__right');
   if (!onRoute || !concept || !chromeRight) {
@@ -38,10 +38,6 @@ export function mountConcept1CustomizeChrome() {
     chromeRight.appendChild(host);
   }
   if (platformHome) chromeRight.insertBefore(host, platformHome);
-  const bell = document.getElementById('c1-chrome-notifications');
-  if (bell && host.previousElementSibling !== bell) {
-    chromeRight.insertBefore(host, bell.nextElementSibling);
-  }
   syncActive();
 }
 
