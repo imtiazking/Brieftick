@@ -206,6 +206,23 @@ await runAs('A', async ({ page }) => {
       (await page.locator('#c1-widget-lib-portal:not([hidden]) aside[data-c1-widget-lib]').count()) === 0 ? 'PASS' : 'FAIL',
     );
 
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent('ri-chrome-rendered', { bubbles: false })));
+    await page.waitForTimeout(300);
+    const postChromeRemount = await page.evaluate(() => ({
+      bell: Boolean(document.getElementById('c1-chrome-notifications')),
+      customize: Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
+      alertsVisible: (() => {
+        const el = document.getElementById('chrome-notifications');
+        const r = el?.getBoundingClientRect();
+        return r ? r.width > 4 && r.height > 4 : false;
+      })(),
+    }));
+    record(
+      'header-survives-chrome-remount',
+      postChromeRemount.bell && postChromeRemount.customize && !postChromeRemount.alertsVisible ? 'PASS' : 'FAIL',
+      JSON.stringify(postChromeRemount),
+    );
+
     await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
 
     await page.waitForFunction(

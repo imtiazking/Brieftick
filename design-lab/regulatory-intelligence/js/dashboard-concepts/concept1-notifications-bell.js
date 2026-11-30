@@ -9,7 +9,8 @@ import {
   buildNotifications,
   markNotificationRead,
 } from '../store.js';
-import { isConnectedBackendActive } from '../platform/connected-mode.js';
+import { isConnectedBackendActive, shouldHideDemoRegulatoryData } from '../platform/connected-mode.js';
+import { isConcept1DashboardRoute } from './concept1-header-route.js';
 import {
   getConnectedNotifications,
   getConnectedNotificationsUnreadCount,
@@ -20,12 +21,34 @@ import { formatDate } from '../components.js';
 
 const ROOT_ID = 'c1-chrome-notifications';
 
+function tenantNotificationsReady(state) {
+  if (!isConnectedBackendActive(state)) return false;
+  const mode = state.connectivity?.mode;
+  if (
+    mode === 'connecting' ||
+    mode === 'org_selection_required' ||
+    mode === 'auth_required' ||
+    mode === 'org_access_denied' ||
+    mode === 'connected_error'
+  ) {
+    return false;
+  }
+  const orgId = state.platformConfig?.backendSession?.organisationId || state.platformConfig?.organisationId;
+  return Boolean(orgId);
+}
+
 function unreadCount(state) {
+  if (isConcept1DashboardRoute()) {
+    if (!tenantNotificationsReady(state)) return 0;
+    return getConnectedNotificationsUnreadCount(state);
+  }
   if (isConnectedBackendActive(state)) return getConnectedNotificationsUnreadCount(state);
+  if (shouldHideDemoRegulatoryData(state)) return 0;
   return buildNotifications(state, state.scenarioId).filter((n) => !n.read).length;
 }
 
 function notificationItems(state) {
+  if (isConcept1DashboardRoute() && !tenantNotificationsReady(state)) return [];
   const list = isConnectedBackendActive(state)
     ? getConnectedNotifications(state)
     : buildNotifications(state, state.scenarioId);
@@ -37,6 +60,9 @@ function notificationItems(state) {
 }
 
 function renderPanelList(state) {
+  if (isConcept1DashboardRoute() && !tenantNotificationsReady(state)) {
+    return `<p class="ri-dash-c1-notify__empty">Notifications load after you select an organisation for this tenant.</p>`;
+  }
   const items = notificationItems(state);
   if (!items.length) {
     return `<p class="ri-dash-c1-notify__empty">No notifications in your current view.</p>`;
@@ -130,7 +156,7 @@ function closePanel(host) {
 
 async function openPanel(host) {
   const state = getState();
-  if (isConnectedBackendActive(state)) {
+  if (tenantNotificationsReady(state)) {
     try {
       await loadConnectedNotifications(state);
     } catch {
@@ -195,17 +221,25 @@ function bindBell(host) {
   });
 }
 
+export function remountConcept1NotificationBell() {
+  sync();
+}
+
 function mountBell() {
-  const concept = document.querySelector('#ri-main [data-dash-concept="1"]');
+  const onRoute = isConcept1DashboardRoute();
+  const chromeRight = document.querySelector('.ri-chrome__right');
   const alerts = document.getElementById('chrome-notifications');
   const askRi = document.getElementById('chrome-ask-ri');
-  if (!concept || !alerts || !askRi) {
+  if (!onRoute) {
     teardownBell();
     return;
   }
+  if (!chromeRight || !alerts || !askRi) return;
   let host = document.getElementById(ROOT_ID);
   if (!host) {
     host = createBellHost();
+    alerts.insertAdjacentElement('beforebegin', host);
+  } else if (host.parentElement !== chromeRight || host.nextElementSibling?.id !== 'chrome-notifications') {
     alerts.insertAdjacentElement('beforebegin', host);
   }
   bindBell(host);
@@ -223,7 +257,7 @@ function teardownBell() {
 }
 
 function sync() {
-  if (document.querySelector('#ri-main [data-dash-concept="1"]')) mountBell();
+  if (isConcept1DashboardRoute()) mountBell();
   else teardownBell();
 }
 
@@ -245,6 +279,20 @@ function start() {
     new MutationObserver(() => sync()).observe(main, { childList: true, subtree: true });
   }
   window.addEventListener('hashchange', () => requestAnimationFrame(sync));
+  const afterShellChrome = () => {
+    observeChromeRight();
+    requestAnimationFrame(sync);
+  };
+  document.addEventListener('ri-chrome-rendered', afterShellChrome);
+  document.addEventListener('ri-shell-rendered', afterShellChrome);
+  observeChromeRight();
+}
+
+function observeChromeRight() {
+  const chromeRight = document.querySelector('.ri-chrome__right');
+  if (!chromeRight || chromeRight.dataset.c1NotifyChromeObserved === '1') return;
+  chromeRight.dataset.c1NotifyChromeObserved = '1';
+  new MutationObserver(() => requestAnimationFrame(sync)).observe(chromeRight, { childList: true });
 }
 
 if (typeof document !== 'undefined') {

@@ -470,7 +470,13 @@ function renderShell() {
     ? getConnectedNotificationsUnreadCount(getState())
     : buildNotifications(getState()).filter((n) => !n.read).length;
   const alerts = document.getElementById('chrome-notifications');
-  if (alerts) alerts.textContent = unread ? `Alerts (${unread})` : 'Alerts';
+  const concept1HeaderBell = document.getElementById('c1-chrome-notifications');
+  const onConcept1Chrome = (location.hash || '').includes('/dashboard-concepts/1');
+  if (alerts && !onConcept1Chrome && !concept1HeaderBell) {
+    alerts.textContent = unread ? `Alerts (${unread})` : 'Alerts';
+  } else if (alerts && onConcept1Chrome) {
+    alerts.textContent = 'Alerts';
+  }
 
   const walk = renderWalkthroughBar(getActiveWalkthroughStep());
   const st = getState();
@@ -521,6 +527,11 @@ function renderShell() {
   bindViewHandlers();
   applyCalendarRailVisibility(routeKey);
   scrollToSourceHighlight();
+  if ((location.hash || '').includes('/dashboard-concepts/1')) {
+    requestAnimationFrame(() => {
+      document.dispatchEvent(new CustomEvent('ri-shell-rendered', { bubbles: false }));
+    });
+  }
 }
 
 function applyCalendarRailVisibility(routeKey) {
@@ -619,6 +630,9 @@ function renderChrome() {
     <div class="ri-toast" id="ri-toast" hidden role="status"></div>
     ${confirmDialog('reset-dialog', 'Reset presentation environment', 'Restore all Regulatory Intelligence presentation data to the baseline? Your in-session changes will be cleared.')}
   `;
+  requestAnimationFrame(() => {
+    document.dispatchEvent(new CustomEvent('ri-chrome-rendered', { bubbles: false }));
+  });
 }
 
 function showToast(msg) {
