@@ -2,6 +2,7 @@
  * Concept 1 widget catalogue — metadata for library and layout (no parallel analytics).
  */
 import { navIcon } from '../nav-icons.js';
+import { widgetLibraryIcon } from './concept1-widget-icons.js';
 
 export const WIDGET_CATEGORIES = [
   {
@@ -82,6 +83,8 @@ export function catalogWidgetByKey(key) {
 }
 
 export function catalogIcon(widget) {
+  const semantic = widgetLibraryIcon(widget.key);
+  if (semantic) return semantic;
   if (widget.kind === 'panel' && widget.panelType) {
     const ic = PANEL_ICON[widget.panelType] || 'layoutDashboard';
     return navIcon(ic);

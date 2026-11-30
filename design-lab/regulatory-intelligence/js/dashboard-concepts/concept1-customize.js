@@ -152,6 +152,7 @@ function teardownLibPortal() {
 }
 
 function applyLibraryWidth(collapsed) {
+  hideLibTip();
   document.documentElement.dataset.c1WidgetLib = collapsed ? 'collapsed' : 'expanded';
   writeWidgetLibraryCollapsed(collapsed);
   const lib = document.querySelector('aside[data-c1-widget-lib]');
@@ -164,6 +165,37 @@ function applyLibraryWidth(collapsed) {
     toggle.setAttribute('title', collapsed ? 'Expand Widget Library' : 'Collapse Widget Library');
     toggle.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
   }
+}
+
+const LIB_TIP_ID = 'c1-widget-lib-tip';
+
+/** Lives in the fixed portal (outside the scrolling list) so the drawer cannot clip it. */
+function showLibTip(iconEl) {
+  const portal = document.getElementById(LIB_PORTAL_ID);
+  if (!portal || !iconEl.closest('.ri-dash-c1-widget-lib--collapsed')) {
+    hideLibTip();
+    return;
+  }
+  let tip = document.getElementById(LIB_TIP_ID);
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = LIB_TIP_ID;
+    tip.className = 'ri-dash-c1-lib-tip';
+    tip.setAttribute('role', 'tooltip');
+    portal.appendChild(tip);
+  }
+  const r = iconEl.getBoundingClientRect();
+  const label = iconEl.getAttribute('data-c1-lib-tip') || '';
+  if (tip.textContent !== label) tip.textContent = label;
+  tip.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  tip.style.right = `${Math.round(window.innerWidth - r.left + 12)}px`;
+  tip.hidden = false;
+  iconEl.setAttribute('aria-describedby', LIB_TIP_ID);
+}
+
+function hideLibTip() {
+  const tip = document.getElementById(LIB_TIP_ID);
+  if (tip && !tip.hidden) tip.hidden = true;
 }
 
 function renderLibraryCategories(layout) {
@@ -181,8 +213,8 @@ function renderLibraryCategories(layout) {
       .map((w) => {
         const present = onDashboard.has(w.key) || (w.kind === 'panel' && panelOnce.has(w.key));
         const disabled = present || !canAddWidget(layout, w.key);
-        return `<li class="ri-dash-c1-lib__widget${present ? ' ri-dash-c1-lib__widget--on' : ''}" data-c1-lib-widget="${esc(w.key)}" title="${esc(w.label)}">
-          <span class="ri-dash-c1-lib__widget-icon" title="${esc(w.label)}" data-c1-lib-drag="${esc(w.key)}" draggable="${disabled ? 'false' : 'true'}">${catalogIcon(w)}</span>
+        return `<li class="ri-dash-c1-lib__widget${present ? ' ri-dash-c1-lib__widget--on' : ''}" data-c1-lib-widget="${esc(w.key)}">
+          <span class="ri-dash-c1-lib__widget-icon" tabindex="0" role="button" aria-label="${esc(w.label)}" aria-disabled="${disabled ? 'true' : 'false'}" data-c1-lib-tip="${esc(w.label)}" data-c1-lib-drag="${esc(w.key)}" draggable="${disabled ? 'false' : 'true'}">${catalogIcon(w)}</span>
           <span class="ri-dash-c1-lib__widget-copy">
             <span class="ri-dash-c1-lib__widget-name">${esc(w.label)}</span>
             <span class="ri-dash-c1-lib__widget-desc">${esc(w.desc)}</span>
@@ -203,8 +235,8 @@ function renderLibrary(layout) {
   const collapsed = readWidgetLibraryCollapsed();
   const cats = renderLibraryCategories(layout);
   return `<aside class="ri-dash-c1-widget-lib${collapsed ? ' ri-dash-c1-widget-lib--collapsed' : ''}" data-c1-widget-lib role="complementary" aria-label="Widget Library">
-    <button type="button" class="ri-dash-c1-widget-lib__rail-toggle" data-c1-lib-toggle aria-pressed="${collapsed ? 'true' : 'false'}">
-      <span data-c1-lib-toggle-icons aria-hidden="true">${navRailToggleChevrons(!collapsed)}</span>
+    <button type="button" class="ri-sidebar__rail-toggle ri-dash-c1-widget-lib__rail-toggle" data-c1-lib-toggle aria-pressed="${collapsed ? 'true' : 'false'}" aria-label="${collapsed ? 'Expand Widget Library' : 'Collapse Widget Library'}" title="${collapsed ? 'Expand Widget Library' : 'Collapse Widget Library'}">
+      <span class="ri-sidebar__rail-toggle-icons" data-c1-lib-toggle-icons aria-hidden="true">${navRailToggleChevrons(!collapsed)}</span>
     </button>
     <div class="ri-dash-c1-widget-lib__inner">
       <header class="ri-dash-c1-widget-lib__head">
@@ -236,7 +268,10 @@ function paintLibraryPanel() {
   const scroll = portal.querySelector('aside[data-c1-widget-lib] .ri-dash-c1-widget-lib__scroll');
   if (scroll) {
     const catsHtml = renderLibraryCategories(layout);
-    if (scroll.innerHTML !== catsHtml) scroll.innerHTML = catsHtml;
+    if (scroll.innerHTML !== catsHtml) {
+      hideLibTip();
+      scroll.innerHTML = catsHtml;
+    }
   } else {
     portal.innerHTML = renderLibrary(layout);
   }
@@ -419,6 +454,31 @@ function bindChrome() {
     if (!ev.target.matches('[data-c1-lib-search]')) return;
     paintLibraryPanel();
   });
+  const tipTarget = (el) => el?.closest?.('[data-c1-lib-tip]') || null;
+  document.addEventListener('mouseover', (ev) => {
+    const icon = tipTarget(ev.target);
+    if (icon) showLibTip(icon);
+  });
+  document.addEventListener('mouseout', (ev) => {
+    const icon = tipTarget(ev.target);
+    if (icon && !icon.contains(ev.relatedTarget) && document.activeElement !== icon) hideLibTip();
+  });
+  document.addEventListener('focusin', (ev) => {
+    const icon = tipTarget(ev.target);
+    if (icon) showLibTip(icon);
+    else hideLibTip();
+  });
+  document.addEventListener('focusout', (ev) => {
+    if (tipTarget(ev.target)) hideLibTip();
+  });
+  document.addEventListener('scroll', hideLibTip, true);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const icon = tipTarget(ev.target);
+    if (!icon || !editing) return;
+    ev.preventDefault();
+    if (icon.getAttribute('aria-disabled') !== 'true') addWidget(icon.getAttribute('data-c1-lib-drag'));
+  });
   document.addEventListener('dragstart', (ev) => {
     if (!editing) return;
     const libDrag = ev.target.closest('[data-c1-lib-drag]');
@@ -544,9 +604,19 @@ function restoreEditSessionIfNeeded() {
   paintWorkspace({ force: true });
 }
 
+/** One-shot (idempotent) measure so the sidebar sticky band matches the real shell header. */
+function syncConcept1ChromeHeight() {
+  const chrome = document.querySelector('.ri-shell-header');
+  if (!chrome) return;
+  const px = `${Math.round(chrome.getBoundingClientRect().height)}px`;
+  if (document.documentElement.style.getPropertyValue('--ri-c1-chrome-h') === px) return;
+  document.documentElement.style.setProperty('--ri-c1-chrome-h', px);
+}
+
 function initCustomize() {
   const root = conceptRoot();
   if (!root) return;
+  syncConcept1ChromeHeight();
   bindChrome();
   try {
     mountConcept1CustomizeChrome();

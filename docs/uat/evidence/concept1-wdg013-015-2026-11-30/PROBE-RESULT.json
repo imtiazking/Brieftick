@@ -1,0 +1,56 @@
+{
+  "capturedAt": "2026-11-30T22:31:25.844Z",
+  "url": "http://localhost:3100/design-lab/regulatory-intelligence/index.html#/dashboard-concepts/1",
+  "results": [
+    {
+      "id": "sidebar-reaches-bottom-default",
+      "status": "PASS",
+      "detail": "{\"top\":65,\"bottom\":1080,\"height\":1015,\"chromeBottom\":65,\"viewport\":1080,\"gapBottom\":0,\"borderRight\":\"rgba(255, 255, 255, 0.06)\",\"sticky\":\"sticky\",\"scrollOverflow\":\"auto\",\"scrollH\":991}"
+    },
+    {
+      "id": "sidebar-reaches-bottom-scrolled",
+      "status": "PASS",
+      "detail": "{\"top\":65,\"bottom\":1080,\"height\":1015,\"chromeBottom\":65,\"viewport\":1080,\"gapBottom\":0,\"borderRight\":\"rgba(255, 255, 255, 0.06)\",\"sticky\":\"sticky\",\"scrollOverflow\":\"auto\",\"scrollH\":991}"
+    },
+    {
+      "id": "toggle-matches-left-expanded",
+      "status": "PASS",
+      "detail": "{\"leftToggle\":{\"w\":26,\"h\":26,\"radius\":\"6px\",\"bg\":\"rgb(12, 16, 24)\",\"border\":\"rgba(255, 255, 255, 0.1)\",\"color\":\"rgba(255, 255, 255, 0.45)\"},\"expandedToggle\":{\"w\":26,\"h\":26,\"radius\":\"6px\",\"bg\":\"rgb(12, 16, 24)\",\"border\":\"rgba(255, 255, 255, 0.1)\",\"color\":\"rgba(255, 255, 255, 0.45)\",\"left\":1618,\"libLeft\":1630,\"chevronRight\":true,\"hasClass\":true}}"
+    },
+    {
+      "id": "collapsed-icons-distinct",
+      "status": "PASS",
+      "detail": "{\"collapsed\":true,\"iconCount\":35,\"uniqueIcons\":35,\"sizes\":[{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1},{\"svgW\":18,\"svgH\":18,\"centerOffset\":1}],\"stroke\":\"1.75\",\"chevronLeft\":true,\"tipAttr\":35}"
+    },
+    {
+      "id": "collapsed-chevron-points-left",
+      "status": "PASS",
+      "detail": "stroke=1.75"
+    },
+    {
+      "id": "collapsed-tooltip",
+      "status": "PASS",
+      "detail": "{\"visible\":true,\"text\":\"Regulatory Change Trend\",\"clipped\":false,\"leftOfIcon\":true}"
+    },
+    {
+      "id": "add-from-collapsed-icon",
+      "status": "PASS",
+      "detail": "9 -> 10"
+    },
+    {
+      "id": "masonry-unaffected",
+      "status": "PASS",
+      "detail": "{\"masonry\":true,\"overlaps\":0,\"count\":10}"
+    },
+    {
+      "id": "idle-stable",
+      "status": "PASS",
+      "detail": "{\"childList\":0,\"styleWrites\":0}"
+    },
+    {
+      "id": "no-page-errors",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

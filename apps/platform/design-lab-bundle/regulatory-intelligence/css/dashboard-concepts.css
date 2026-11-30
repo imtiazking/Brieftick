@@ -40,6 +40,17 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
   background: transparent;
 }
 .ri-layout:has(#ri-main [data-dash-concept="1"]) .ri-sidebar {
+  /*
+   * Stretch to the layout column (which is at least the viewport beneath the chrome)
+   * so the glass and border reach the bottom when nav content is short. Cap height so
+   * sticky positioning still keeps an independent scroll pane on long dashboards.
+   */
+  box-sizing: border-box;
+  align-self: stretch;
+  min-height: 100%;
+  height: auto;
+  top: var(--ri-c1-chrome-h, var(--ri-chrome-h));
+  max-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
     rgba(8, 13, 22, 0.62);
@@ -481,6 +492,28 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
   display: flex;
   justify-content: flex-end;
   pointer-events: none;
+  overflow: visible;
+}
+.ri-dash-c1-lib-tip {
+  position: fixed;
+  z-index: 60;
+  transform: translateY(-50%);
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0c1018;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.ri-dash-c1-lib-tip[hidden] {
+  display: none !important;
 }
 #c1-widget-lib-portal[hidden] {
   display: none !important;
@@ -496,6 +529,7 @@ html[data-c1-dashboard-edit='1'][data-c1-widget-lib='collapsed'] [data-dash-conc
   position: relative;
   box-sizing: border-box;
   pointer-events: auto;
+  overflow: visible;
   width: 290px;
   height: 100%;
   max-height: none;
@@ -509,28 +543,12 @@ html[data-c1-dashboard-edit='1'][data-c1-widget-lib='collapsed'] [data-dash-conc
 .ri-dash-c1-widget-lib--collapsed {
   width: 64px;
 }
-.ri-dash-c1-widget-lib__rail-toggle {
-  position: absolute;
-  left: 0;
-  top: 56px;
-  transform: translateX(-100%);
+/* Reuse `.ri-sidebar__rail-toggle` chrome; only mirror its position onto the left edge. */
+.ri-dash-c1-widget-lib__rail-toggle.ri-sidebar__rail-toggle {
+  left: -13px;
+  right: auto;
+  top: 10px;
   z-index: 6;
-  width: 28px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(11, 20, 32, 0.85);
-  color: var(--c1-grey);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-.ri-dash-c1-widget-lib__rail-toggle:hover,
-.ri-dash-c1-widget-lib__rail-toggle:focus-visible {
-  color: var(--c1-gold);
-  border-color: rgba(245, 196, 81, 0.55);
 }
 .ri-dash-c1-widget-lib__inner {
   display: flex;
@@ -553,16 +571,58 @@ html[data-c1-dashboard-edit='1'][data-c1-widget-lib='collapsed'] [data-dash-conc
 .ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__drag {
   display: none;
 }
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-widget-lib__scroll {
+  padding: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget {
   grid-template-columns: 1fr;
   justify-items: center;
-  padding: 10px 4px;
+  width: 100%;
+  padding: 8px 0;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
 }
 .ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
   cursor: grab;
+  color: rgba(255, 255, 255, 0.42);
+  transition: color 0.16s var(--c1-hover-ease, ease), background 0.16s var(--c1-hover-ease, ease);
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon svg {
+  color: currentColor;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon:hover,
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon:focus-visible {
+  color: var(--c1-gold);
+  background: rgba(212, 168, 90, 0.1);
+  outline: none;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget--on .ri-dash-c1-lib__widget-icon {
+  opacity: 0.55;
 }
 .ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon:active {
   cursor: grabbing;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__cat {
+  width: 100%;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__cat + .ri-dash-c1-lib__cat {
+  margin-top: 4px;
 }
 .ri-dash-c1-grid__resize--row {
   margin-left: 0;
