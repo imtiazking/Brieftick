@@ -19,6 +19,15 @@ import {
 import { renderConcept1Workspace, newWidgetInstanceId } from './concept1-workspace.js';
 import { initConcept1Carousels } from './concept1-carousel.js';
 import { navRailToggleChevrons } from '../nav-icons.js';
+import {
+  compactLayoutItems,
+  findFreeSlot,
+  gridCellFromPointer,
+  moveLayoutItem,
+  removeAndCompact,
+} from './concept1-layout-engine.js';
+
+const LIB_PORTAL_ID = 'c1-widget-lib-portal';
 
 let draftLayout = null;
 let snapshotLayout = null;
@@ -91,33 +100,6 @@ function conceptRoot() {
   return document.querySelector('[data-dash-concept="1"]');
 }
 
-function collides(items, row, col, colSpan, rowSpan, ignoreId) {
-  return items.some((it) => {
-    if (ignoreId && it.id === ignoreId) return false;
-    const aLeft = col;
-    const aRight = col + colSpan - 1;
-    const aTop = row;
-    const aBottom = row + rowSpan - 1;
-    const bLeft = it.col;
-    const bRight = it.col + (it.colSpan || 4) - 1;
-    const bTop = it.row;
-    const bBottom = it.row + (it.rowSpan || 1) - 1;
-    return aLeft <= bRight && aRight >= bLeft && aTop <= bBottom && aBottom >= bTop;
-  });
-}
-
-function findFreeSlot(items, colSpan = 4) {
-  for (let row = 1; row < 24; row += 1) {
-    for (const col of [1, 5, 9]) {
-      if (col + colSpan - 1 <= 12 && !collides(items, row, col, colSpan, 1)) {
-        return { row, col, colSpan, rowSpan: 1 };
-      }
-    }
-  }
-  const lastRow = Math.max(0, ...items.map((it) => it.row)) + 1;
-  return { row: lastRow, col: 1, colSpan, rowSpan: 1 };
-}
-
 function layoutHasWidget(layout, widgetKey) {
   return layout.items.some((it) => it.widgetKey === widgetKey);
 }
@@ -136,10 +118,28 @@ function setEditDataset(on) {
   root?.classList.toggle('ri-dash-c1--editing', on);
 }
 
+function ensureLibPortal() {
+  let portal = document.getElementById(LIB_PORTAL_ID);
+  if (!portal) {
+    portal = document.createElement('div');
+    portal.id = LIB_PORTAL_ID;
+    portal.setAttribute('data-c1-lib-portal', '');
+    document.body.appendChild(portal);
+  }
+  return portal;
+}
+
+function teardownLibPortal() {
+  const portal = document.getElementById(LIB_PORTAL_ID);
+  if (!portal) return;
+  portal.innerHTML = '';
+  portal.hidden = true;
+  document.documentElement.dataset.c1WidgetLib = '';
+}
+
 function applyLibraryWidth(collapsed) {
   document.documentElement.dataset.c1WidgetLib = collapsed ? 'collapsed' : 'expanded';
   writeWidgetLibraryCollapsed(collapsed);
-  document.documentElement.classList.remove('ri-dash-c1-widget-lib--collapsed');
   const lib = document.querySelector('aside[data-c1-widget-lib]');
   lib?.classList.toggle('ri-dash-c1-widget-lib--collapsed', collapsed);
   const toggle = lib?.querySelector('[data-c1-lib-toggle]');
@@ -198,22 +198,25 @@ function renderLibrary(layout) {
         <input type="search" class="ri-dash-c1-widget-lib__search" data-c1-lib-search placeholder="Search widgets" autocomplete="off" />
       </label>
       <div class="ri-dash-c1-widget-lib__scroll">${cats}</div>
+      <footer class="ri-dash-c1-widget-lib__edit-actions" data-c1-lib-actions>
+        <button type="button" class="ri-btn ri-btn--ghost" data-c1-edit-reset>Reset to default</button>
+        <button type="button" class="ri-btn ri-btn--ghost" data-c1-edit-cancel>Cancel</button>
+        <button type="button" class="ri-btn ri-btn--primary" data-c1-edit-done>Done</button>
+      </footer>
     </div>
   </aside>`;
 }
 
 function paintLibraryPanel() {
-  const root = conceptRoot();
-  if (!root || !editing) return;
-  const layout = activeLayout();
-  const host = root.querySelector('[data-c1-customize-root]');
-  const libHost = host?.querySelector('[data-c1-lib-host]');
-  if (!libHost) return;
-  const libraryHtml = renderLibrary(layout);
-  if (libHost.innerHTML !== libraryHtml) {
-    libHost.innerHTML = libraryHtml;
+  if (!editing) {
+    teardownLibPortal();
+    return;
   }
-  libHost.hidden = false;
+  const layout = activeLayout();
+  const portal = ensureLibPortal();
+  portal.hidden = false;
+  const libraryHtml = renderLibrary(layout);
+  if (portal.innerHTML !== libraryHtml) portal.innerHTML = libraryHtml;
   applyLibraryWidth(readWidgetLibraryCollapsed());
 }
 
@@ -233,18 +236,8 @@ function paintWorkspace({ force = false } = {}) {
       workspaceRepainted = true;
     }
   }
-  const libHost = host.querySelector('[data-c1-lib-host]');
-  if (libHost) {
-    const libraryHtml = editing ? renderLibrary(layout) : '';
-    if (libHost.innerHTML !== libraryHtml) {
-      libHost.innerHTML = libraryHtml;
-    }
-    libHost.hidden = !editing;
-  }
-  const bar = root.querySelector('[data-c1-edit-bar]');
-  if (bar) bar.hidden = !editing;
-  if (editing) applyLibraryWidth(readWidgetLibraryCollapsed());
-  else document.documentElement.dataset.c1WidgetLib = '';
+  if (editing) paintLibraryPanel();
+  else teardownLibPortal();
   if (workspaceRepainted) initConcept1Carousels();
   if (editing) persistEditDraft();
 }
@@ -255,8 +248,9 @@ function exitEditModePaint() {
 
 function enterEditMode() {
   snapshotCarousel = readAllCarouselPrefs();
-  snapshotLayout = JSON.parse(JSON.stringify(readConcept1LayoutPrefs() || defaultConcept1Layout()));
-  draftLayout = JSON.parse(JSON.stringify(snapshotLayout));
+  const base = normalizeDraft(readConcept1LayoutPrefs() || defaultConcept1Layout());
+  snapshotLayout = JSON.parse(JSON.stringify(base));
+  draftLayout = JSON.parse(JSON.stringify(base));
   editing = true;
   setEditDataset(true);
   try {
@@ -283,37 +277,50 @@ function exitEditMode(discard) {
   exitEditModePaint();
 }
 
+function normalizeDraft(layout) {
+  const copy = JSON.parse(JSON.stringify(layout));
+  copy.items = compactLayoutItems(copy.items || []);
+  return copy;
+}
+
 function resetDraftToDefault() {
-  draftLayout = JSON.parse(JSON.stringify(defaultConcept1Layout()));
+  draftLayout = normalizeDraft(defaultConcept1Layout());
   paintWorkspace();
 }
 
-function addWidget(widgetKey) {
+function addWidget(widgetKey, atCell = null) {
   if (!editing || !draftLayout) return;
   if (!canAddWidget(draftLayout, widgetKey)) return;
-  const slot = findFreeSlot(draftLayout.items);
-  draftLayout.items.push({
-    id: newWidgetInstanceId(),
-    widgetKey,
-    ...slot,
-  });
+  const slot = atCell
+    ? { row: atCell.row, col: atCell.col, colSpan: 4, rowSpan: 1 }
+    : findFreeSlot(draftLayout.items);
+  const items = [
+    ...draftLayout.items,
+    {
+      id: newWidgetInstanceId(),
+      widgetKey,
+      ...slot,
+    },
+  ];
+  draftLayout.items = compactLayoutItems(items);
   paintWorkspace();
 }
 
 function removeWidget(layoutId) {
   if (!draftLayout) return;
-  draftLayout.items = draftLayout.items.filter((it) => it.id !== layoutId);
+  draftLayout.items = removeAndCompact(draftLayout.items, layoutId);
   paintWorkspace();
 }
 
-function swapItems(aId, bId) {
+function moveWidget(layoutId, col, row) {
   if (!draftLayout) return;
-  const a = draftLayout.items.find((it) => it.id === aId);
-  const b = draftLayout.items.find((it) => it.id === bId);
-  if (!a || !b) return;
-  const aPos = { col: a.col, row: a.row, colSpan: a.colSpan, rowSpan: a.rowSpan };
-  Object.assign(a, { col: b.col, row: b.row, colSpan: b.colSpan, rowSpan: b.rowSpan });
-  Object.assign(b, aPos);
+  draftLayout.items = moveLayoutItem(draftLayout.items, layoutId, col, row);
+  paintWorkspace();
+}
+
+function reflowDraft() {
+  if (!draftLayout) return;
+  draftLayout.items = compactLayoutItems(draftLayout.items);
   paintWorkspace();
 }
 
@@ -329,9 +336,16 @@ function bindChrome() {
   chromeDocumentBound = true;
   document.addEventListener('click', (ev) => {
     const activeRoot = conceptRoot();
-    if (!activeRoot || !activeRoot.contains(ev.target)) return;
-    if (ev.target.closest('[data-c1-customize-open]')) enterEditMode();
-    else if (ev.target.closest('[data-c1-edit-done]')) exitEditMode(false);
+    const onConcept1 = Boolean(activeRoot);
+  if (ev.target.closest('[data-c1-customize-open]')) {
+      if (!onConcept1 || editing) return;
+      enterEditMode();
+      return;
+    }
+    const inLib = ev.target.closest(`#${LIB_PORTAL_ID}`) || ev.target.closest('aside[data-c1-widget-lib]');
+    const inConcept = activeRoot?.contains(ev.target);
+    if (!inLib && !inConcept) return;
+    if (ev.target.closest('[data-c1-edit-done]')) exitEditMode(false);
     else if (ev.target.closest('[data-c1-edit-cancel]')) exitEditMode(true);
     else if (ev.target.closest('[data-c1-edit-reset]')) resetDraftToDefault();
     else if (ev.target.closest('[data-c1-lib-toggle]')) {
@@ -351,6 +365,7 @@ function bindChrome() {
       const idx = seq.indexOf(it.colSpan || 4);
       it.colSpan = seq[(idx + 1) % seq.length];
       if (it.col + it.colSpan - 1 > 12) it.col = Math.max(1, 12 - it.colSpan + 1);
+      draftLayout.items = compactLayoutItems(draftLayout.items);
       paintWorkspace();
     } else if (ev.target.closest('[data-c1-resize-row]')) {
       const itemEl = ev.target.closest('[data-c1-layout-id]');
@@ -359,17 +374,15 @@ function bindChrome() {
       if (!it) return;
       const next = Math.min(3, Math.max(1, (it.rowSpan || 1) + 1));
       it.rowSpan = next > 2 ? 1 : next;
+      draftLayout.items = compactLayoutItems(draftLayout.items);
       paintWorkspace();
     }
   });
   document.addEventListener('input', (ev) => {
-    const activeRoot = conceptRoot();
-    if (!activeRoot?.contains(ev.target)) return;
-    if (ev.target.matches('[data-c1-lib-search]')) paintLibraryPanel();
+    if (!ev.target.matches('[data-c1-lib-search]')) return;
+    paintLibraryPanel();
   });
   document.addEventListener('dragstart', (ev) => {
-    const activeRoot = conceptRoot();
-    if (!activeRoot?.contains(ev.target)) return;
     if (!editing) return;
     const libDrag = ev.target.closest('[data-c1-lib-drag]');
     if (libDrag && libDrag.getAttribute('draggable') === 'true') {
@@ -378,8 +391,9 @@ function bindChrome() {
       ev.dataTransfer.effectAllowed = 'copy';
       return;
     }
+    const activeRoot = conceptRoot();
     const handle = ev.target.closest('[data-c1-drag-handle]');
-    if (!handle) return;
+    if (!handle || !activeRoot?.contains(ev.target)) return;
     const item = handle.closest('[data-c1-layout-id]');
     const id = item?.getAttribute('data-c1-layout-id');
     if (!id) return;
@@ -438,8 +452,10 @@ function bindChrome() {
         layoutEl?.getAttribute('data-c1-layout-id') ||
         ev.target?.closest?.('[data-c1-layout-id]')?.getAttribute('data-c1-layout-id');
       const sourceId = dragId || ev.dataTransfer?.getData('text/c1-layout-id');
-      if (key) addWidget(key);
-      else if (sourceId && targetId && sourceId !== targetId) swapItems(sourceId, targetId);
+      const grid = activeRoot.querySelector('[data-c1-grid]');
+      const cell = gridCellFromPointer(grid, ev.clientX, ev.clientY);
+      if (key) addWidget(key, cell);
+      else if (sourceId) moveWidget(sourceId, cell.col, cell.row);
       dragId = null;
     },
     true,
@@ -454,8 +470,7 @@ function restoreEditSessionIfNeeded() {
     shouldRestore = false;
   }
   const root = conceptRoot();
-  const missingEditChrome =
-    (editing || shouldRestore) && root && !root.querySelector('aside[data-c1-widget-lib]');
+  const missingEditChrome = (editing || shouldRestore) && !document.querySelector('aside[data-c1-widget-lib]');
   if (!shouldRestore && !missingEditChrome) return;
 
   if (!editing) {

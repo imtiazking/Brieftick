@@ -2,8 +2,9 @@
  * Concept 1 dashboard layout preferences — scoped per org + user (localStorage on preview).
  */
 import { getState } from '../store.js';
+import { LAYOUT_ENGINE_VERSION, normalizeConcept1Layout } from './concept1-layout-engine.js';
 
-export const LAYOUT_STORAGE_VERSION = 1;
+export const LAYOUT_STORAGE_VERSION = LAYOUT_ENGINE_VERSION;
 export const LAYOUT_KEY_PREFIX = 'forgeniq-c1-dashboard-layout-v1';
 
 export function getConcept1LayoutScope() {
@@ -27,8 +28,9 @@ export function readConcept1LayoutPrefs() {
     const raw = localStorage.getItem(layoutStorageKey());
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data || data.version !== LAYOUT_STORAGE_VERSION || !Array.isArray(data.items)) return null;
-    return data;
+    if (!data || !Array.isArray(data.items)) return null;
+    if (data.version !== 1 && data.version !== LAYOUT_STORAGE_VERSION) return null;
+    return normalizeConcept1Layout(data);
   } catch {
     return null;
   }

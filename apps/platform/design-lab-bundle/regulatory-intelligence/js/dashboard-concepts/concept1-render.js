@@ -16,8 +16,6 @@ import {
 import { defaultConcept1Layout } from './concept1-widget-catalog.js';
 import { readConcept1LayoutPrefs } from './concept1-layout-prefs.js';
 import { renderConcept1Workspace } from './concept1-workspace.js';
-import { navIcon } from '../nav-icons.js';
-
 const PLATFORM_TAGLINE = 'Regulatory Intelligence — know what changed, understand what it means, prove what you did.';
 
 export function concept1Header(m) {
@@ -34,20 +32,8 @@ export function concept1Header(m) {
     <div class="ri-dash-c1__header-actions">
       <p class="ri-dash-c1__freshness"><span class="ri-dash-c1__freshness-dot" aria-hidden="true"></span>${freshness}</p>
       <button type="button" class="ri-dash-c1__refresh ri-btn ri-btn--ghost" data-retry-view>Refresh</button>
-      <button type="button" class="ri-dash-c1__customize ri-btn ri-btn--ghost" data-c1-customize-open title="Customise dashboard layout" aria-label="Customise dashboard">
-        ${navIcon('layoutDashboard')}
-        <span class="ri-dash-c1__customize-label">Customise dashboard</span>
-      </button>
     </div>
-  </header>
-  <div class="ri-dash-c1-edit-bar" data-c1-edit-bar hidden>
-    <p class="ri-dash-c1-edit-bar__hint">Editing layout — drag panels or add widgets from the library.</p>
-    <div class="ri-dash-c1-edit-bar__actions">
-      <button type="button" class="ri-btn ri-btn--ghost" data-c1-edit-reset>Reset to default</button>
-      <button type="button" class="ri-btn ri-btn--ghost" data-c1-edit-cancel>Cancel</button>
-      <button type="button" class="ri-btn ri-btn--primary" data-c1-edit-done>Done</button>
-    </div>
-  </div>`;
+  </header>`;
 }
 
 export function concept1KpiRow(m) {
@@ -72,7 +58,6 @@ export function concept1CustomizeShell(m) {
   return `<div class="ri-dash-c1__customize-root" data-c1-customize-root>
     <div class="ri-dash-c1__customize-body" data-c1-customize-body>
       <div data-c1-workspace-host>${renderConcept1Workspace(m, layout)}</div>
-      <div data-c1-lib-host hidden></div>
     </div>
   </div>`;
 }

@@ -367,22 +367,18 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
   gap: 8px;
 }
 .ri-dash-c1__customize-body {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
+  display: block;
   min-width: 0;
 }
 .ri-dash-c1__customize-body [data-c1-workspace-host] {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-}
-html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspace-host] {
-  margin-right: 0;
 }
 .ri-dash-c1-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: minmax(200px, auto);
+  grid-auto-flow: row dense;
   gap: 14px;
   align-items: stretch;
 }
@@ -393,12 +389,21 @@ html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspa
 }
 .ri-dash-c1-grid__chrome {
   position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 4;
+  top: 8px;
+  right: 8px;
+  left: auto;
+  z-index: 5;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  padding: 6px;
+  max-width: calc(100% - 16px);
   pointer-events: none;
+}
+.ri-dash-c1-grid__chrome-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
 }
 .ri-dash-c1-grid__handle,
 .ri-dash-c1-grid__remove,
@@ -417,7 +422,7 @@ html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspa
   cursor: grabbing;
 }
 .ri-dash-c1-grid__resize {
-  margin-left: auto;
+  margin-left: 0;
   width: 22px;
   height: 22px;
   padding: 0;
@@ -432,26 +437,40 @@ html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspa
 .ri-dash-c1-grid__item--dragging {
   opacity: 0.82;
 }
+#c1-widget-lib-portal {
+  position: fixed;
+  top: var(--ri-shell-h, 96px);
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+#c1-widget-lib-portal[hidden] {
+  display: none !important;
+}
 .ri-dash-c1-widget-lib {
   position: relative;
-  flex: 0 0 290px;
+  pointer-events: auto;
   width: 290px;
-  max-height: calc(100vh - 200px);
-  align-self: flex-start;
+  height: 100%;
+  max-height: none;
   background: rgba(15, 23, 35, 0.62);
   backdrop-filter: blur(28px) saturate(1.15);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px 0 0 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-right: none;
+  border-radius: 14px 0 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), -8px 0 32px rgba(0, 0, 0, 0.22);
 }
 .ri-dash-c1-widget-lib--collapsed {
-  flex-basis: 64px;
   width: 64px;
 }
 .ri-dash-c1-widget-lib__rail-toggle {
   position: absolute;
-  left: -14px;
-  top: 72px;
+  left: 0;
+  top: 56px;
+  transform: translateX(-100%);
   z-index: 6;
   width: 28px;
   height: 44px;
@@ -505,6 +524,74 @@ html[data-c1-widget-lib="expanded"] .ri-dash-c1__customize-body [data-c1-workspa
 .ri-dash-c1-grid__resize--row {
   margin-left: 0;
   font-size: 11px;
+}
+.ri-dash-c1-widget-lib__search-wrap {
+  display: block;
+  position: relative;
+  flex-shrink: 0;
+  padding: 0 12px 10px;
+}
+.ri-dash-c1-widget-lib__search-wrap::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  opacity: 0.55;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%23fff' stroke-width='2'/%3E%3Cpath stroke='%23fff' stroke-width='2' d='M20 20l-4-4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  color: rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+.ri-dash-c1-widget-lib__search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px 8px 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--c1-text);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color var(--c1-hover-dur) var(--c1-hover-ease),
+    box-shadow var(--c1-hover-dur) var(--c1-hover-ease);
+}
+.ri-dash-c1-widget-lib__search::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.ri-dash-c1-widget-lib__search:focus-visible {
+  border-color: rgba(245, 196, 81, 0.45);
+  box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.12);
+}
+.ri-dash-c1-widget-lib__edit-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 20, 32, 0.55);
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-widget-lib__edit-actions {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 4px 10px;
+  gap: 6px;
+}
+.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-widget-lib__edit-actions .ri-btn {
+  font-size: 10px;
+  padding: 6px 4px;
+}
+.ri-dash-c1-grid--edit .ri-dash-c1-panel__head {
+  padding-right: 108px;
+}
+.ri-dash-c1-grid--edit .ri-dash-c1-carousel__nav {
+  position: relative;
+  z-index: 6;
 }
 .ri-dash-c1-widget-lib__scroll {
   overflow: auto;
@@ -1244,6 +1331,49 @@ html:has(#c1-chrome-notifications) #chrome-notifications {
   height: 20px;
 }
 .ri-dash-c1-notify__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.ri-dash-c1-customize-chrome-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ri-dash-c1-customize-chrome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition:
+    color var(--c1-hover-dur) var(--c1-hover-ease),
+    border-color var(--c1-hover-dur) var(--c1-hover-ease),
+    background var(--c1-hover-dur) var(--c1-hover-ease),
+    box-shadow var(--c1-hover-dur) var(--c1-hover-ease);
+}
+.ri-dash-c1-customize-chrome:hover,
+.ri-dash-c1-customize-chrome:focus-visible,
+.ri-dash-c1-customize-chrome.is-active {
+  color: var(--c1-gold);
+  border-color: rgba(245, 196, 81, 0.35);
+  background: rgba(245, 196, 81, 0.08);
+  box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.06);
+}
+.ri-dash-c1-customize-chrome__icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+.ri-dash-c1-customize-chrome__icon svg {
   width: 20px;
   height: 20px;
   display: block;

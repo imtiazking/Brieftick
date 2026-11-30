@@ -92,7 +92,7 @@ export function catalogIcon(widget) {
 /** Default dashboard matches approved row 2–4 arrangement. */
 export function defaultConcept1Layout() {
   return {
-    version: 1,
+    version: 2,
     items: [
       { id: 'w-intel', widgetKey: 'panel-intelligence', col: 1, row: 1, colSpan: 4, rowSpan: 1 },
       { id: 'w-grc', widgetKey: 'panel-grc', col: 5, row: 1, colSpan: 4, rowSpan: 1 },

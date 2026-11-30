@@ -167,7 +167,8 @@ export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
         ? `<div class="ri-dash-c1-grid__chrome" data-c1-grid-chrome>
         <button type="button" class="ri-dash-c1-grid__handle" data-c1-drag-handle draggable="true" aria-label="Drag ${esc(rendered.ariaLabel)}">⠿</button>
         <button type="button" class="ri-dash-c1-grid__remove" data-c1-remove-widget aria-label="Remove ${esc(rendered.ariaLabel)}">×</button>
-        <button type="button" class="ri-dash-c1-grid__resize" data-c1-resize-widget aria-label="Resize width ${esc(rendered.ariaLabel)}"></button>
+        <span class="ri-dash-c1-grid__chrome-spacer" aria-hidden="true"></span>
+        <button type="button" class="ri-dash-c1-grid__resize" data-c1-resize-widget aria-label="Resize width ${esc(rendered.ariaLabel)}">↔</button>
         <button type="button" class="ri-dash-c1-grid__resize ri-dash-c1-grid__resize--row" data-c1-resize-row aria-label="Resize height ${esc(rendered.ariaLabel)}">↕</button>
       </div>`
         : '';
@@ -178,7 +179,7 @@ export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
     })
     .join('');
   return `<section class="ri-dash-c1__workspace" data-c1-workspace style="--c1-grid-rows: ${rows};" aria-label="Customisable intelligence workspace">
-    <div class="ri-dash-c1-grid${editing ? ' ri-dash-c1-grid--edit' : ''}" data-c1-grid>${cells}</div>
+    <div class="ri-dash-c1-grid${editing ? ' ri-dash-c1-grid--edit' : ''}" data-c1-grid data-c1-grid-dense="1">${cells}</div>
   </section>`;
 }
 
