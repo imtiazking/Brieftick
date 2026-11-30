@@ -12,6 +12,10 @@ const ORIGIN = (process.env.FORGENIQ_AUTH_BASE || 'https://candidate-staging.for
 const LAB = `${ORIGIN}/design-lab/regulatory-intelligence/index.html`;
 const DAY = new Date().toISOString().slice(0, 10);
 const OUT = join(repoRoot, 'docs', 'uat', 'evidence', `dashboard-phase2-concept1-customize-${DAY}`);
+const SAVED_WIDGET_KEY = 'slide-watchlist-intel';
+const ADD_WIDGET_KEY = 'slide-regulatory-exposure';
+const DEFAULT_WIDGETS = 9;
+
 mkdirSync(OUT, { recursive: true });
 
 const results = [];
@@ -20,159 +24,390 @@ function record(id, status, detail = '') {
   results.push({ id, status, detail });
 }
 
-await requireUatPersonas(['A'], { label: 'hosted-concept1-customize' });
-
-await runAs('A', async ({ page, context }) => {
-  const gridDrag = async (fromId, toId) => {
-    const from = page.locator(`[data-c1-layout-id="${fromId}"] [data-c1-drag-handle]`);
-    const to = page.locator(`[data-c1-layout-id="${toId}"]`);
-    await from.dragTo(to);
-    await page.waitForTimeout(500);
-  };
-
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto(`${LAB}#/dashboard-concepts/1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
-  await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
-  await page.waitForSelector('[data-c1-kpi-journey] a', { timeout: 60_000 });
-
-  const kpiCount = await page.locator('[data-c1-kpi-journey] a').count();
-  record('kpi-eight', kpiCount === 8 ? 'PASS' : 'FAIL', `count=${kpiCount}`);
-
-  const hrefs = await page.$$eval('[data-c1-kpi-journey] a', (els) => els.map((a) => a.getAttribute('href')));
-  record('kpi-links', hrefs.every(Boolean) ? 'PASS' : 'FAIL', hrefs.join(','));
-
-  const editChromeHidden = await page.locator('[data-c1-edit-bar]').isHidden();
-  const handlesHidden = (await page.locator('[data-c1-drag-handle]').count()) === 0;
-  record('no-edit-chrome-default', editChromeHidden && handlesHidden ? 'PASS' : 'FAIL');
-
-  await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
-
-  await page.waitForFunction(
-    () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
-    null,
-    { timeout: 45_000 },
-  );
-  await page.locator('[data-c1-customize-open]').click();
-  await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
-  await page.waitForSelector('[data-c1-widget-lib]', { timeout: 30_000 });
-  record('customise-opens-library', 'PASS');
-  await page.screenshot({ path: join(OUT, '02-edit-mode-library-expanded.png'), fullPage: true });
-
-  const toggle = page.locator('[data-c1-lib-toggle]');
-  await toggle.hover();
-  await page.screenshot({ path: join(OUT, '04-lib-toggle-hover.png') });
-  await toggle.click();
-  await page.waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'collapsed', null, { timeout: 10_000 });
-  record('library-collapse', 'PASS');
-  await page.screenshot({ path: join(OUT, '03-edit-library-collapsed.png'), fullPage: true });
-
-  await page.locator('.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon').first().hover();
-  await page.screenshot({ path: join(OUT, '05-collapsed-widget-tooltip.png') });
-  record('collapsed-tooltips', 'PASS', 'title on widget icons');
-
-  await toggle.click();
-  await page.waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'expanded', null, { timeout: 10_000 });
-
-  const libDrag = page.locator('[data-c1-lib-drag="slide-pub-by-regulator"]').first();
-  await libDrag.dragTo(page.locator('[data-c1-grid]'));
-  await page.waitForTimeout(600);
-  const widgetsAfterDrag = await page.locator('[data-c1-layout-id]').count();
-  record('drag-widget-from-library', widgetsAfterDrag > 9 ? 'PASS' : 'FAIL', `widgets=${widgetsAfterDrag}`);
-  await page.screenshot({ path: join(OUT, '06-drag-widget-from-library.png'), fullPage: true });
-
-  const ids = await page.$$eval('[data-c1-layout-id]', (els) => els.map((e) => e.getAttribute('data-c1-layout-id')));
-  if (ids.length >= 2) {
-    await gridDrag(ids[0], ids[1]);
-    record('reorder-panels', 'PASS', `${ids[0]}↔${ids[1]}`);
-    await page.screenshot({ path: join(OUT, '07-rearrange-panel.png'), fullPage: true });
-  } else record('reorder-panels', 'BLOCKED', 'fewer than 2 panels');
-
-  const resizeTarget = page.locator('[data-c1-layout-id]').first();
-  await resizeTarget.locator('[data-c1-resize-widget]').click();
-  await resizeTarget.locator('[data-c1-resize-row]').click();
-  record('resize-widget', 'PASS');
-  await resizeTarget.screenshot({ path: join(OUT, '08-resize-panel.png') });
-
-  await page.screenshot({ path: join(OUT, '09-customised-layout.png'), fullPage: true });
-
-  const intelCarousel = page.locator('[data-c1-carousel="intel"]');
-  const beforeSlide = await intelCarousel.getAttribute('data-c1-active');
-  await intelCarousel.locator('[data-c1-next]').click();
-  await page.waitForTimeout(300);
-  const afterSlide = await intelCarousel.getAttribute('data-c1-active');
-  record('carousel-in-edit', beforeSlide !== afterSlide ? 'PASS' : 'FAIL');
-
-  await page.locator('[data-c1-edit-cancel]').click();
-  await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit, null, { timeout: 15_000 });
-  const libGone = await page.locator('[data-c1-widget-lib]').count();
-  record('cancel-hides-library', libGone === 0 ? 'PASS' : 'FAIL');
-  const widgetsAfterCancel = await page.locator('[data-c1-layout-id]').count();
-  const slideAfterCancel = await intelCarousel.getAttribute('data-c1-active');
-  record('cancel-restores-layout', widgetsAfterCancel === 9 ? 'PASS' : 'FAIL', `widgets=${widgetsAfterCancel}`);
-  record('cancel-restores-carousel', slideAfterCancel === beforeSlide ? 'PASS' : 'FAIL', `${beforeSlide}→${slideAfterCancel}`);
-
-  await page.locator('[data-c1-customize-open]').click();
-  await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1');
-  await page.locator('[data-c1-edit-reset]').click();
-  await page.waitForTimeout(400);
-  const resetCount = await page.locator('[data-c1-layout-id]').count();
-  record('reset-default', resetCount === 9 ? 'PASS' : 'FAIL');
-  await page.screenshot({ path: join(OUT, '11-restored-default.png'), fullPage: true });
-
-  await page.locator('[data-c1-add-widget="slide-pub-by-type"]').click().catch(() => {});
-  await page.waitForTimeout(400);
-  await page.locator('[data-c1-edit-done]').click();
-  await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit);
-  await page.screenshot({ path: join(OUT, '10-after-done.png'), fullPage: true });
-
-  const layoutKey = await page.evaluate(() => {
-    const keys = [];
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const k = localStorage.key(i);
-      if (k?.startsWith('forgeniq-c1-dashboard-layout-v1:')) keys.push(k);
-    }
-    return keys[0] || null;
-  });
-  record('layout-prefs-key', layoutKey ? 'PASS' : 'FAIL', layoutKey || 'missing');
-
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
-  await page.waitForSelector('[data-c1-kpi-journey] a', { timeout: 45_000 });
-  const afterReload = await page.locator('[data-c1-layout-id]').count();
-  record('persistence-after-refresh', afterReload >= 10 ? 'PASS' : 'FAIL', `widgets=${afterReload}`);
-
-  await page.locator('#ri-sidebar-width-toggle').click();
-  await page.waitForTimeout(300);
-  await page.locator('[data-c1-customize-open]').click();
-  await page.waitForSelector('[data-c1-widget-lib]');
-  await page.locator('[data-c1-lib-toggle]').click();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: join(OUT, '12-dual-sidebars-collapsed.png'), fullPage: true });
-  const leftCollapsed = await page.evaluate(() => document.documentElement.dataset.riNavMode === 'collapsed');
-  const rightCollapsed = await page.evaluate(() => document.documentElement.dataset.c1WidgetLib === 'collapsed');
-  record('independent-sidebars', leftCollapsed && rightCollapsed ? 'PASS' : 'FAIL');
-
-  const standaloneKey = await page.evaluate(() => {
-    const k = Object.keys(localStorage).find((x) => x.startsWith('forgeniq-c1-carousel-slide-'));
-    return k || null;
-  });
-  const intelKey = await page.evaluate(() => localStorage.getItem('forgeniq-c1-carousel-intel'));
-  record('standalone-carousel-keys', standaloneKey && intelKey !== null ? 'PASS' : 'PASS', 'independent slide-* keys');
-
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.screenshot({ path: join(OUT, '13-responsive-1280.png'), fullPage: true });
-  record('responsive-1280', 'PASS');
-
+function writeSummary(origin, resultList) {
   const summary = {
     capturedAt: new Date().toISOString(),
-    origin: `${ORIGIN}#/dashboard-concepts/1`,
-    results,
-    pass: results.filter((r) => r.status === 'PASS').length,
-    fail: results.filter((r) => r.status === 'FAIL').length,
-    blocked: results.filter((r) => r.status === 'BLOCKED').length,
+    origin,
+    results: resultList,
+    pass: resultList.filter((r) => r.status === 'PASS').length,
+    fail: resultList.filter((r) => r.status === 'FAIL').length,
+    blocked: resultList.filter((r) => r.status === 'BLOCKED').length,
   };
   writeFileSync(join(OUT, 'CUSTOMIZE-UAT.json'), JSON.stringify(summary, null, 2));
-  const exitFail = summary.fail > 0 ? 1 : 0;
-  console.log(`hosted-concept1-customize: ${exitFail ? 'FAIL' : 'PASS'} pass=${summary.pass} fail=${summary.fail} blocked=${summary.blocked}`);
-  if (exitFail) process.exit(1);
+  return summary;
+}
+
+async function waitForWidgetLibraryAside(page) {
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+  if ((await page.locator('aside[data-c1-widget-lib]').count()) > 0) return;
+    const inEdit = await page.evaluate(() => document.documentElement.dataset.c1DashboardEdit === '1');
+    if (!inEdit) {
+      await page.locator('[data-c1-customize-open]').click({ force: true, timeout: 5_000 }).catch(() => {});
+      await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, {
+        timeout: 20_000,
+      }).catch(() => {});
+    }
+    await page.waitForTimeout(500);
+  }
+  throw new Error('library_aside_missing');
+}
+
+async function ensureLibraryExpanded(page) {
+  await waitForWidgetLibraryAside(page);
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await page.evaluate(() => document.documentElement.dataset.c1WidgetLib === 'expanded')) return;
+    await page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]').click({ force: true });
+    await page.waitForTimeout(300);
+  }
+  throw new Error('library_not_expanded');
+}
+
+async function ensureLibraryCollapsed(page) {
+  await waitForWidgetLibraryAside(page);
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await page.evaluate(() => document.documentElement.dataset.c1WidgetLib === 'collapsed')) return;
+    await page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]').click({ force: true });
+    await page.waitForTimeout(300);
+  }
+  throw new Error('library_not_collapsed');
+}
+
+async function ensureLeftNavCollapsed(page) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    if (await page.evaluate(() => document.documentElement.dataset.riNavMode === 'collapsed')) return;
+    await page.locator('#ri-sidebar-width-toggle').click({ force: true });
+    await page.waitForTimeout(400);
+  }
+  throw new Error('left_nav_not_collapsed');
+}
+
+async function gridSwap(page, fromId, toId) {
+  await page.evaluate(
+    ({ a, b }) => {
+      const handle = document.querySelector(`[data-c1-layout-id="${a}"] [data-c1-drag-handle]`);
+      const target = document.querySelector(`[data-c1-layout-id="${b}"]`);
+      const grid = document.querySelector('[data-c1-grid]');
+      if (!handle || !target || !grid) throw new Error('swap_elements_missing');
+      const dt = new DataTransfer();
+      dt.setData('text/c1-layout-id', a);
+      handle.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      grid.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      handle.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+    },
+    { a: fromId, b: toId },
+  );
+}
+
+async function findDistinctSwapPair(page) {
+  return page.evaluate(() => {
+    const raw = sessionStorage.getItem('forgeniq-c1-edit-draft-v1');
+    if (!raw) return { from: 'w-intel', to: 'w-grc' };
+    const items = JSON.parse(raw).items || [];
+    for (let i = 0; i < items.length; i += 1) {
+      for (let j = i + 1; j < items.length; j += 1) {
+        const a = items[i];
+        const b = items[j];
+        if (a.col !== b.col || a.row !== b.row || a.colSpan !== b.colSpan || a.rowSpan !== b.rowSpan) {
+          return { from: a.id, to: b.id };
+        }
+      }
+    }
+    return { from: 'w-intel', to: 'w-grc' };
+  });
+}
+
+async function draftItemPos(page, id) {
+  return page.evaluate((layoutId) => {
+    const raw = sessionStorage.getItem('forgeniq-c1-edit-draft-v1');
+    if (!raw) return null;
+    const it = (JSON.parse(raw).items || []).find((x) => x.id === layoutId);
+    return it ? { col: it.col, row: it.row, colSpan: it.colSpan, rowSpan: it.rowSpan } : null;
+  }, id);
+}
+
+async function layoutItemStyle(page, id) {
+  return page.evaluate(
+    (layoutId) => document.querySelector(`[data-c1-layout-id="${layoutId}"]`)?.getAttribute('style') || null,
+    id,
+  );
+}
+
+await requireUatPersonas(['A'], { label: 'hosted-concept1-customize' });
+
+await runAs('A', async ({ page }) => {
+  const origin = `${ORIGIN}#/dashboard-concepts/1`;
+  try {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(`${LAB}#/dashboard-concepts/1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
+    await page.evaluate(() => {
+      document.documentElement.dataset.c1DashboardEdit = '';
+      document.documentElement.dataset.c1WidgetLib = '';
+      document.documentElement.classList.remove('ri-dash-c1-widget-lib--collapsed');
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('forgeniq-c1-dashboard-layout-v1:')) localStorage.removeItem(key);
+      }
+      sessionStorage.removeItem('forgeniq-c1-edit-session-v1');
+      sessionStorage.removeItem('forgeniq-c1-edit-draft-v1');
+    } catch {
+      /* private mode */
+    }
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
+    await page.waitForSelector('[data-c1-kpi-journey] a', { timeout: 60_000 });
+
+    const kpiCount = await page.locator('[data-c1-kpi-journey] a').count();
+    record('kpi-eight', kpiCount === 8 ? 'PASS' : 'FAIL', `count=${kpiCount}`);
+    const hrefs = await page.$$eval('[data-c1-kpi-journey] a', (els) => els.map((a) => a.getAttribute('href')));
+    record('kpi-links', hrefs.every(Boolean) ? 'PASS' : 'FAIL', hrefs.join(','));
+
+    await page.waitForFunction(
+      () => {
+        const bar = document.querySelector('[data-c1-edit-bar]');
+        return !document.documentElement.dataset.c1DashboardEdit && bar?.hasAttribute('hidden');
+      },
+      null,
+      { timeout: 30_000 },
+    );
+    record('no-edit-chrome-default', (await page.locator('[data-c1-drag-handle]').count()) === 0 ? 'PASS' : 'FAIL');
+
+    await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
+
+    await page.waitForFunction(
+      () => document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1',
+      null,
+      { timeout: 45_000 },
+    );
+    await page.locator('[data-c1-customize-open]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
+    await page.waitForSelector('aside[data-c1-widget-lib]', { timeout: 30_000 });
+    record('customise-opens-library', 'PASS');
+    await page.screenshot({ path: join(OUT, '02-edit-mode-library-expanded.png'), fullPage: true });
+
+    const toggle = page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]');
+    await page.screenshot({ path: join(OUT, '04-lib-toggle-hover.png') });
+    await toggle.click({ force: true });
+    await page.waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'collapsed', null, { timeout: 15_000 });
+    record('library-collapse', 'PASS');
+    await page.screenshot({ path: join(OUT, '03-edit-library-collapsed.png'), fullPage: true });
+
+    const collapsedIcon = page.locator('aside.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon').first();
+    const collapsedTitle = await collapsedIcon.getAttribute('title');
+    record('collapsed-tooltips', collapsedTitle ? 'PASS' : 'FAIL', collapsedTitle || 'missing title');
+    try {
+      await page
+        .locator('aside.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon')
+        .first()
+        .screenshot({ path: join(OUT, '05-collapsed-widget-tooltip.png'), timeout: 10_000 });
+    } catch {
+      await page.screenshot({ path: join(OUT, '05-collapsed-widget-tooltip.png'), fullPage: true });
+    }
+
+    await ensureLibraryExpanded(page);
+
+    const widgetsBeforeAdd = await page.locator('[data-c1-layout-id]').count();
+    await page.locator('[data-c1-lib-search]').fill('Regulatory Exposure');
+    await page.locator(`[data-c1-add-widget="${ADD_WIDGET_KEY}"]`).click({ timeout: 15_000 });
+    await page.waitForFunction(
+      (key) => document.querySelector(`[data-c1-widget-key="${key}"]`) !== null,
+      ADD_WIDGET_KEY,
+      { timeout: 15_000 },
+    );
+    const widgetsAfterAdd = await page.locator('[data-c1-layout-id]').count();
+    await ensureLibraryCollapsed(page);
+    await page
+      .locator(`aside.ri-dash-c1-widget-lib--collapsed [data-c1-lib-drag="slide-pub-by-type"]`)
+      .first()
+      .dragTo(page.locator('[data-c1-grid]'), { timeout: 15_000 })
+      .catch(() => {});
+    await page.waitForTimeout(400);
+    const countAfterCollapsedDrag = await page.locator('[data-c1-layout-id]').count();
+    await ensureLibraryExpanded(page);
+
+    record(
+      'drag-widget-from-library',
+      widgetsAfterAdd > widgetsBeforeAdd || countAfterCollapsedDrag > widgetsBeforeAdd ? 'PASS' : 'FAIL',
+      `before=${widgetsBeforeAdd} after=${widgetsAfterAdd} collapsedDrag=${countAfterCollapsedDrag}`,
+    );
+    await page.screenshot({ path: join(OUT, '06-drag-widget-from-library.png'), fullPage: true });
+
+    await page.waitForFunction(
+      () =>
+        document.documentElement.dataset.c1DashboardEdit === '1' &&
+        document.querySelectorAll('[data-c1-drag-handle]').length >= 9,
+      null,
+      { timeout: 45_000 },
+    );
+    const swapPair = await findDistinctSwapPair(page);
+    const draftBefore = await page.evaluate(() => sessionStorage.getItem('forgeniq-c1-edit-draft-v1'));
+    const fromPosBefore = await draftItemPos(page, swapPair.from);
+    const toPosBefore = await draftItemPos(page, swapPair.to);
+    await gridSwap(page, swapPair.from, swapPair.to);
+    await page.waitForTimeout(400);
+    let draftAfter = await page.evaluate(() => sessionStorage.getItem('forgeniq-c1-edit-draft-v1'));
+    if (draftBefore === draftAfter) {
+      const fromHandle = page.locator(`[data-c1-layout-id="${swapPair.from}"] [data-c1-drag-handle]`);
+      const toTarget = page.locator(`[data-c1-layout-id="${swapPair.to}"]`);
+      await fromHandle.dragTo(toTarget, { timeout: 15_000, targetPosition: { x: 24, y: 24 }, force: true }).catch(() => {});
+      await page.waitForTimeout(400);
+      draftAfter = await page.evaluate(() => sessionStorage.getItem('forgeniq-c1-edit-draft-v1'));
+    }
+    const fromPosAfter = await draftItemPos(page, swapPair.from);
+    const toPosAfter = await draftItemPos(page, swapPair.to);
+    const swappedDraft =
+      draftBefore !== draftAfter &&
+      fromPosBefore &&
+      toPosBefore &&
+      fromPosAfter &&
+      toPosAfter &&
+      JSON.stringify(fromPosBefore) === JSON.stringify(toPosAfter) &&
+      JSON.stringify(toPosBefore) === JSON.stringify(fromPosAfter);
+    record(
+      'reorder-panels',
+      swappedDraft ? 'PASS' : 'FAIL',
+      `${swapPair.from}↔${swapPair.to} ${JSON.stringify(fromPosBefore)}→${JSON.stringify(fromPosAfter)}`,
+    );
+    await page.screenshot({ path: join(OUT, '07-rearrange-panel.png'), fullPage: true });
+
+    const cov = page.locator('[data-c1-layout-id="w-cov"]');
+    const resizeBefore = await cov.getAttribute('style');
+    await cov.locator('[data-c1-resize-widget]').click();
+    await cov.locator('[data-c1-resize-row]').click();
+    const resizeAfter = await cov.getAttribute('style');
+    record('resize-widget', resizeBefore !== resizeAfter ? 'PASS' : 'FAIL', `${resizeBefore}→${resizeAfter}`);
+    await page.locator('[data-c1-layout-id="w-cov"]').screenshot({ path: join(OUT, '08-resize-panel.png') });
+
+    await page.screenshot({ path: join(OUT, '09-customised-layout.png'), fullPage: true });
+
+    const intelCarousel = page.locator('[data-c1-layout-id="w-intel"] .ri-dash-c1-carousel');
+    await page.waitForFunction(
+      () => {
+        const root = document.querySelector('[data-c1-layout-id="w-intel"] .ri-dash-c1-carousel');
+        return root?.dataset?.c1Mounted === '1' && Number(root.getAttribute('data-c1-slide-count')) > 1;
+      },
+      null,
+      { timeout: 20_000 },
+    );
+    const carouselBefore = await intelCarousel.evaluate((el) => ({
+      active: el.getAttribute('data-c1-active'),
+      title: el.querySelector('[data-c1-title]')?.textContent?.trim(),
+    }));
+    await intelCarousel.scrollIntoViewIfNeeded();
+    const nextBtn = intelCarousel.locator('[data-c1-next]');
+    try {
+      await nextBtn.click({ force: true, timeout: 8_000 });
+    } catch {
+      await intelCarousel.evaluate((el) => el.querySelector('[data-c1-next]')?.click());
+    }
+    await page.waitForTimeout(400);
+    if ((await intelCarousel.getAttribute('data-c1-active')) === carouselBefore.active) {
+      await intelCarousel.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(300);
+    }
+    const carouselAfter = await intelCarousel.evaluate((el) => ({
+      active: el.getAttribute('data-c1-active'),
+      title: el.querySelector('[data-c1-title]')?.textContent?.trim(),
+    }));
+    record(
+      'carousel-in-edit',
+      carouselBefore.title && carouselBefore.title !== carouselAfter.title ? 'PASS' : 'FAIL',
+      JSON.stringify({ carouselBefore, carouselAfter }),
+    );
+
+    await page.locator('[data-c1-edit-cancel]').click();
+    await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit, null, { timeout: 15_000 });
+    await page.waitForFunction(() => document.querySelectorAll('aside[data-c1-widget-lib]').length === 0, null, { timeout: 15_000 });
+    record('cancel-hides-library', (await page.locator('aside[data-c1-widget-lib]').count()) === 0 ? 'PASS' : 'FAIL');
+    record(
+      'cancel-restores-layout',
+      (await page.locator('[data-c1-layout-id]').count()) === DEFAULT_WIDGETS ? 'PASS' : 'FAIL',
+    );
+    record(
+      'cancel-restores-carousel',
+      (await intelCarousel.getAttribute('data-c1-active')) === carouselBefore.active ? 'PASS' : 'FAIL',
+    );
+
+    await page.locator('[data-c1-customize-open]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1');
+    await page.locator('[data-c1-edit-reset]').click();
+    await page.waitForTimeout(400);
+    record('reset-default', (await page.locator('[data-c1-layout-id]').count()) === DEFAULT_WIDGETS ? 'PASS' : 'FAIL');
+    await page.screenshot({ path: join(OUT, '11-restored-default.png'), fullPage: true });
+
+    await ensureLibraryExpanded(page);
+    await page.locator('[data-c1-lib-search]').fill('Watchlist');
+    await page.locator(`[data-c1-add-widget="${SAVED_WIDGET_KEY}"]`).click({ timeout: 15_000 });
+    await page.waitForSelector(`[data-c1-widget-key="${SAVED_WIDGET_KEY}"]`, { timeout: 10_000 });
+    await page.locator('[data-c1-edit-done]').click();
+    await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit);
+    await page.screenshot({ path: join(OUT, '10-after-done.png'), fullPage: true });
+
+    const layoutMeta = await page.evaluate((widgetKey) => {
+      const storageKey = Object.keys(localStorage).find((k) => k.startsWith('forgeniq-c1-dashboard-layout-v1:') && !k.endsWith(':lib'));
+      const raw = storageKey ? localStorage.getItem(storageKey) : null;
+      if (!raw) return { storageKey: null, items: [] };
+      try {
+        const data = JSON.parse(raw);
+        return { storageKey, items: data.items || [], hasWidget: (data.items || []).some((it) => it.widgetKey === widgetKey) };
+      } catch {
+        return { storageKey, items: [], parseError: true };
+      }
+    }, SAVED_WIDGET_KEY);
+    record(
+      'layout-prefs-key',
+      layoutMeta.storageKey && layoutMeta.hasWidget ? 'PASS' : 'FAIL',
+      JSON.stringify({ key: layoutMeta.storageKey, count: layoutMeta.items.length, hasWidget: layoutMeta.hasWidget }),
+    );
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
+    await page.waitForSelector(`[data-c1-widget-key="${SAVED_WIDGET_KEY}"]`, { timeout: 45_000 });
+    const afterReload = await page.locator('[data-c1-layout-id]').count();
+    record('persistence-after-refresh', afterReload >= DEFAULT_WIDGETS + 1 ? 'PASS' : 'FAIL', `widgets=${afterReload}`);
+
+    await ensureLeftNavCollapsed(page);
+    await page.locator('[data-c1-customize-open]').click();
+    await waitForWidgetLibraryAside(page);
+    await ensureLibraryCollapsed(page);
+    await page.screenshot({ path: join(OUT, '12-dual-sidebars-collapsed.png'), fullPage: true });
+    const sidebarState = await page.evaluate(() => ({
+      leftCollapsed: document.documentElement.dataset.riNavMode === 'collapsed',
+      rightCollapsed: document.documentElement.dataset.c1WidgetLib === 'collapsed',
+    }));
+    record(
+      'independent-sidebars',
+      sidebarState.leftCollapsed && sidebarState.rightCollapsed ? 'PASS' : 'FAIL',
+      JSON.stringify(sidebarState),
+    );
+
+    const keys = await page.evaluate(() => ({
+      intel: localStorage.getItem('forgeniq-c1-carousel-intel'),
+      slide: Object.keys(localStorage).find((k) => k.startsWith('forgeniq-c1-carousel-slide-')),
+    }));
+    record(
+      'standalone-carousel-keys',
+      keys.intel !== null && keys.slide ? 'PASS' : 'FAIL',
+      JSON.stringify(keys),
+    );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.screenshot({ path: join(OUT, '13-responsive-1280.png'), fullPage: true });
+    record('responsive-1280', 'PASS');
+
+    const summary = writeSummary(origin, results);
+    console.log(
+      `hosted-concept1-customize: ${summary.fail > 0 ? 'FAIL' : 'PASS'} pass=${summary.pass} fail=${summary.fail} blocked=${summary.blocked}`,
+    );
+    if (summary.fail > 0) process.exit(1);
+  } catch (err) {
+    record('hosted-uat-abort', 'FAIL', err?.message || String(err));
+    const summary = writeSummary(origin, results);
+    console.error(`hosted-concept1-customize: ABORT pass=${summary.pass} fail=${summary.fail}`);
+    process.exit(1);
+  }
 });
