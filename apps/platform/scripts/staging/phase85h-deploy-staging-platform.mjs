@@ -376,7 +376,8 @@ if (candidateReady) {
       aliasUntouched: OFFICIAL_STAGING_ORIGIN,
       note: 'Unauthenticated smoke on candidate host failed. Official staging alias was not changed.',
     });
-    run('restore official candidate on protected deployment', VERCEL_BIN, ['alias', protectedOfficial.id, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
+    const candidateFallback = process.env.FORGENIQ_CANDIDATE_FALLBACK_DEPLOYMENT?.trim() || protectedOfficial.id;
+    run('restore candidate alias on fallback deployment', VERCEL_BIN, ['alias', candidateFallback, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
     process.exit(previewSmoke.status ?? 1);
   }
 
