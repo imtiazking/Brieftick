@@ -1407,6 +1407,18 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Hosted | `hosted-dashboard-phase2-concepts.mjs` **6/6 PASS** (`railHidden: true`); evidence `dashboard-phase2-candidate-2026-11-29/` |
 | Gate | Awaiting user visual approval — no official promote, no production |
 
+## 2026-11-30 — Concept 1 dashboard customisation stabilisation (candidate only)
+
+| Item | Outcome |
+|---|---|
+| Candidate | `dpl_B6QvJVKVpotxfk7PgnTaeosrH2gS` → `https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/index.html#/dashboard-concepts/1` |
+| Official | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` on `staging-app.forgeniq.com` |
+| Product | Edit-session restore after shell remount; capture-phase DnD (dragover/drop); library `aside` selector; carousel remount; drop `dataTransfer` fallback |
+| Tooling | `vercel-deployment-poll.mjs`; `phase85h-deploy-staging-platform.mjs` bounded poll + ready deployment reuse |
+| Hosted UAT | `hosted-concept1-customize.mjs` **19/19 PASS ×3 consecutive** on single candidate (`CUSTOMIZE-UAT-run{1,2,3}-dpl_B6QvJVKVpotxfk7PgnTaeosrH2gS.json`); screenshots **01–13** |
+| Auth smoke | **19/19** @ candidate; design-lab browser smoke **13/13** |
+| Visual scope | Header, sidebars, glass, KPI journey, nine panels, carousel chrome — **no redesign** |
+
 ## 2026-11-29 — Sidebar rail toggle clip fix (approved & promoted)
 
 | Item | Outcome |

@@ -1,0 +1,104 @@
+{
+  "capturedAt": "2026-11-30T10:15:27.799Z",
+  "origin": "https://candidate-staging.forgeniq.com#/dashboard-concepts/1",
+  "results": [
+    {
+      "id": "kpi-eight",
+      "status": "PASS",
+      "detail": "count=8"
+    },
+    {
+      "id": "kpi-links",
+      "status": "PASS",
+      "detail": "#/library,#/changes,#/obligations,#/assessments,#/risks,#/controls,#/assurance,#/issues"
+    },
+    {
+      "id": "no-edit-chrome-default",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "customise-opens-library",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "library-collapse",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "collapsed-tooltips",
+      "status": "PASS",
+      "detail": "Regulatory Change Trend"
+    },
+    {
+      "id": "drag-widget-from-library",
+      "status": "PASS",
+      "detail": "before=9 after=10 collapsedDrag=10"
+    },
+    {
+      "id": "reorder-panels",
+      "status": "PASS",
+      "detail": "w-intel↔w-grc {\"col\":1,\"row\":1,\"colSpan\":4,\"rowSpan\":1}→{\"col\":5,\"row\":1,\"colSpan\":4,\"rowSpan\":1}"
+    },
+    {
+      "id": "resize-widget",
+      "status": "PASS",
+      "detail": "grid-column: 9 / span 4; grid-row: 1 / span 1;→grid-column: 7 / span 6; grid-row: 1 / span 2;"
+    },
+    {
+      "id": "carousel-in-edit",
+      "status": "PASS",
+      "detail": "{\"carouselBefore\":{\"active\":\"0\",\"title\":\"Regulatory change trend\"},\"carouselAfter\":{\"active\":\"1\",\"title\":\"Publications by regulator\"}}"
+    },
+    {
+      "id": "cancel-hides-library",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "cancel-restores-layout",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "cancel-restores-carousel",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "reset-default",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "layout-prefs-key",
+      "status": "PASS",
+      "detail": "{\"key\":\"forgeniq-c1-dashboard-layout-v1:b8f5e3a1-00ad-4000-8000-000000000001:user_3LA76vR4CueutWtEpcAxvqYKkEv\",\"count\":10,\"hasWidget\":true}"
+    },
+    {
+      "id": "persistence-after-refresh",
+      "status": "PASS",
+      "detail": "widgets=10"
+    },
+    {
+      "id": "independent-sidebars",
+      "status": "PASS",
+      "detail": "{\"leftCollapsed\":true,\"rightCollapsed\":true}"
+    },
+    {
+      "id": "standalone-carousel-keys",
+      "status": "PASS",
+      "detail": "{\"intel\":\"0\",\"slide\":\"forgeniq-c1-carousel-slide-w-iq5o2tb\"}"
+    },
+    {
+      "id": "responsive-1280",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "pass": 19,
+  "fail": 0,
+  "blocked": 0
+}
