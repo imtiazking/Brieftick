@@ -209,6 +209,40 @@ try {
   const countAfterLibDrag = await page.locator('[data-c1-layout-id]').count();
   record('drag-from-library', countAfterLibDrag === countBeforeLibDrag + 1, `${countBeforeLibDrag} -> ${countAfterLibDrag}`);
 
+  await page.evaluate(() => {
+    const old = document.getElementById('ri-main');
+    old.replaceWith(old.cloneNode(false));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    requestAnimationFrame(() => document.dispatchEvent(new CustomEvent('ri-chrome-rendered')));
+  });
+  await page.waitForTimeout(1500);
+  const afterRemount = await page.evaluate(() => ({
+    edit: document.documentElement.dataset.c1DashboardEdit,
+    handles: document.querySelectorAll('[data-c1-drag-handle]').length,
+    widgets: document.querySelectorAll('[data-c1-layout-id]').length,
+    aside: Boolean(document.querySelector('aside[data-c1-widget-lib]')),
+  }));
+  record(
+    'edit-survives-shell-remount',
+    afterRemount.edit === '1' && afterRemount.aside && afterRemount.widgets === countAfterLibDrag && afterRemount.handles === countAfterLibDrag,
+    JSON.stringify(afterRemount),
+  );
+  const remountIdle = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let n = 0;
+        const obs = new MutationObserver((l) => {
+          n += l.length;
+        });
+        obs.observe(document.getElementById('ri-main'), { childList: true, subtree: true });
+        setTimeout(() => {
+          obs.disconnect();
+          resolve(n);
+        }, 2000);
+      }),
+  );
+  record('edit-idle-after-remount', remountIdle < 20, `childList mutations in 2s=${remountIdle}`);
+
   await page.locator('[data-c1-edit-cancel]').click();
   await page.waitForTimeout(400);
   const afterCancel = await page.evaluate(() => ({

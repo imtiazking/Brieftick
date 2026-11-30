@@ -488,9 +488,11 @@ function restoreEditSessionIfNeeded() {
   } catch {
     shouldRestore = false;
   }
-  const root = conceptRoot();
-  const missingEditChrome = (editing || shouldRestore) && !document.querySelector('aside[data-c1-widget-lib]');
-  if (!shouldRestore && !missingEditChrome) return;
+  if (!editing && !shouldRestore) return;
+  const grid = conceptRoot()?.querySelector('[data-c1-grid]');
+  const editChromePresent =
+    grid?.classList.contains('ri-dash-c1-grid--edit') && Boolean(document.querySelector('aside[data-c1-widget-lib]'));
+  if (editing && draftLayout && editChromePresent) return;
 
   if (!editing) {
     const restoredDraft = readEditDraft();
@@ -521,37 +523,43 @@ function initCustomize() {
 }
 
 let obsStarted = false;
+let observedMain = null;
+let mainObs = null;
+
+function runCustomize() {
+  if (document.querySelector('[data-dash-concept="1"]')) initCustomize();
+}
+
+/** `renderChrome()` replaces `#ri-main`, so the observer must follow the live element. */
+function attachMainObserver() {
+  const main = document.getElementById('ri-main');
+  if (!main) return false;
+  if (main === observedMain) return true;
+  mainObs?.disconnect();
+  observedMain = main;
+  mainObs = new MutationObserver(() => requestAnimationFrame(runCustomize));
+  mainObs.observe(main, { childList: true, subtree: true });
+  runCustomize();
+  return true;
+}
 
 function startCustomizeObserver() {
   if (obsStarted) return;
-
-  const attach = (main) => {
-    if (obsStarted) return;
-    obsStarted = true;
-    const run = () => {
-      if (document.querySelector('[data-dash-concept="1"]')) initCustomize();
-    };
-    run();
-    const obs = new MutationObserver(() => requestAnimationFrame(run));
-    obs.observe(main, { childList: true, subtree: true });
-    window.addEventListener('hashchange', () => {
-      requestAnimationFrame(run);
-    });
+  obsStarted = true;
+  window.addEventListener('hashchange', () => requestAnimationFrame(runCustomize));
+  const afterShell = () => {
+    attachMainObserver();
+    requestAnimationFrame(runCustomize);
   };
-
-  const main = document.getElementById('ri-main');
-  if (main) {
-    attach(main);
-    return;
-  }
+  document.addEventListener('ri-chrome-rendered', afterShell);
+  document.addEventListener('ri-shell-rendered', afterShell);
+  if (attachMainObserver()) return;
 
   const bootHost = document.getElementById('ri-app') || document.body;
   if (!bootHost) return;
   const bootObs = new MutationObserver(() => {
-    const readyMain = document.getElementById('ri-main');
-    if (!readyMain) return;
+    if (!attachMainObserver()) return;
     bootObs.disconnect();
-    attach(readyMain);
   });
   bootObs.observe(bootHost, { childList: true, subtree: true });
 }

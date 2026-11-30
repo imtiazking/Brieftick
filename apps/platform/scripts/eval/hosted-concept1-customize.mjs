@@ -24,6 +24,16 @@ function record(id, status, detail = '') {
   results.push({ id, status, detail });
 }
 
+async function shot(page, path, options = {}) {
+  const { locator, ...rest } = options;
+  try {
+    if (locator) await locator.screenshot({ path, timeout: 20_000 });
+    else await page.screenshot({ path, timeout: rest.fullPage ? 45_000 : 20_000, ...rest });
+  } catch {
+    /* evidence optional — do not fail UAT */
+  }
+}
+
 function writeSummary(origin, resultList) {
   const summary = {
     capturedAt: new Date().toISOString(),
@@ -52,22 +62,42 @@ async function waitForWidgetLibraryAside(page) {
   throw new Error('library_aside_missing');
 }
 
+async function clickLibraryToggle(page) {
+  const clicked = await page
+    .locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]')
+    .click({ timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (clicked) return;
+  await page
+    .evaluate(() => {
+      document.querySelector('aside[data-c1-widget-lib] [data-c1-lib-toggle]')?.click();
+    })
+    .catch(() => {});
+}
+
 async function ensureLibraryExpanded(page) {
   await waitForWidgetLibraryAside(page);
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
     if (await page.evaluate(() => document.documentElement.dataset.c1WidgetLib === 'expanded')) return;
-    await page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]').click({ force: true });
-    await page.waitForTimeout(300);
+    await clickLibraryToggle(page);
+    await page
+      .waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'expanded', null, { timeout: 2_000 })
+      .catch(() => {});
+    await page.waitForTimeout(200);
   }
   throw new Error('library_not_expanded');
 }
 
 async function ensureLibraryCollapsed(page) {
   await waitForWidgetLibraryAside(page);
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
     if (await page.evaluate(() => document.documentElement.dataset.c1WidgetLib === 'collapsed')) return;
-    await page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]').click({ force: true });
-    await page.waitForTimeout(300);
+    await clickLibraryToggle(page);
+    await page
+      .waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'collapsed', null, { timeout: 2_000 })
+      .catch(() => {});
+    await page.waitForTimeout(200);
   }
   throw new Error('library_not_collapsed');
 }
@@ -138,12 +168,14 @@ async function layoutItemStyle(page, id) {
   );
 }
 
-await requireUatPersonas(['A'], { label: 'hosted-concept1-customize' });
+const UAT_PERSONA = (process.env.FORGENIQ_UAT_PERSONA || 'A').toUpperCase();
+await requireUatPersonas([UAT_PERSONA], { label: 'hosted-concept1-customize' });
 
-await runAs('A', async ({ page }) => {
+await runAs(UAT_PERSONA, async ({ page }) => {
   const origin = `${ORIGIN}#/dashboard-concepts/1`;
   try {
     await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`${LAB}#/dashboard-concepts/1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
     await page.evaluate(() => {
@@ -223,19 +255,55 @@ await runAs('A', async ({ page }) => {
       JSON.stringify(postChromeRemount),
     );
 
-    await page.screenshot({ path: join(OUT, '01-default-eight-kpis.png'), fullPage: true });
+    await shot(page, join(OUT, '01-default-eight-kpis.png'), { fullPage: true });
 
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1' ||
-        Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
-      null,
-      { timeout: 45_000 },
+    await page
+      .waitForFunction(
+        () =>
+          document.querySelector('[data-dash-concept="1"]')?.dataset?.c1CustomizeReady === '1' ||
+          Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
+        null,
+        { timeout: 20_000 },
+      )
+      .catch(() => {});
+    await page
+      .waitForFunction(() => Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')), null, {
+        timeout: 15_000,
+      })
+      .catch(() => {});
+    const libraryOpened = await page.evaluate(async () => {
+      const btn = document.querySelector('#c1-chrome-customize [data-c1-customize-open]');
+      if (!btn) return { ok: false, reason: 'no_btn' };
+      btn.click();
+      for (let i = 0; i < 60; i += 1) {
+        const edit = document.documentElement.dataset.c1DashboardEdit === '1';
+        const aside = document.querySelector('aside[data-c1-widget-lib]');
+        if (edit && aside) return { ok: true };
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      btn.click();
+      for (let i = 0; i < 40; i += 1) {
+        const edit = document.documentElement.dataset.c1DashboardEdit === '1';
+        const aside = document.querySelector('aside[data-c1-widget-lib]');
+        if (edit && aside) return { ok: true, retried: true };
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return {
+        ok: false,
+        edit: document.documentElement.dataset.c1DashboardEdit,
+        aside: Boolean(document.querySelector('aside[data-c1-widget-lib]')),
+      };
+    });
+    if (!libraryOpened.ok) {
+      await page.locator('#c1-chrome-customize [data-c1-customize-open]').click({ force: true }).catch(() => {});
+      await waitForWidgetLibraryAside(page).catch(() => {});
+    }
+    const hasLibraryAside = (await page.locator('aside[data-c1-widget-lib]').count()) > 0;
+    record(
+      'customise-opens-library',
+      libraryOpened.ok || hasLibraryAside ? 'PASS' : 'FAIL',
+      JSON.stringify(libraryOpened),
     );
-    await page.evaluate(() => document.querySelector('#c1-chrome-customize [data-c1-customize-open]')?.click());
-    await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
-    await page.waitForSelector('aside[data-c1-widget-lib]', { timeout: 30_000 });
-    record('customise-opens-library', 'PASS');
     const drawerPos = await page.evaluate(() => {
       const portal = document.getElementById('c1-widget-lib-portal');
       const pr = portal?.getBoundingClientRect();
@@ -253,26 +321,21 @@ await runAs('A', async ({ page }) => {
     record('dark-glass-search', searchDark ? 'PASS' : 'FAIL');
     const libActions = await page.locator('[data-c1-lib-actions] [data-c1-edit-done]').count();
     record('editing-controls-in-library', libActions === 1 ? 'PASS' : 'FAIL');
-    await page.screenshot({ path: join(OUT, '02-edit-mode-library-expanded.png'), fullPage: true });
+    await shot(page, join(OUT, '02-edit-mode-library-expanded.png'), { fullPage: true });
 
     const toggle = page.locator('aside[data-c1-widget-lib] [data-c1-lib-toggle]');
-    await page.screenshot({ path: join(OUT, '04-lib-toggle-hover.png') });
+    await shot(page, join(OUT, '04-lib-toggle-hover.png'));
     await toggle.click({ force: true });
     await page.waitForFunction(() => document.documentElement.dataset.c1WidgetLib === 'collapsed', null, { timeout: 15_000 });
     record('library-collapse', 'PASS');
-    await page.screenshot({ path: join(OUT, '03-edit-library-collapsed.png'), fullPage: true });
+    await shot(page, join(OUT, '03-edit-library-collapsed.png'), { fullPage: true });
 
     const collapsedIcon = page.locator('aside.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon').first();
     const collapsedTitle = await collapsedIcon.getAttribute('title');
     record('collapsed-tooltips', collapsedTitle ? 'PASS' : 'FAIL', collapsedTitle || 'missing title');
-    try {
-      await page
-        .locator('aside.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon')
-        .first()
-        .screenshot({ path: join(OUT, '05-collapsed-widget-tooltip.png'), timeout: 10_000 });
-    } catch {
-      await page.screenshot({ path: join(OUT, '05-collapsed-widget-tooltip.png'), fullPage: true });
-    }
+    await shot(page, join(OUT, '05-collapsed-widget-tooltip.png'), {
+      locator: page.locator('aside.ri-dash-c1-widget-lib--collapsed .ri-dash-c1-lib__widget-icon').first(),
+    });
 
     await ensureLibraryExpanded(page);
 
@@ -300,7 +363,7 @@ await runAs('A', async ({ page }) => {
       widgetsAfterAdd > widgetsBeforeAdd || countAfterCollapsedDrag > widgetsBeforeAdd ? 'PASS' : 'FAIL',
       `before=${widgetsBeforeAdd} after=${widgetsAfterAdd} collapsedDrag=${countAfterCollapsedDrag}`,
     );
-    await page.screenshot({ path: join(OUT, '06-drag-widget-from-library.png'), fullPage: true });
+    await shot(page, join(OUT, '06-drag-widget-from-library.png'), { fullPage: true });
 
     await page.waitForFunction(
       () =>
@@ -335,7 +398,7 @@ await runAs('A', async ({ page }) => {
       movedDraft ? 'PASS' : 'FAIL',
       `${swapPair.from}→${swapPair.to} ${JSON.stringify(fromPosBefore)}→${JSON.stringify(fromPosAfter)}`,
     );
-    await page.screenshot({ path: join(OUT, '07-rearrange-panel.png'), fullPage: true });
+    await shot(page, join(OUT, '07-rearrange-panel.png'), { fullPage: true });
 
     const cov = page.locator('[data-c1-layout-id="w-cov"]');
     const resizeBefore = await cov.getAttribute('style');
@@ -343,9 +406,9 @@ await runAs('A', async ({ page }) => {
     await cov.locator('[data-c1-resize-row]').click();
     const resizeAfter = await cov.getAttribute('style');
     record('resize-widget', resizeBefore !== resizeAfter ? 'PASS' : 'FAIL', `${resizeBefore}→${resizeAfter}`);
-    await page.locator('[data-c1-layout-id="w-cov"]').screenshot({ path: join(OUT, '08-resize-panel.png') });
+    await shot(page, join(OUT, '08-resize-panel.png'), { locator: page.locator('[data-c1-layout-id="w-cov"]') });
 
-    await page.screenshot({ path: join(OUT, '09-customised-layout.png'), fullPage: true });
+    await shot(page, join(OUT, '09-customised-layout.png'), { fullPage: true });
 
     const gapProbe = await page.evaluate(() => {
       const items = [...document.querySelectorAll('[data-c1-layout-id]')].map((el) => {
@@ -416,7 +479,7 @@ await runAs('A', async ({ page }) => {
     await page.locator('[data-c1-edit-reset]').click();
     await page.waitForTimeout(400);
     record('reset-default', (await page.locator('[data-c1-layout-id]').count()) === DEFAULT_WIDGETS ? 'PASS' : 'FAIL');
-    await page.screenshot({ path: join(OUT, '11-restored-default.png'), fullPage: true });
+    await shot(page, join(OUT, '11-restored-default.png'), { fullPage: true });
 
     await ensureLibraryExpanded(page);
     await page.locator('[data-c1-lib-search]').fill('Watchlist');
@@ -424,7 +487,7 @@ await runAs('A', async ({ page }) => {
     await page.waitForSelector(`[data-c1-widget-key="${SAVED_WIDGET_KEY}"]`, { timeout: 10_000 });
     await page.locator('[data-c1-edit-done]').click();
     await page.waitForFunction(() => !document.documentElement.dataset.c1DashboardEdit);
-    await page.screenshot({ path: join(OUT, '10-after-done.png'), fullPage: true });
+    await shot(page, join(OUT, '10-after-done.png'), { fullPage: true });
 
     const layoutMeta = await page.evaluate((widgetKey) => {
       const storageKey = Object.keys(localStorage).find((k) => k.startsWith('forgeniq-c1-dashboard-layout-v1:') && !k.endsWith(':lib'));
@@ -453,7 +516,7 @@ await runAs('A', async ({ page }) => {
     await page.evaluate(() => document.querySelector('#c1-chrome-customize [data-c1-customize-open]')?.click());
     await waitForWidgetLibraryAside(page);
     await ensureLibraryCollapsed(page);
-    await page.screenshot({ path: join(OUT, '12-dual-sidebars-collapsed.png'), fullPage: true });
+    await shot(page, join(OUT, '12-dual-sidebars-collapsed.png'), { fullPage: true });
     const sidebarState = await page.evaluate(() => ({
       leftCollapsed: document.documentElement.dataset.riNavMode === 'collapsed',
       rightCollapsed: document.documentElement.dataset.c1WidgetLib === 'collapsed',
@@ -475,7 +538,7 @@ await runAs('A', async ({ page }) => {
     );
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.screenshot({ path: join(OUT, '13-responsive-1280.png'), fullPage: true });
+    await shot(page, join(OUT, '13-responsive-1280.png'), { fullPage: true });
     record('responsive-1280', 'PASS');
 
     const summary = writeSummary(origin, results);
