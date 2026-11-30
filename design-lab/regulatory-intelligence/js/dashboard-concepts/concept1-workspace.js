@@ -155,14 +155,15 @@ export function renderConcept1WorkspaceItem(m, item) {
 
 export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
   const items = [...layout.items].sort((a, b) => a.row - b.row || a.col - b.col);
-  const rows = Math.max(1, ...items.map((it) => it.row + (it.rowSpan || 1) - 1));
   const cells = items
     .map((item) => {
       const rendered = renderConcept1WorkspaceItem(m, item);
       if (!rendered) return '';
       const colSpan = Math.min(12, Math.max(3, item.colSpan || 4));
       const rowSpan = Math.min(3, Math.max(1, item.rowSpan || 1));
-      const style = `grid-column: ${item.col} / span ${colSpan}; grid-row: ${item.row} / span ${rowSpan};`;
+      const col = Math.min(12 - colSpan + 1, Math.max(1, item.col || 1));
+      const minH = rowSpan * 200 + (rowSpan - 1) * 14;
+      const style = `grid-column: ${col} / span ${colSpan}; --c1-item-min-h: ${minH}px;`;
       const chrome = editing
         ? `<div class="ri-dash-c1-grid__chrome" data-c1-grid-chrome>
         <span class="ri-dash-c1-grid__handle" data-c1-drag-handle draggable="true" role="button" tabindex="0" aria-label="Drag ${esc(rendered.ariaLabel)}">⠿</span>
@@ -172,14 +173,14 @@ export function renderConcept1Workspace(m, layout, { editing = false } = {}) {
         <button type="button" class="ri-dash-c1-grid__resize ri-dash-c1-grid__resize--row" data-c1-resize-row aria-label="Resize height ${esc(rendered.ariaLabel)}">↕</button>
       </div>`
         : '';
-      return `<div class="ri-dash-c1-grid__item" data-c1-layout-id="${esc(item.id)}" data-c1-widget-key="${esc(item.widgetKey)}" style="${style}" tabindex="${editing ? '0' : '-1'}">
+      return `<div class="ri-dash-c1-grid__item" data-c1-layout-id="${esc(item.id)}" data-c1-widget-key="${esc(item.widgetKey)}" data-c1-col="${col}" data-c1-span="${colSpan}" data-c1-rows="${rowSpan}" style="${style}" tabindex="${editing ? '0' : '-1'}">
         ${chrome}
         ${rendered.html}
       </div>`;
     })
     .join('');
-  return `<section class="ri-dash-c1__workspace" data-c1-workspace style="--c1-grid-rows: ${rows};" aria-label="Customisable intelligence workspace">
-    <div class="ri-dash-c1-grid${editing ? ' ri-dash-c1-grid--edit' : ''}" data-c1-grid data-c1-grid-dense="1">${cells}</div>
+  return `<section class="ri-dash-c1__workspace" data-c1-workspace aria-label="Customisable intelligence workspace">
+    <div class="ri-dash-c1-grid${editing ? ' ri-dash-c1-grid--edit' : ''}" data-c1-grid data-c1-grid-masonry="1">${cells}</div>
   </section>`;
 }
 

@@ -1,0 +1,3972 @@
+{
+  "capturedAt": "2026-11-30T21:30:37.757Z",
+  "url": "http://localhost:3100/design-lab/regulatory-intelligence/index.html#/dashboard-concepts/1",
+  "results": [
+    {
+      "id": "direct-load-bell",
+      "status": "PASS",
+      "detail": "{\"bell\":true,\"customize\":true,\"kpis\":8,\"widgets\":9}"
+    },
+    {
+      "id": "direct-load-customize-icon",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "kpi-eight",
+      "status": "PASS",
+      "detail": "kpis=8"
+    },
+    {
+      "id": "default-view-packed",
+      "status": "PASS",
+      "detail": "items=9 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "idle-stable-after-layout",
+      "status": "PASS",
+      "detail": "{\"childList\":0,\"styleWrites\":0}"
+    },
+    {
+      "id": "drawer-position",
+      "status": "PASS",
+      "detail": "{\"gap\":0,\"right\":0,\"bottom\":0,\"width\":290}"
+    },
+    {
+      "id": "edit-expanded-packed",
+      "status": "PASS",
+      "detail": "items=9 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "drawer-clears-widgets-expanded",
+      "status": "PASS",
+      "detail": "{\"libLeft\":1630,\"maxRight\":1580,\"blocked\":0}"
+    },
+    {
+      "id": "lib-collapse-single-click",
+      "status": "PASS",
+      "detail": "{\"ds\":\"expanded\",\"cls\":false,\"width\":290} -> {\"ds\":\"collapsed\",\"cls\":true,\"width\":64}"
+    },
+    {
+      "id": "drawer-clears-widgets-collapsed",
+      "status": "PASS",
+      "detail": "{\"libLeft\":1856,\"maxRight\":1806,\"blocked\":0}"
+    },
+    {
+      "id": "reflow-on-library-collapse",
+      "status": "PASS",
+      "detail": "items=9 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "lib-expand-single-click",
+      "status": "PASS",
+      "detail": "{\"ds\":\"expanded\",\"cls\":false,\"width\":290}"
+    },
+    {
+      "id": "reflow-on-library-expand",
+      "status": "PASS",
+      "detail": "items=9 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "library-toggle-changes-width",
+      "status": "PASS",
+      "detail": "1497 vs 1271"
+    },
+    {
+      "id": "lib-search-typing",
+      "status": "PASS",
+      "detail": "{\"value\":\"Expo\",\"focused\":true,\"rows\":1}"
+    },
+    {
+      "id": "lib-toggle-keeps-search",
+      "status": "PASS",
+      "detail": "value=Expo"
+    },
+    {
+      "id": "layout-key-scoped",
+      "status": "PASS",
+      "detail": "forgeniq-c1-dashboard-layout-v1:demo-org:u-smith"
+    },
+    {
+      "id": "scenario-A-packed",
+      "status": "PASS",
+      "detail": "items=6 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-A-hotspots-heatmap-under-short",
+      "status": "PASS",
+      "detail": "{\"calendarBottom\":664,\"timelineBottom\":200,\"actionsBottom\":200,\"hotspotsTop\":214,\"heatmapTop\":214}"
+    },
+    {
+      "id": "scenario-B-packed",
+      "status": "PASS",
+      "detail": "items=6 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "reflow-on-viewport-1440",
+      "status": "PASS",
+      "detail": "items=6 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "reflow-on-viewport-1920",
+      "status": "PASS",
+      "detail": "items=6 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-C-added",
+      "status": "PASS",
+      "detail": "widgets=11"
+    },
+    {
+      "id": "scenario-C-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "drag-from-library",
+      "status": "PASS",
+      "detail": "11 -> 12"
+    },
+    {
+      "id": "scenario-C-library-drag-packed",
+      "status": "PASS",
+      "detail": "items=12 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-D-remove-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-D-drag-preview",
+      "status": "PASS",
+      "detail": "preview left=856.67px top=214px target col left=857"
+    },
+    {
+      "id": "scenario-D-move-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-D-move-between-columns",
+      "status": "PASS",
+      "detail": "slide-evidence-coverage: col 1 -> 9"
+    },
+    {
+      "id": "scenario-D-resize-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "edit-idle-after-changes",
+      "status": "PASS",
+      "detail": "{\"childList\":0,\"styleWrites\":0}"
+    },
+    {
+      "id": "edit-survives-shell-remount",
+      "status": "PASS",
+      "detail": "{\"edit\":\"1\",\"handles\":11,\"widgets\":11,\"aside\":true}"
+    },
+    {
+      "id": "remount-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "edit-idle-after-remount",
+      "status": "PASS",
+      "detail": "{\"childList\":0,\"styleWrites\":0}"
+    },
+    {
+      "id": "scenario-E-reload-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-E-arrangement-persists",
+      "status": "PASS",
+      "detail": "widgets=11"
+    },
+    {
+      "id": "scenario-E-dimensions-persist",
+      "status": "PASS",
+      "detail": "version=3"
+    },
+    {
+      "id": "scenario-E-reopen-edit-packed",
+      "status": "PASS",
+      "detail": "items=11 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "scenario-E-reopen-same-widgets",
+      "status": "PASS",
+      "detail": "widgets=11"
+    },
+    {
+      "id": "cancel-discards",
+      "status": "PASS",
+      "detail": "{\"edit\":\"\",\"aside\":false,\"widgets\":11}"
+    },
+    {
+      "id": "reset-default-packed",
+      "status": "PASS",
+      "detail": "items=9 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "legacy-v2-migrated",
+      "status": "PASS",
+      "detail": "items=3 maxGapAbove=14px overlaps=0 clipped=0 masonry=true"
+    },
+    {
+      "id": "perf-snapshot",
+      "status": "PASS",
+      "detail": "{\"domContentLoadedMs\":190,\"domNodes\":678}"
+    },
+    {
+      "id": "no-page-errors",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "no-missing-assets",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "local-api-unavailable-info",
+      "status": "PASS",
+      "detail": "404 /api/organisation/active | 404 /api/ri-lab/session"
+    }
+  ],
+  "measurements": {
+    "default-view-packed": {
+      "masonry": true,
+      "width": 1543,
+      "height": 1518,
+      "rects": [
+        {
+          "id": "w-intel",
+          "key": "panel-intelligence",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 505,
+          "b": 394,
+          "h": 394,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-grc",
+          "key": "panel-grc",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 0,
+          "r": 1024,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cov",
+          "key": "panel-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 0,
+          "r": 1543,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-timeline",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 408,
+          "r": 505,
+          "b": 608,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-actions",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 494,
+          "r": 1024,
+          "b": 694,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cal",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 494,
+          "r": 1543,
+          "b": 1158,
+          "h": 664,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-hot",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 622,
+          "r": 505,
+          "b": 968,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-risk",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 708,
+          "r": 1024,
+          "b": 1054,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-em",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 1172,
+          "r": 1543,
+          "b": 1518,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-intelligence",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-grc",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-timeline",
+          "gapAbove": 14,
+          "under": "panel-intelligence"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 14,
+          "under": "panel-grc"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 14,
+          "under": "panel-coverage"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-intelligence",
+          "below": 1124
+        },
+        {
+          "key": "panel-grc",
+          "below": 1038
+        },
+        {
+          "key": "panel-coverage",
+          "below": 1038
+        },
+        {
+          "key": "panel-timeline",
+          "below": 910
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 824
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 550
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 464
+        }
+      ]
+    },
+    "edit-expanded-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1453,
+      "rects": [
+        {
+          "id": "w-intel",
+          "key": "panel-intelligence",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 372,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-grc",
+          "key": "panel-grc",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cov",
+          "key": "panel-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-timeline",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 386,
+          "r": 414,
+          "b": 586,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-actions",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 494,
+          "r": 843,
+          "b": 694,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cal",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 494,
+          "r": 1271,
+          "b": 1093,
+          "h": 599,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-hot",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 600,
+          "r": 414,
+          "b": 946,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-risk",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 708,
+          "r": 843,
+          "b": 1054,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-em",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1107,
+          "r": 1271,
+          "b": 1453,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-intelligence",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-grc",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-timeline",
+          "gapAbove": 14,
+          "under": "panel-intelligence"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 14,
+          "under": "panel-grc"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 14,
+          "under": "panel-coverage"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-intelligence",
+          "below": 1081
+        },
+        {
+          "key": "panel-grc",
+          "below": 973
+        },
+        {
+          "key": "panel-coverage",
+          "below": 973
+        },
+        {
+          "key": "panel-timeline",
+          "below": 867
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 759
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 507
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 399
+        }
+      ]
+    },
+    "reflow-on-library-collapse": {
+      "masonry": true,
+      "width": 1497,
+      "height": 1507,
+      "rects": [
+        {
+          "id": "w-intel",
+          "key": "panel-intelligence",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 490,
+          "b": 404,
+          "h": 404,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-grc",
+          "key": "panel-grc",
+          "col": 5,
+          "span": 4,
+          "l": 504,
+          "t": 0,
+          "r": 993,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cov",
+          "key": "panel-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 1007,
+          "t": 0,
+          "r": 1497,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-timeline",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 418,
+          "r": 490,
+          "b": 618,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-actions",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 504,
+          "t": 494,
+          "r": 993,
+          "b": 694,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cal",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 1007,
+          "t": 494,
+          "r": 1497,
+          "b": 1147,
+          "h": 653,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-hot",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 632,
+          "r": 490,
+          "b": 978,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-risk",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 504,
+          "t": 708,
+          "r": 993,
+          "b": 1054,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-em",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 1007,
+          "t": 1161,
+          "r": 1497,
+          "b": 1507,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-intelligence",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-grc",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-timeline",
+          "gapAbove": 14,
+          "under": "panel-intelligence"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 14,
+          "under": "panel-grc"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 14,
+          "under": "panel-coverage"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-intelligence",
+          "below": 1103
+        },
+        {
+          "key": "panel-grc",
+          "below": 1027
+        },
+        {
+          "key": "panel-coverage",
+          "below": 1027
+        },
+        {
+          "key": "panel-timeline",
+          "below": 889
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 813
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 529
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 453
+        }
+      ]
+    },
+    "reflow-on-library-expand": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1453,
+      "rects": [
+        {
+          "id": "w-intel",
+          "key": "panel-intelligence",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 372,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-grc",
+          "key": "panel-grc",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cov",
+          "key": "panel-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-timeline",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 386,
+          "r": 414,
+          "b": 586,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-actions",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 494,
+          "r": 843,
+          "b": 694,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cal",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 494,
+          "r": 1271,
+          "b": 1093,
+          "h": 599,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-hot",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 600,
+          "r": 414,
+          "b": 946,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-risk",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 708,
+          "r": 843,
+          "b": 1054,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-em",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1107,
+          "r": 1271,
+          "b": 1453,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-intelligence",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-grc",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-timeline",
+          "gapAbove": 14,
+          "under": "panel-intelligence"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 14,
+          "under": "panel-grc"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 14,
+          "under": "panel-coverage"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-intelligence",
+          "below": 1081
+        },
+        {
+          "key": "panel-grc",
+          "below": 973
+        },
+        {
+          "key": "panel-coverage",
+          "below": 973
+        },
+        {
+          "key": "panel-timeline",
+          "below": 867
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 759
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 507
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 399
+        }
+      ]
+    },
+    "scenario-A-packed": {
+      "masonry": true,
+      "width": 1543,
+      "height": 1024,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 505,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 0,
+          "r": 1024,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 0,
+          "r": 1543,
+          "b": 664,
+          "h": 664,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 214,
+          "r": 505,
+          "b": 560,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 214,
+          "r": 1024,
+          "b": 560,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 678,
+          "r": 1543,
+          "b": 1024,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-timeline",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-timeline",
+          "below": 824
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 824
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 464
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 464
+        }
+      ]
+    },
+    "scenario-A-detail": {
+      "calendarBottom": 664,
+      "timelineBottom": 200,
+      "actionsBottom": 200,
+      "hotspotsTop": 214,
+      "heatmapTop": 214
+    },
+    "scenario-B-packed": {
+      "masonry": true,
+      "width": 1543,
+      "height": 694,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 505,
+          "b": 346,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 0,
+          "r": 1024,
+          "b": 290,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 0,
+          "r": 1543,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-notifications",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 360,
+          "r": 505,
+          "b": 612,
+          "h": 252,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 304,
+          "r": 1024,
+          "b": 594,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 214,
+          "r": 1543,
+          "b": 694,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-notifications",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 348
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 404
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 494
+        },
+        {
+          "key": "panel-notifications",
+          "below": 82
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 100
+        }
+      ]
+    },
+    "reflow-on-viewport-1440": {
+      "masonry": true,
+      "width": 1063,
+      "height": 709,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 345,
+          "b": 346,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 359,
+          "t": 0,
+          "r": 704,
+          "b": 290,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 718,
+          "t": 0,
+          "r": 1063,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-notifications",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 360,
+          "r": 345,
+          "b": 681,
+          "h": 321,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 359,
+          "t": 304,
+          "r": 704,
+          "b": 594,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 718,
+          "t": 214,
+          "r": 1063,
+          "b": 709,
+          "h": 495,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-notifications",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 363
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 419
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 509
+        },
+        {
+          "key": "panel-notifications",
+          "below": 28
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 115
+        }
+      ]
+    },
+    "reflow-on-viewport-1920": {
+      "masonry": true,
+      "width": 1543,
+      "height": 694,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 505,
+          "b": 346,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 0,
+          "r": 1024,
+          "b": 290,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 0,
+          "r": 1543,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-notifications",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 360,
+          "r": 505,
+          "b": 612,
+          "h": 252,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 304,
+          "r": 1024,
+          "b": 594,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 214,
+          "r": 1543,
+          "b": 694,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-notifications",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 348
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 404
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 494
+        },
+        {
+          "key": "panel-notifications",
+          "below": 82
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 100
+        }
+      ]
+    },
+    "scenario-C-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1272,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 363,
+          "h": 363,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 307,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-notifications",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 377,
+          "r": 414,
+          "b": 675,
+          "h": 298,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 321,
+          "r": 843,
+          "b": 636,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 694,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 650,
+          "r": 843,
+          "b": 1022,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 689,
+          "r": 414,
+          "b": 912,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 708,
+          "r": 1271,
+          "b": 908,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 922,
+          "r": 1271,
+          "b": 1268,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 926,
+          "r": 414,
+          "b": 1272,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-notifications",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "panel-notifications"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 909
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 965
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1072
+        },
+        {
+          "key": "panel-notifications",
+          "below": 597
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 636
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 578
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 250
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 360
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 364
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "below": 4
+        }
+      ]
+    },
+    "scenario-C-library-drag-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1509,
+      "rects": [
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 223,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 237,
+          "r": 414,
+          "b": 600,
+          "h": 363,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 307,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-3",
+          "key": "panel-notifications",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 614,
+          "r": 414,
+          "b": 912,
+          "h": 298,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 321,
+          "r": 843,
+          "b": 636,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 694,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 650,
+          "r": 843,
+          "b": 1022,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 926,
+          "r": 414,
+          "b": 1149,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 708,
+          "r": 1271,
+          "b": 908,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 922,
+          "r": 1271,
+          "b": 1268,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 1163,
+          "r": 414,
+          "b": 1509,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-notifications",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "panel-notifications"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1286
+        },
+        {
+          "key": "slide-material-changes",
+          "below": 909
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 1202
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1309
+        },
+        {
+          "key": "panel-notifications",
+          "below": 597
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 873
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 815
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 487
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 360
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 601
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "below": 241
+        }
+      ]
+    },
+    "scenario-D-remove-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1268,
+      "rects": [
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 223,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 237,
+          "r": 414,
+          "b": 600,
+          "h": 363,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 307,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 321,
+          "r": 843,
+          "b": 636,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 694,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 650,
+          "r": 843,
+          "b": 1022,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 614,
+          "r": 414,
+          "b": 837,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 708,
+          "r": 1271,
+          "b": 908,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 922,
+          "r": 1271,
+          "b": 1268,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 851,
+          "r": 414,
+          "b": 1197,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1045
+        },
+        {
+          "key": "slide-material-changes",
+          "below": 668
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 961
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 632
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 246
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 431
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 71
+        }
+      ]
+    },
+    "scenario-D-move-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1505,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 363,
+          "h": 363,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 307,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 437,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 321,
+          "r": 843,
+          "b": 636,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 451,
+          "r": 1271,
+          "b": 931,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 650,
+          "r": 843,
+          "b": 1022,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 377,
+          "r": 414,
+          "b": 600,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 945,
+          "r": 1271,
+          "b": 1145,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1159,
+          "r": 1271,
+          "b": 1505,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 614,
+          "r": 414,
+          "b": 960,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 1142
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 1198
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1305
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 869
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 483
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 905
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 545
+        }
+      ]
+    },
+    "scenario-D-resize-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1505,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 0,
+          "r": 629,
+          "b": 414,
+          "h": 414,
+          "minH": 414,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 428,
+          "r": 843,
+          "b": 735,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 437,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 749,
+          "r": 843,
+          "b": 1064,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 451,
+          "r": 1271,
+          "b": 931,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 1078,
+          "r": 843,
+          "b": 1450,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 428,
+          "r": 414,
+          "b": 651,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 945,
+          "r": 1271,
+          "b": 1145,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1159,
+          "r": 1271,
+          "b": 1505,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 665,
+          "r": 414,
+          "b": 1011,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 1091
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 770
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1305
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 441
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 55
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 854
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 494
+        }
+      ]
+    },
+    "remount-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1505,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 0,
+          "r": 629,
+          "b": 414,
+          "h": 414,
+          "minH": 414,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 428,
+          "r": 843,
+          "b": 735,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 437,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 749,
+          "r": 843,
+          "b": 1064,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 451,
+          "r": 1271,
+          "b": 931,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 1078,
+          "r": 843,
+          "b": 1450,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 428,
+          "r": 414,
+          "b": 651,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 945,
+          "r": 1271,
+          "b": 1145,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1159,
+          "r": 1271,
+          "b": 1505,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 665,
+          "r": 414,
+          "b": 1011,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 1091
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 770
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1305
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 441
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 55
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 854
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 494
+        }
+      ]
+    },
+    "scenario-E-reload-packed": {
+      "masonry": true,
+      "width": 1543,
+      "height": 1505,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 0,
+          "r": 765,
+          "b": 414,
+          "h": 414,
+          "minH": 414,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 428,
+          "r": 1024,
+          "b": 718,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 0,
+          "r": 1543,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 214,
+          "r": 1543,
+          "b": 437,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 732,
+          "r": 1024,
+          "b": 1022,
+          "h": 290,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 451,
+          "r": 1543,
+          "b": 931,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 519,
+          "t": 1036,
+          "r": 1024,
+          "b": 1430,
+          "h": 394,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 428,
+          "r": 505,
+          "b": 651,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 945,
+          "r": 1543,
+          "b": 1145,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 1038,
+          "t": 1159,
+          "r": 1543,
+          "b": 1505,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 665,
+          "r": 505,
+          "b": 1011,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 1091
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 787
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1305
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 483
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 75
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 854
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 494
+        }
+      ]
+    },
+    "scenario-E-reopen-edit-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1505,
+      "rects": [
+        {
+          "id": "s-0",
+          "key": "slide-material-changes",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 0,
+          "r": 629,
+          "b": 414,
+          "h": 414,
+          "minH": 414,
+          "clipped": false
+        },
+        {
+          "id": "s-1",
+          "key": "slide-compliance-deadlines",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 428,
+          "r": 843,
+          "b": 735,
+          "h": 307,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-2",
+          "key": "panel-reviews-approvals",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-ghwz21s",
+          "key": "slide-evidence-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 214,
+          "r": 1271,
+          "b": 437,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-4",
+          "key": "slide-obligation-implementation",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 749,
+          "r": 843,
+          "b": 1064,
+          "h": 315,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "s-5",
+          "key": "slide-regulatory-exposure",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 451,
+          "r": 1271,
+          "b": 931,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-2vfa2ez",
+          "key": "slide-reg-change-trend",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 1078,
+          "r": 843,
+          "b": 1450,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-tzgnui5",
+          "key": "slide-risk-distribution",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 428,
+          "r": 414,
+          "b": 651,
+          "h": 223,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-fxm8gd9",
+          "key": "slide-control-effectiveness",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 945,
+          "r": 1271,
+          "b": 1145,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-j69od49",
+          "key": "slide-pub-by-regulator",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1159,
+          "r": 1271,
+          "b": 1505,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-4azjfm8",
+          "key": "slide-assurance-gaps",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 665,
+          "r": 414,
+          "b": 1011,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "slide-material-changes",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "gapAbove": 14,
+          "under": "panel-reviews-approvals"
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "gapAbove": 14,
+          "under": "slide-compliance-deadlines"
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "gapAbove": 14,
+          "under": "slide-evidence-coverage"
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "gapAbove": 14,
+          "under": "slide-obligation-implementation"
+        },
+        {
+          "key": "slide-risk-distribution",
+          "gapAbove": 14,
+          "under": "slide-material-changes"
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "gapAbove": 14,
+          "under": "slide-regulatory-exposure"
+        },
+        {
+          "key": "slide-pub-by-regulator",
+          "gapAbove": 14,
+          "under": "slide-control-effectiveness"
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "gapAbove": 14,
+          "under": "slide-risk-distribution"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "slide-material-changes",
+          "below": 1091
+        },
+        {
+          "key": "slide-compliance-deadlines",
+          "below": 770
+        },
+        {
+          "key": "panel-reviews-approvals",
+          "below": 1305
+        },
+        {
+          "key": "slide-evidence-coverage",
+          "below": 1068
+        },
+        {
+          "key": "slide-obligation-implementation",
+          "below": 441
+        },
+        {
+          "key": "slide-regulatory-exposure",
+          "below": 574
+        },
+        {
+          "key": "slide-reg-change-trend",
+          "below": 55
+        },
+        {
+          "key": "slide-risk-distribution",
+          "below": 854
+        },
+        {
+          "key": "slide-control-effectiveness",
+          "below": 360
+        },
+        {
+          "key": "slide-assurance-gaps",
+          "below": 494
+        }
+      ]
+    },
+    "reset-default-packed": {
+      "masonry": true,
+      "width": 1271,
+      "height": 1453,
+      "rects": [
+        {
+          "id": "w-intel",
+          "key": "panel-intelligence",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 0,
+          "r": 414,
+          "b": 372,
+          "h": 372,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-grc",
+          "key": "panel-grc",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 0,
+          "r": 843,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cov",
+          "key": "panel-coverage",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 0,
+          "r": 1271,
+          "b": 480,
+          "h": 480,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-timeline",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 386,
+          "r": 414,
+          "b": 586,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-actions",
+          "key": "panel-priority-actions",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 494,
+          "r": 843,
+          "b": 694,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-cal",
+          "key": "panel-calendar",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 494,
+          "r": 1271,
+          "b": 1093,
+          "h": 599,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-hot",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 4,
+          "l": 0,
+          "t": 600,
+          "r": 414,
+          "b": 946,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-risk",
+          "key": "panel-risk-matrix",
+          "col": 5,
+          "span": 4,
+          "l": 428,
+          "t": 708,
+          "r": 843,
+          "b": 1054,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "w-em",
+          "key": "panel-emerging",
+          "col": 9,
+          "span": 4,
+          "l": 857,
+          "t": 1107,
+          "r": 1271,
+          "b": 1453,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-intelligence",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-grc",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-coverage",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-timeline",
+          "gapAbove": 14,
+          "under": "panel-intelligence"
+        },
+        {
+          "key": "panel-priority-actions",
+          "gapAbove": 14,
+          "under": "panel-grc"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 14,
+          "under": "panel-coverage"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        },
+        {
+          "key": "panel-risk-matrix",
+          "gapAbove": 14,
+          "under": "panel-priority-actions"
+        },
+        {
+          "key": "panel-emerging",
+          "gapAbove": 14,
+          "under": "panel-calendar"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-intelligence",
+          "below": 1081
+        },
+        {
+          "key": "panel-grc",
+          "below": 973
+        },
+        {
+          "key": "panel-coverage",
+          "below": 973
+        },
+        {
+          "key": "panel-timeline",
+          "below": 867
+        },
+        {
+          "key": "panel-priority-actions",
+          "below": 759
+        },
+        {
+          "key": "panel-calendar",
+          "below": 360
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 507
+        },
+        {
+          "key": "panel-risk-matrix",
+          "below": 399
+        }
+      ]
+    },
+    "legacy-v2-migrated": {
+      "masonry": true,
+      "width": 1543,
+      "height": 849,
+      "rects": [
+        {
+          "id": "l-1",
+          "key": "panel-timeline",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 0,
+          "r": 765,
+          "b": 200,
+          "h": 200,
+          "minH": 200,
+          "clipped": false
+        },
+        {
+          "id": "l-2",
+          "key": "panel-calendar",
+          "col": 7,
+          "span": 6,
+          "l": 779,
+          "t": 0,
+          "r": 1543,
+          "b": 849,
+          "h": 849,
+          "minH": 414,
+          "clipped": false
+        },
+        {
+          "id": "l-3",
+          "key": "panel-hotspots",
+          "col": 1,
+          "span": 6,
+          "l": 0,
+          "t": 214,
+          "r": 765,
+          "b": 560,
+          "h": 346,
+          "minH": 200,
+          "clipped": false
+        }
+      ],
+      "overlaps": [],
+      "gaps": [
+        {
+          "key": "panel-timeline",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-calendar",
+          "gapAbove": 0,
+          "under": "top"
+        },
+        {
+          "key": "panel-hotspots",
+          "gapAbove": 14,
+          "under": "panel-timeline"
+        }
+      ],
+      "maxGap": 14,
+      "clipped": [],
+      "tail": [
+        {
+          "key": "panel-timeline",
+          "below": 649
+        },
+        {
+          "key": "panel-hotspots",
+          "below": 289
+        }
+      ]
+    }
+  }
+}

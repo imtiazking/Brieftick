@@ -29,7 +29,7 @@ export function readConcept1LayoutPrefs() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || !Array.isArray(data.items)) return null;
-    if (data.version !== 1 && data.version !== LAYOUT_STORAGE_VERSION) return null;
+    if (!Number.isInteger(data.version) || data.version < 1 || data.version > LAYOUT_STORAGE_VERSION) return null;
     return normalizeConcept1Layout(data);
   } catch {
     return null;

@@ -21,12 +21,17 @@ import { initConcept1Carousels } from './concept1-carousel.js';
 import { navRailToggleChevrons } from '../nav-icons.js';
 import {
   compactLayoutItems,
-  findFreeSlot,
-  gridCellFromPointer,
-  moveLayoutItem,
+  insertLayoutItem,
+  placeLayoutItem,
   removeAndCompact,
-  reorderLayoutItem,
 } from './concept1-layout-engine.js';
+import {
+  mountConcept1Masonry,
+  concept1DropTarget,
+  previewConcept1Drop,
+  clearConcept1Preview,
+  concept1AutoColumn,
+} from './concept1-masonry.js';
 import { mountConcept1CustomizeChrome } from './concept1-customize-chrome.js';
 
 const LIB_PORTAL_ID = 'c1-widget-lib-portal';
@@ -249,16 +254,23 @@ function paintWorkspace({ force = false } = {}) {
   const workspaceHost = host.querySelector('[data-c1-workspace-host]');
   if (workspaceHost) {
     const workspaceHtml = renderConcept1Workspace(m, layout, { editing });
-    if (force || workspaceHost.innerHTML !== workspaceHtml) {
+    const stale = workspaceHost !== lastWorkspaceHost || workspaceHtml !== lastWorkspaceHtml;
+    if (force || stale || !workspaceHost.querySelector('[data-c1-grid]')) {
       workspaceHost.innerHTML = workspaceHtml;
+      lastWorkspaceHost = workspaceHost;
+      lastWorkspaceHtml = workspaceHtml;
       workspaceRepainted = true;
     }
   }
   if (editing) paintLibraryPanel();
   else teardownLibPortal();
   if (workspaceRepainted) initConcept1Carousels();
+  mountConcept1Masonry(root.querySelector('[data-c1-grid]'));
   if (editing) persistEditDraft();
 }
+
+let lastWorkspaceHost = null;
+let lastWorkspaceHtml = '';
 
 function exitEditModePaint() {
   paintWorkspace({ force: true });
@@ -306,21 +318,19 @@ function resetDraftToDefault() {
   paintWorkspace();
 }
 
-function addWidget(widgetKey, atCell = null) {
+const NEW_WIDGET_SPAN = 4;
+
+function liveGrid() {
+  return conceptRoot()?.querySelector('[data-c1-grid]') || null;
+}
+
+/** `target` = { col, index } from a drop; otherwise the lowest column at the end of the flow. */
+function addWidget(widgetKey, target = null) {
   if (!editing || !draftLayout) return;
   if (!canAddWidget(draftLayout, widgetKey)) return;
-  const slot = atCell
-    ? { row: atCell.row, col: atCell.col, colSpan: 4, rowSpan: 1 }
-    : findFreeSlot(draftLayout.items);
-  const items = [
-    ...draftLayout.items,
-    {
-      id: newWidgetInstanceId(),
-      widgetKey,
-      ...slot,
-    },
-  ];
-  draftLayout.items = compactLayoutItems(items);
+  const col = target?.col ?? concept1AutoColumn(liveGrid(), NEW_WIDGET_SPAN);
+  const item = { id: newWidgetInstanceId(), widgetKey, col, row: 0, colSpan: NEW_WIDGET_SPAN, rowSpan: 1 };
+  draftLayout.items = insertLayoutItem(draftLayout.items, item, target?.index);
   paintWorkspace();
 }
 
@@ -330,19 +340,28 @@ function removeWidget(layoutId) {
   paintWorkspace();
 }
 
-function moveWidget(layoutId, col, row) {
+function moveWidget(layoutId, target) {
   if (!draftLayout) return;
-  draftLayout.items = moveLayoutItem(draftLayout.items, layoutId, col, row);
-  paintWorkspace();
-}
-
-function reorderWidget(layoutId, targetId) {
-  if (!draftLayout) return;
-  draftLayout.items = reorderLayoutItem(draftLayout.items, layoutId, targetId);
+  const next = placeLayoutItem(draftLayout.items, layoutId, target.col, target.index);
+  if (JSON.stringify(next) === JSON.stringify(draftLayout.items)) {
+    clearConcept1Preview(liveGrid());
+    return;
+  }
+  draftLayout.items = next;
   paintWorkspace();
 }
 
 let dragId = null;
+let dragKey = null;
+let dragSpan = NEW_WIDGET_SPAN;
+let dropTarget = null;
+
+function resetDrag() {
+  dragId = null;
+  dragKey = null;
+  dragSpan = NEW_WIDGET_SPAN;
+  dropTarget = null;
+}
 
 let chromeDocumentBound = false;
 
@@ -405,6 +424,8 @@ function bindChrome() {
     const libDrag = ev.target.closest('[data-c1-lib-drag]');
     if (libDrag && libDrag.getAttribute('draggable') === 'true') {
       const key = libDrag.getAttribute('data-c1-lib-drag');
+      resetDrag();
+      dragKey = key;
       ev.dataTransfer.setData('text/c1-widget-key', key);
       ev.dataTransfer.effectAllowed = 'copy';
       return;
@@ -415,13 +436,18 @@ function bindChrome() {
     const item = handle.closest('[data-c1-layout-id]');
     const id = item?.getAttribute('data-c1-layout-id');
     if (!id) return;
+    resetDrag();
     dragId = id;
+    dragSpan = Number(item.getAttribute('data-c1-span')) || NEW_WIDGET_SPAN;
     ev.dataTransfer.setData('text/c1-layout-id', id);
     ev.dataTransfer.effectAllowed = 'move';
     item.classList.add('ri-dash-c1-grid__item--dragging');
   });
   document.addEventListener('dragend', (ev) => {
-    ev.target.closest('[data-c1-layout-id]')?.classList.remove('ri-dash-c1-grid__item--dragging');
+    ev.target.closest?.('[data-c1-layout-id]')?.classList.remove('ri-dash-c1-grid__item--dragging');
+    clearConcept1Preview(liveGrid());
+    liveGrid()?.classList.remove('ri-dash-c1-grid--drop-target');
+    resetDrag();
   });
   const dragPath = (ev) => (typeof ev.composedPath === 'function' ? ev.composedPath() : [ev.target]);
   const domEl = (el) => el && typeof el === 'object' && el.nodeType === 1;
@@ -441,7 +467,14 @@ function bindChrome() {
       if (ev.dataTransfer) {
         ev.dataTransfer.dropEffect = ev.dataTransfer.types.includes('text/c1-layout-id') ? 'move' : 'copy';
       }
-      activeRoot.querySelector('[data-c1-grid]')?.classList.add('ri-dash-c1-grid--drop-target');
+      const grid = activeRoot.querySelector('[data-c1-grid]');
+      if (!grid) return;
+      if (!grid.classList.contains('ri-dash-c1-grid--drop-target')) grid.classList.add('ri-dash-c1-grid--drop-target');
+      if (!dragId && !dragKey) return;
+      const next = concept1DropTarget(grid, ev.clientX, ev.clientY, { dragId, span: dragSpan });
+      if (!next || (dropTarget && dropTarget.col === next.col && dropTarget.index === next.index)) return;
+      dropTarget = next;
+      previewConcept1Drop(grid, next, { dragId, span: dragSpan });
     },
     true,
   );
@@ -449,7 +482,12 @@ function bindChrome() {
     const activeRoot = conceptRoot();
     if (!activeRoot) return;
     if (!ev.relatedTarget || !activeRoot.contains(ev.relatedTarget)) {
-      activeRoot.querySelector('[data-c1-grid]')?.classList.remove('ri-dash-c1-grid--drop-target');
+      const grid = activeRoot.querySelector('[data-c1-grid]');
+      grid?.classList.remove('ri-dash-c1-grid--drop-target');
+      if (dragKey) {
+        clearConcept1Preview(grid);
+        dropTarget = null;
+      }
     }
   });
   document.addEventListener(
@@ -464,18 +502,15 @@ function bindChrome() {
       if (!overConcept || !overGrid) return;
       ev.preventDefault();
       activeRoot.querySelector('[data-c1-grid]')?.classList.remove('ri-dash-c1-grid--drop-target');
-      const key = ev.dataTransfer?.getData('text/c1-widget-key');
-      const layoutEl = path.find((el) => domEl(el) && el.hasAttribute('data-c1-layout-id'));
-      const targetId =
-        layoutEl?.getAttribute('data-c1-layout-id') ||
-        ev.target?.closest?.('[data-c1-layout-id]')?.getAttribute('data-c1-layout-id');
+      const key = dragKey || ev.dataTransfer?.getData('text/c1-widget-key');
       const sourceId = dragId || ev.dataTransfer?.getData('text/c1-layout-id');
       const grid = activeRoot.querySelector('[data-c1-grid]');
-      const cell = gridCellFromPointer(grid, ev.clientX, ev.clientY);
-      if (key) addWidget(key, cell);
-      else if (sourceId && targetId && targetId !== sourceId) reorderWidget(sourceId, targetId);
-      else if (sourceId && !targetId) moveWidget(sourceId, cell.col, cell.row);
-      dragId = null;
+      const span = key ? NEW_WIDGET_SPAN : dragSpan;
+      const target =
+        concept1DropTarget(grid, ev.clientX, ev.clientY, { dragId: key ? null : sourceId, span }) || dropTarget;
+      resetDrag();
+      if (key) addWidget(key, target);
+      else if (sourceId && target) moveWidget(sourceId, target);
     },
     true,
   );
@@ -520,6 +555,7 @@ function initCustomize() {
   }
   restoreEditSessionIfNeeded();
   if (!root.querySelector('[data-c1-grid]')) paintWorkspace();
+  else mountConcept1Masonry(root.querySelector('[data-c1-grid]'));
 }
 
 let obsStarted = false;
