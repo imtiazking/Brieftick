@@ -13,12 +13,33 @@ import {
   candidateHttpsReachable,
 } from './staging-release-hosts.mjs';
 import { inspectDeploymentText, pollDeploymentReady } from './vercel-deployment-poll.mjs';
+import { spawnBounded } from './bounded-subprocess.mjs';
+import {
+  emptyStatus,
+  writeLiveStatus,
+  patchVercel,
+  patchPostDeployTests,
+  finishDeployStatus,
+  emitDeployEvent,
+} from './staging-deploy-status.mjs';
 
 const repoRoot = resolve(process.cwd(), '..', '..');
 const platformRoot = join(repoRoot, 'apps', 'platform');
 const evidencePath = join(repoRoot, 'docs', 'eval', 'STAGING-P3-PROVISION-ENGINE-DEPLOY-2026-11-22.json');
 const MIN_DEPLOY_INTERVAL_MS = Number(process.env.FORGENIQ_STAGING_DEPLOY_MIN_MS || 15 * 60 * 1000);
 const DEPLOY_POLL_TIMEOUT_MS = Number(process.env.FORGENIQ_DEPLOY_POLL_TIMEOUT_MS || 20 * 60 * 1000);
+const QA_PROMOTE_TIMEOUT_MS = Number(process.env.FORGENIQ_QA_PROMOTE_TIMEOUT_MS || 35 * 60 * 1000);
+const QA_POST_DEPLOY_TIMEOUT_MS = Number(process.env.FORGENIQ_QA_POST_DEPLOY_TIMEOUT_MS || 25 * 60 * 1000);
+const AUTH_SMOKE_TIMEOUT_MS = Number(process.env.FORGENIQ_AUTH_SMOKE_TIMEOUT_MS || 25 * 60 * 1000);
+const BROWSER_SMOKE_TIMEOUT_MS = Number(process.env.FORGENIQ_BROWSER_SMOKE_TIMEOUT_MS || 12 * 60 * 1000);
+const VERIFY_CANDIDATE_ONLY =
+  process.argv.includes('--verify-candidate-only') ||
+  process.env.FORGENIQ_VERIFY_CANDIDATE_ONLY === '1';
+
+function exitRun(code, ok, note) {
+  finishDeployStatus({ exitCode: code, ok, note });
+  process.exit(code);
+}
 
 const SCOPE = 'imis-projects-8e15dca0';
 const PROJECT_NAME = 'forgeniq-platform-staging';
@@ -61,19 +82,18 @@ function vercelEnv(extra = {}) {
   return { ...process.env, ...VERCEL.env, ...extra };
 }
 
-function run(label, cmd, args, cwd, env = {}, inherit = false) {
-  const r = spawnSync(cmd, args, {
+function run(label, cmd, args, cwd, env = {}, inherit = false, timeoutMs = 0) {
+  const bounded = spawnBounded(label, cmd, args, {
     cwd,
-    stdio: inherit ? 'inherit' : 'pipe',
-    encoding: 'utf8',
     env: vercelEnv(env),
-    shell: process.platform === 'win32',
+    inherit,
+    timeoutMs: timeoutMs > 0 ? timeoutMs : undefined,
   });
-  if (r.status !== 0) {
-    console.error(`\n${label} failed (exit ${r.status})\n${r.stdout}\n${r.stderr}`);
-    process.exit(r.status ?? 1);
+  if (!bounded.ok) {
+    console.error(`\n${label} failed (${bounded.code}, exit ${bounded.exitCode})\n${bounded.stdout}\n${bounded.stderr}`);
+    exitRun(bounded.exitCode ?? 1, false, label);
   }
-  return (r.stdout || '') + (r.stderr || '');
+  return (bounded.stdout || '') + (bounded.stderr || '');
 }
 
 function captureProtectedOfficialDeployment() {
@@ -88,36 +108,58 @@ function captureProtectedOfficialDeployment() {
 }
 
 function runUnauthPreviewSmoke(deploymentUrl) {
-  return process.platform === 'win32'
-    ? spawnSync(
-        'cmd',
-        [
+  emitDeployEvent({ phase: 'post_deploy_tests', step: 'browser-smoke', status: 'started', host: deploymentUrl });
+  const bounded =
+    process.platform === 'win32'
+      ? spawnBounded('design-lab-browser-smoke', 'cmd', [
           '/c',
           `set FORGENIQ_SMOKE_BASE=${deploymentUrl}&& vercel env run --scope ${SCOPE} -- node ./scripts/eval/design-lab-browser-smoke.mjs`,
-        ],
-        { cwd: platformRoot, stdio: 'inherit', encoding: 'utf8', env: vercelEnv() },
-      )
-    : spawnSync(VERCEL_BIN, ['env', 'run', '--scope', SCOPE, '--', 'node', './scripts/eval/design-lab-browser-smoke.mjs'], {
-        cwd: platformRoot,
-        stdio: 'inherit',
-        encoding: 'utf8',
-        env: vercelEnv({ FORGENIQ_SMOKE_BASE: deploymentUrl }),
-      });
+        ], { cwd: platformRoot, inherit: true, env: vercelEnv(), timeoutMs: BROWSER_SMOKE_TIMEOUT_MS })
+      : spawnBounded(
+          'design-lab-browser-smoke',
+          VERCEL_BIN,
+          ['env', 'run', '--scope', SCOPE, '--', 'node', './scripts/eval/design-lab-browser-smoke.mjs'],
+          {
+            cwd: platformRoot,
+            inherit: true,
+            env: vercelEnv({ FORGENIQ_SMOKE_BASE: deploymentUrl }),
+            timeoutMs: BROWSER_SMOKE_TIMEOUT_MS,
+          },
+        );
+  emitDeployEvent({
+    phase: 'post_deploy_tests',
+    step: 'browser-smoke',
+    status: bounded.ok ? 'complete' : 'failed',
+    exitCode: bounded.exitCode,
+    code: bounded.code,
+  });
+  return { status: bounded.ok ? 0 : bounded.exitCode ?? 1, bounded };
 }
 
 function runAuthenticatedSmoke(authBase) {
-  return process.platform === 'win32'
-    ? spawnSync('cmd.exe', ['/d', '/s', '/c', `set FORGENIQ_AUTH_BASE=${authBase}&& node ./scripts/eval/staging-design-lab-authenticated-smoke.mjs`], {
-        cwd: platformRoot,
-        stdio: 'inherit',
-        encoding: 'utf8',
-      })
-    : spawnSync('node', ['./scripts/eval/staging-design-lab-authenticated-smoke.mjs'], {
-        cwd: platformRoot,
-        stdio: 'inherit',
-        encoding: 'utf8',
-        env: { ...process.env, FORGENIQ_AUTH_BASE: authBase },
-      });
+  emitDeployEvent({ phase: 'post_deploy_tests', step: 'authenticated-smoke', status: 'started', host: authBase });
+  const bounded =
+    process.platform === 'win32'
+      ? spawnBounded(
+          'authenticated-smoke',
+          'cmd.exe',
+          ['/d', '/s', '/c', `set FORGENIQ_AUTH_BASE=${authBase}&& node ./scripts/eval/staging-design-lab-authenticated-smoke.mjs`],
+          { cwd: platformRoot, inherit: true, timeoutMs: AUTH_SMOKE_TIMEOUT_MS },
+        )
+      : spawnBounded('authenticated-smoke', 'node', ['./scripts/eval/staging-design-lab-authenticated-smoke.mjs'], {
+          cwd: platformRoot,
+          inherit: true,
+          env: { ...process.env, FORGENIQ_AUTH_BASE: authBase },
+          timeoutMs: AUTH_SMOKE_TIMEOUT_MS,
+        });
+  emitDeployEvent({
+    phase: 'post_deploy_tests',
+    step: 'authenticated-smoke',
+    status: bounded.ok ? 'complete' : 'failed',
+    exitCode: bounded.exitCode,
+    code: bounded.code,
+  });
+  return { status: bounded.ok ? 0 : bounded.exitCode ?? 1, bounded };
 }
 
 function rollbackOfficial(protectedDeploymentId) {
@@ -176,11 +218,29 @@ async function tryReuseReadyCandidate(head, protectedOfficial) {
     note: 'Skipped new Vercel deploy — candidate alias already serves READY deployment for current HEAD.',
   };
   writeEvidence(evidence);
+  patchVercel({
+    phase: 'complete',
+    deploymentId: candidate.id,
+    aliasUrl: CANDIDATE_STAGING_ORIGIN,
+    status: 'READY',
+    completedAt: new Date().toISOString(),
+    attempts: 0,
+    reused: true,
+  });
+  patchPostDeployTests({ phase: 'skipped', completedAt: new Date().toISOString(), steps: [{ id: 'reused-deployment', ok: true }] });
   console.log(JSON.stringify({ ok: true, code: 'reuse_candidate_deployment', deploymentId: candidate.id, gitHead: head }));
+  exitRun(0, true, 'reuse_candidate_deployment');
   return true;
 }
 
 console.log('P3 provision engine — staging platform deploy\n');
+
+if (VERIFY_CANDIDATE_ONLY) {
+  const smoke = process.argv.includes('--smoke') || process.env.FORGENIQ_VERIFY_RUN_SMOKE === '1';
+  const args = ['./scripts/staging/verify-staging-candidate-deployment.mjs', ...(smoke ? ['--smoke'] : [])];
+  const verify = spawnSync('node', args, { cwd: platformRoot, stdio: 'inherit', encoding: 'utf8' });
+  process.exit(verify.status ?? 1);
+}
 
 if (process.env.FORCE_STAGING_DEPLOY !== '1' && existsSync(evidencePath) && MIN_DEPLOY_INTERVAL_MS > 0) {
   try {
@@ -206,12 +266,6 @@ if (process.env.FORCE_STAGING_DEPLOY !== '1' && existsSync(evidencePath) && MIN_
 const protectedOfficial = captureProtectedOfficialDeployment();
 console.log(`Protected official deployment: ${protectedOfficial.id || 'unknown'}`);
 
-run('qa promotion gate', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=promote'], platformRoot);
-run('sync design-lab bundle', 'node', ['./scripts/sync-design-lab-bundle.mjs'], platformRoot);
-run('emit build id', 'node', ['./scripts/emit-forgeniq-build-id.mjs'], platformRoot);
-
-const buildIdFile = join(platformRoot, '.forgeniq-build-id');
-const buildId = existsSync(buildIdFile) ? readFileSync(buildIdFile, 'utf8').trim() : 'unknown';
 let head = 'unknown';
 try {
   head = execSync('git rev-parse HEAD', { cwd: repoRoot, encoding: 'utf8' }).trim();
@@ -219,12 +273,21 @@ try {
   /* detached or no git */
 }
 
-console.log(`Deploying HEAD ${head} buildId ${buildId} → ${PROJECT_NAME} (production build, candidate validate, alias promote)\n`);
+writeLiveStatus({ ...emptyStatus({ mode: 'deploy', gitHead: head }), finishedAt: null, exitCode: null, ok: null });
+emitDeployEvent({ phase: 'deploy', status: 'started', gitHead: head });
 
 if (await tryReuseReadyCandidate(head, protectedOfficial)) {
-  console.log('\nDeploy skipped — reused existing candidate deployment for this commit.');
-  process.exit(0);
+  /* exits inside */
 }
+
+run('qa promotion gate', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=promote'], platformRoot, {}, false, QA_PROMOTE_TIMEOUT_MS);
+run('sync design-lab bundle', 'node', ['./scripts/sync-design-lab-bundle.mjs'], platformRoot);
+run('emit build id', 'node', ['./scripts/emit-forgeniq-build-id.mjs'], platformRoot);
+
+const buildIdFile = join(platformRoot, '.forgeniq-build-id');
+const buildId = existsSync(buildIdFile) ? readFileSync(buildIdFile, 'utf8').trim() : 'unknown';
+
+console.log(`Deploying HEAD ${head} buildId ${buildId} → ${PROJECT_NAME} (production build, candidate validate, alias promote)\n`);
 
 run('assert vercel staging target', 'node', ['./scripts/staging/assert-vercel-staging-target.mjs'], platformRoot);
 
@@ -251,18 +314,38 @@ if (!deploymentUrl) {
 }
 
 const pollTarget = deploymentId || deploymentUrl;
+patchVercel({ phase: 'polling', deploymentId, aliasUrl: deploymentUrl, status: 'BUILDING', attempts: 0 });
 const poll = await pollDeploymentReady(VERCEL_BIN, pollTarget, {
   scope: SCOPE,
   cwd: repoRoot,
   env: vercelEnv(),
   timeoutMs: DEPLOY_POLL_TIMEOUT_MS,
   label: pollTarget,
+  onProgress: ({ attempt, last }) => {
+    patchVercel({
+      phase: 'polling',
+      deploymentId: last?.id || deploymentId,
+      status: last?.status || 'UNKNOWN',
+      attempts: attempt,
+    });
+  },
 });
 if (!poll.ok) {
+  patchVercel({ phase: 'failed', completedAt: new Date().toISOString(), status: poll.last?.status || 'UNKNOWN' });
   console.error(JSON.stringify({ ok: false, code: 'deploy_poll_failed', poll }));
-  process.exit(1);
+  exitRun(1, false, 'deploy_poll_failed');
 }
-console.log(JSON.stringify({ ok: true, code: 'deploy_ready', deploymentId: poll.deploymentId || deploymentId, attempts: poll.attempt }));
+const readyId = poll.deploymentId || deploymentId;
+patchVercel({
+  phase: 'complete',
+  deploymentId: readyId,
+  aliasUrl: deploymentUrl,
+  status: 'READY',
+  completedAt: new Date().toISOString(),
+  attempts: poll.attempt,
+});
+console.log(JSON.stringify({ ok: true, code: 'deploy_ready', deploymentId: readyId, attempts: poll.attempt }));
+emitDeployEvent({ phase: 'vercel', status: 'complete', deploymentId: readyId, attempts: poll.attempt });
 
 if (protectedOfficial.id) {
   run(
@@ -279,6 +362,7 @@ const candidateReady = candidateResolvable && (await candidateHttpsReachable());
 
 if (candidateReady) {
   run('assign candidate alias', VERCEL_BIN, ['alias', deploymentUrl, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
+  patchPostDeployTests({ phase: 'running', startedAt: new Date().toISOString(), steps: [] });
   const previewSmoke = runUnauthPreviewSmoke(CANDIDATE_STAGING_ORIGIN);
   if (previewSmoke.status !== 0) {
     writeEvidence({
@@ -366,6 +450,10 @@ if (candidateReady) {
     exitCode: candidateAuth.status,
     status: candidateAuth.status === 0 ? 'PASS' : candidateAuth.status === 2 ? 'AUTH_BLOCKED' : 'FAILED',
   };
+  patchPostDeployTests({
+    phase: candidateAuth.status === 0 ? 'complete' : 'failed',
+    completedAt: new Date().toISOString(),
+  });
   if (candidateAuth.status !== 0) {
     writeEvidence({
       capturedAt: new Date().toISOString(),
@@ -409,7 +497,7 @@ if (candidateReady) {
     writeEvidence(evidence);
     console.log('\nDeploy evidence (candidate only):', evidencePath);
     console.log(JSON.stringify(evidence, null, 2));
-    process.exit(0);
+    exitRun(0, true, 'candidate_only');
   }
 } else if (PREAUTH_MODE === 'promote-verify') {
   console.log(
@@ -471,7 +559,7 @@ if (postAuth.status !== 0) {
   process.exit(postAuth.status ?? 1);
 }
 
-run('post-deploy qa', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=post-deploy'], platformRoot);
+run('post-deploy qa', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=post-deploy'], platformRoot, {}, false, QA_POST_DEPLOY_TIMEOUT_MS);
 
 const promotedInspect = spawnSync(VERCEL_BIN, ['inspect', OFFICIAL_STAGING_ORIGIN, `--scope=${SCOPE}`], {
   cwd: repoRoot,
@@ -507,3 +595,4 @@ const evidence = {
 writeEvidence(evidence);
 console.log('\nDeploy evidence:', evidencePath);
 console.log(JSON.stringify(evidence, null, 2));
+exitRun(0, true, 'promoted');

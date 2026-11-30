@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-11-30T10:52:08.948Z",
+  "command": "node apps/platform/scripts/staging/verify-staging-candidate-deployment.mjs",
+  "wrapperCommand": "node apps/platform/scripts/staging/phase85h-deploy-staging-platform.mjs --verify-candidate-only",
+  "noNewDeploy": true,
+  "candidate": {
+    "id": "dpl_HQLKaqX7barH6qR19dAp8smEKir4",
+    "status": "READY",
+    "alias": "https://candidate-staging.forgeniq.com"
+  },
+  "official": {
+    "id": "dpl_42muYo7EF68TiggQYoX7CQFkd72E",
+    "status": "READY",
+    "alias": "https://staging-app.forgeniq.com",
+    "unchanged": true
+  },
+  "gitHead": "1d645cec91c6d62229bfec77773ca4bbe697416a",
+  "sentinelLines": [
+    "FORGENIQ_DEPLOY_FINISHED exit=0 ok=true"
+  ],
+  "liveStatusFile": "docs/eval/.staging-deploy-live-status.json",
+  "vercelPollLoopOnVerify": false,
+  "postDeployTests": "skipped",
+  "acceptance": "apps/platform/scripts/staging/acceptance-staging-deploy-polling.mjs PASS"
+}

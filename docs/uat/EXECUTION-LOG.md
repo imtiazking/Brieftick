@@ -1407,6 +1407,15 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Hosted | `hosted-dashboard-phase2-concepts.mjs` **6/6 PASS** (`railHidden: true`); evidence `dashboard-phase2-candidate-2026-11-29/` |
 | Gate | Awaiting user visual approval — no official promote, no production |
 
+## 2026-11-30 — Staging deploy polling / agent completion fix
+
+| Item | Outcome |
+|---|---|
+| Root cause | Agents backgrounded `phase85h` and polled terminal files via `Start-Sleep`/`Get-Content` because deploy vs post-deploy phases were not machine-readable and smokes had no hard timeouts. |
+| Fix | `staging-deploy-status.mjs` live status file; `FORGENIQ_DEPLOY_FINISHED` sentinel; separate `vercel` vs `postDeployTests` phases; `bounded-subprocess.mjs`; `verify-staging-candidate-deployment.mjs` (Vercel inspect only, no poll loop). |
+| Reuse | READY candidate for current `gitHead` still short-circuits before QA/deploy (`reuse_candidate_deployment`). |
+| Validation | `verify-staging-candidate-deployment.mjs` on existing **`dpl_HQLKaqX7barH6qR19dAp8smEKir4`** — official **`dpl_42muYo7EF68TiggQYoX7CQFkd72E`** unchanged; evidence `docs/uat/evidence/staging-deploy-polling-fix-2026-11-30/VERIFY-RESULT.json`. |
+
 ## 2026-11-30 — Concept 1 dashboard customisation stabilisation (candidate only)
 
 | Item | Outcome |
