@@ -439,7 +439,7 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
 }
 #c1-widget-lib-portal {
   position: fixed;
-  top: var(--ri-shell-h, 96px);
+  top: var(--ri-chrome-offset, var(--ri-shell-h, 96px));
   right: 0;
   bottom: 0;
   z-index: 45;
@@ -1334,6 +1334,11 @@ html:has(#c1-chrome-notifications) #chrome-notifications {
   width: 20px;
   height: 20px;
   display: block;
+}
+#c1-chrome-customize {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 .ri-dash-c1-customize-chrome-wrap {
   position: relative;

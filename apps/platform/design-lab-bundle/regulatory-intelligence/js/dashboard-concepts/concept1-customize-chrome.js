@@ -32,13 +32,15 @@ export function mountConcept1CustomizeChrome() {
     return;
   }
   let host = document.getElementById(ROOT_ID);
-  if (!host) {
-    host = createHost();
-    const bell = document.getElementById('c1-chrome-notifications');
-    const platformHome = chromeRight.querySelector('a[href="/"]');
-    if (bell) bell.insertAdjacentElement('afterend', host);
-    else if (platformHome) platformHome.insertAdjacentElement('beforebegin', host);
-    else chromeRight.appendChild(host);
+  if (!host) host = createHost();
+  const platformHome = chromeRight.querySelector('a[href="/"]');
+  if (host.parentElement?.id === 'chrome-notifications' || host.parentElement !== chromeRight) {
+    chromeRight.appendChild(host);
+  }
+  if (platformHome) chromeRight.insertBefore(host, platformHome);
+  const bell = document.getElementById('c1-chrome-notifications');
+  if (bell && host.previousElementSibling !== bell) {
+    chromeRight.insertBefore(host, bell.nextElementSibling);
   }
   syncActive();
 }

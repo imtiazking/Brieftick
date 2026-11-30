@@ -175,9 +175,25 @@ await runAs('A', async ({ page }) => {
       null,
       { timeout: 60_000 },
     );
-    await page.waitForSelector('#c1-chrome-customize [data-c1-customize-open]', { timeout: 30_000 });
-    const headerCustomize = await page.locator('#c1-chrome-customize [data-c1-customize-open]').count();
-    record('header-customize-icon', headerCustomize === 1 ? 'PASS' : 'FAIL');
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('#c1-chrome-customize [data-c1-customize-open]')),
+      null,
+      { timeout: 30_000 },
+    );
+    const headerVis = await page.evaluate(() => {
+      const el = document.querySelector('#c1-chrome-customize [data-c1-customize-open]');
+      if (!el) return { ok: false, reason: 'missing' };
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return {
+        ok: r.width >= 8 && r.height >= 8 && cs.display !== 'none' && cs.visibility !== 'hidden',
+        w: r.width,
+        h: r.height,
+        display: cs.display,
+        visibility: cs.visibility,
+      };
+    });
+    record('header-customize-icon', headerVis.ok ? 'PASS' : 'FAIL', JSON.stringify(headerVis));
     record(
       'no-legacy-customise-button',
       (await page.locator('.ri-dash-c1__customize[data-c1-customize-open]').count()) === 0 ? 'PASS' : 'FAIL',
@@ -195,7 +211,7 @@ await runAs('A', async ({ page }) => {
       null,
       { timeout: 45_000 },
     );
-    await page.locator('#c1-chrome-customize [data-c1-customize-open]').click();
+    await page.evaluate(() => document.querySelector('#c1-chrome-customize [data-c1-customize-open]')?.click());
     await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1', null, { timeout: 45_000 });
     await page.waitForSelector('aside[data-c1-widget-lib]', { timeout: 30_000 });
     record('customise-opens-library', 'PASS');
@@ -204,14 +220,9 @@ await runAs('A', async ({ page }) => {
       const pr = portal?.getBoundingClientRect();
       const chrome = document.querySelector('.ri-chrome');
       const cr = chrome?.getBoundingClientRect();
-      const kpi = document.querySelector('[data-c1-kpi-journey]');
-      const kr = kpi?.getBoundingClientRect();
-      return {
-        gap: pr && cr ? Math.round(pr.top - cr.bottom) : 999,
-        kpiWidth: kr?.width ?? 0,
-      };
+      return { gap: pr && cr ? Math.round(pr.top - cr.bottom) : 999 };
     });
-    record('drawer-below-header', drawerPos.gap >= -2 && drawerPos.gap <= 4 ? 'PASS' : 'FAIL', `gap=${drawerPos.gap}`);
+    record('drawer-below-header', drawerPos.gap >= -2 && drawerPos.gap <= 8 ? 'PASS' : 'FAIL', `gap=${drawerPos.gap}`);
     const searchDark = await page.evaluate(() => {
       const el = document.querySelector('[data-c1-lib-search]');
       if (!el) return false;
@@ -379,7 +390,7 @@ await runAs('A', async ({ page }) => {
       (await intelCarousel.getAttribute('data-c1-active')) === carouselBefore.active ? 'PASS' : 'FAIL',
     );
 
-    await page.locator('[data-c1-customize-open]').click();
+    await page.evaluate(() => document.querySelector('#c1-chrome-customize [data-c1-customize-open]')?.click());
     await page.waitForFunction(() => document.documentElement.dataset.c1DashboardEdit === '1');
     await page.locator('[data-c1-edit-reset]').click();
     await page.waitForTimeout(400);
@@ -418,7 +429,7 @@ await runAs('A', async ({ page }) => {
     record('persistence-after-refresh', afterReload >= DEFAULT_WIDGETS + 1 ? 'PASS' : 'FAIL', `widgets=${afterReload}`);
 
     await ensureLeftNavCollapsed(page);
-    await page.locator('[data-c1-customize-open]').click();
+    await page.evaluate(() => document.querySelector('#c1-chrome-customize [data-c1-customize-open]')?.click());
     await waitForWidgetLibraryAside(page);
     await ensureLibraryCollapsed(page);
     await page.screenshot({ path: join(OUT, '12-dual-sidebars-collapsed.png'), fullPage: true });

@@ -130,6 +130,13 @@ function ensureLibPortal() {
   return portal;
 }
 
+function syncLibPortalTop() {
+  const portal = document.getElementById(LIB_PORTAL_ID);
+  const chrome = document.querySelector('.ri-chrome');
+  if (!portal || !chrome) return;
+  portal.style.top = `${chrome.getBoundingClientRect().bottom}px`;
+}
+
 function teardownLibPortal() {
   const portal = document.getElementById(LIB_PORTAL_ID);
   if (!portal) return;
@@ -216,6 +223,7 @@ function paintLibraryPanel() {
   const layout = activeLayout();
   const portal = ensureLibPortal();
   portal.hidden = false;
+  syncLibPortalTop();
   const libraryHtml = renderLibrary(layout);
   if (portal.innerHTML !== libraryHtml) portal.innerHTML = libraryHtml;
   applyLibraryWidth(readWidgetLibraryCollapsed());
