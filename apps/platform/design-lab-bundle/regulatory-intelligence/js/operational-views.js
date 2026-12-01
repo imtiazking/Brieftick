@@ -54,6 +54,24 @@ import {
   entityHero,
   notFoundState,
 } from './components.js';
+import {
+  tplPageHead,
+  tplToolbar,
+  tplSelectNative,
+  tplBtn,
+  tplSettingsGrid,
+  tplReviewPage,
+  tplEnterpriseRegisterPage,
+  tplSearch,
+  tplBadge,
+  tplRegisterDetailAside,
+  tplSummaryCards,
+  tplWorkspace,
+  tplTableShell,
+  tplPagination,
+  tplEmpty,
+  tplAdministrationPage,
+} from './design-system/ops-layouts.js';
 
 export function viewIntakeList() {
   const s = getState();
@@ -74,7 +92,7 @@ export function viewIntakeList() {
       const search = `${p.title} ${c.reference} ${c.topic}`;
       return `<tr data-intake-row data-regulator="${esc(p.regulator)}" data-topic="${esc(c.topic)}" data-status="${esc(c.triage)}" data-priority="${esc(c.aiPriority)}" data-type="${esc(c.publicationType)}" data-search="${esc(search)}">
       <td>${badge(p.regulator)}</td>
-      <td class="ri-table__title"><a class="ri-table__title-link" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(c.reference)}</span>${c.fixtureNote || ''}</td>
+      <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(c.reference)}</span>${c.fixtureNote || ''}</td>
       <td class="ri-mono">${esc(c.reference)}</td>
       <td>${esc(c.publicationType)}</td>
       <td>${c.published}</td>
@@ -94,7 +112,7 @@ export function viewIntakeList() {
     const inWorkflow = p.intakeAccepted ? '<span class="ri-muted">In RI workflow</span>' : '';
     return `<tr data-intake-row data-regulator="${esc(p.regulator)}" data-topic="${esc(p.topic)}" data-status="${esc(p.triageStatus)}" data-priority="${esc(p.aiPriority || p.priority)}" data-reviewer="${esc(p.assignedReviewerId || '')}" data-type="${esc(p.publicationType)}" data-search="${esc(`${p.title} ${p.reference} ${p.topic}`)}">
       <td>${badge(p.regulator)}</td>
-      <td class="ri-table__title"><a class="ri-table__title-link" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(p.reference)}</span> ${inWorkflow}</td>
+      <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(p.reference)}</span> ${inWorkflow}</td>
       <td class="ri-mono">${esc(p.reference)}</td>
       <td>${esc(p.publicationType)}</td>
       <td>${formatDate(p.publishedDate)}</td>
@@ -111,24 +129,45 @@ export function viewIntakeList() {
     </tr>`;
   });
 
-  return `${pageHeader('Regulatory Intake', connected ? 'Global catalogue publications · connected read-only' : 'Incoming publications for triage and assignment — mock regulatory content')}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    <div class="ri-toolbar ri-toolbar--wrap">
-      <label class="ri-search"><span class="sr-only">Search</span>
-        <input type="search" id="intake-search" placeholder="Search title, reference, topic…" data-intake-filter="search" />
-      </label>
-      <select class="ri-select" data-intake-filter="regulator"><option value="">All regulators</option><option>FCA</option><option>PRA</option></select>
-      <select class="ri-select" data-intake-filter="status"><option value="">All triage status</option>
+  const first = pubs[0];
+  const aside = first
+    ? tplRegisterDetailAside({
+        title: first.title,
+        idLabel: { href: `#/intake/${first.id}`, text: `${first.reference || first.id} · ${first.regulator || '—'}` },
+        metaHtml: tplBadge(String(first.triageStatus || 'new').toLowerCase().replace(/\s+/g, '-'), first.triageStatus || 'New'),
+        bodyHtml: `<p>${esc(first.topic || first.publicationType || 'Intake candidate')}. Open the intake record for AI analysis, assignment and triage controls.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/intake/${first.id}">Open intake</a>`,
+      })
+    : `<h3 class="ri-ds-panel__title">Intake detail</h3>${tplEmpty({ title: 'No intake item selected' })}`;
+  return tplReviewPage({
+    title: 'Regulatory Intake',
+    desc: connected
+      ? 'Dual-pane intake review with filters, triage status and record detail · connected read-only.'
+      : 'Dual-pane intake review with filters, triage status and record detail.',
+    demo: !connected,
+    banners: connected ? connectedCatalogueBanner(s) : '',
+    summaryItems: [
+      ['Candidates', String(pubs.length)],
+      ['High priority', String(pubs.filter((p) => (p.aiPriority || p.priority) === 'High').length)],
+      ['Review required', String(pubs.filter((p) => /review/i.test(p.triageStatus || '')).length)],
+      ['Accepted', String(pubs.filter((p) => p.intakeAccepted || p.triageStatus === 'Accepted').length)],
+    ],
+    toolbar: `${tplSearch({ id: 'intake-search', placeholder: 'Search title, reference, topic…', ariaLabel: 'Search intake', compact: true, attrs: 'data-intake-filter="search"' })}
+      <select class="ri-ds-select" data-intake-filter="regulator"><option value="">All regulators</option><option>FCA</option><option>PRA</option></select>
+      <select class="ri-ds-select" data-intake-filter="status"><option value="">All triage status</option>
         ${['New', 'AI Analysed', 'Review Required', 'Assigned', 'In Review', 'Accepted', 'Not Relevant', 'Escalated'].map((x) => `<option>${x}</option>`).join('')}
       </select>
-      <select class="ri-select" data-intake-filter="priority"><option value="">All priority</option><option>High</option><option>Medium</option><option>Low</option></select>
-      <select class="ri-select" data-intake-filter="type"><option value="">All types</option><option>Policy Statement</option><option>Consultation Paper</option><option>Supervisory Statement</option><option>Letter</option></select>
-    </div>
-    ${dataTable(
-      ['Regulator', 'Title', 'Ref', 'Type', 'Published', 'Detected', 'Topic', 'Jurisdiction', 'AI relevance', 'AI priority', 'Classification', 'Business areas', 'Triage', 'Reviewer', 'SLA / due'],
-      rows,
-      'No intake items for this scenario'
-    )}`;
+      <select class="ri-ds-select" data-intake-filter="priority"><option value="">All priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <select class="ri-ds-select" data-intake-filter="type"><option value="">All types</option><option>Policy Statement</option><option>Consultation Paper</option><option>Supervisory Statement</option><option>Letter</option></select>`,
+    primaryHtml: rows.length
+      ? tplTableShell({
+          thead: `<tr><th>Regulator</th><th>Title</th><th>Ref</th><th>Type</th><th>Published</th><th>Detected</th><th>Topic</th><th>Jurisdiction</th><th>AI relevance</th><th>AI priority</th><th>Classification</th><th>Business areas</th><th>Triage</th><th>Reviewer</th><th>SLA / due</th></tr>`,
+          tbody: rows.join(''),
+          pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} intake items` }),
+        })
+      : tplEmpty({ title: 'No intake items for this scenario' }),
+    asideHtml: aside,
+  });
 }
 
 export function viewIntakeDetail(pubId) {
@@ -288,7 +327,7 @@ export function viewWorkQueue() {
     const isMyWork = w.ownerId === s.currentDemoUserId;
     const rowClass = w.slaStatus === 'Overdue' ? 'ri-row--danger' : w.slaStatus === 'Due Soon' ? 'ri-row--warn' : '';
     return `<tr class="${rowClass}" data-work-row data-owner="${esc(w.ownerId || '')}" data-team="${esc(w.assignedTeamId || '')}" data-status="${esc(w.status)}" data-priority="${esc(w.priority)}" data-entity="${esc(w.entityType)}" data-category="${esc(w.category || '')}" data-scenario="${esc(w.scenario)}" data-sla="${esc(w.slaStatus)}" data-view-my="${isMyWork ? '1' : '0'}" data-view-team="${onMyTeam ? '1' : '0'}">
-    <td class="ri-table__title"><a class="ri-table__title-link" href="${workHref(w)}">${esc(w.title)}</a></td>
+    <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="${workHref(w)}">${esc(w.title)}</a></td>
     <td>${esc(w.entityType)}</td>
     <td class="ri-mono"><a href="${workHref(w)}">${esc(w.id)}</a></td>
     <td>${esc(personName(s, w.ownerId))}</td>
@@ -301,16 +340,38 @@ export function viewWorkQueue() {
   </tr>`;
   });
 
-  return `${pageHeader('My Tasks', `Assigned regulatory work · Demo persona: ${esc(demo?.name)} (${esc(demo?.title)})`)}
-    <p class="ri-muted">Personalised action inbox — distinct from the <a href="#/dashboard">Dashboard</a> overview and <a href="#/notifications">Attention Centre</a> alerts.</p>
-    <div class="ri-toolbar ri-toolbar--wrap">
-      <select class="ri-select" id="work-view"><option value="all">All</option><option value="my">My work</option><option value="my-team">My team</option><option value="overdue">Overdue</option><option value="due-soon">Due this week</option><option value="approval">Awaiting approval</option><option value="governance">Governance (approvals &amp; reviews)</option><option value="assurance">Assurance</option><option value="findings">Findings</option><option value="validation">Validation</option><option value="attestations">Attestations</option><option value="exceptions">Exceptions</option></select>
-      <select class="ri-select" data-work-filter="entity"><option value="">All entity types</option>
+  const first = items[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.title,
+        idLabel: { href: workHref(first), text: `${first.entityType} · ${first.id}` },
+        metaHtml: `${tplBadge(String(first.priority || 'med').toLowerCase(), first.priority || '—')}${tplBadge(String(first.status || 'open').toLowerCase().replace(/\s+/g, '-'), first.status || '—')}`,
+        bodyHtml: `<p>Due ${formatDate(first.dueDate)} · Owner ${esc(personName(s, first.ownerId) || '—')}. Open the linked record to continue the workflow.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="${workHref(first)}">Open work item</a>`,
+      })
+    : '';
+  return tplEnterpriseRegisterPage({
+    title: 'My Tasks',
+    desc: `Assigned regulatory work · Demo persona: ${esc(demo?.name)} (${esc(demo?.title)}).`,
+    demo: true,
+    banners: `<p class="ri-muted">Personalised action inbox — distinct from the <a class="ri-ds-link" href="#/dashboard">Dashboard</a> overview and <a class="ri-ds-link" href="#/notifications">Attention Centre</a> alerts.</p>`,
+    summaryItems: [
+      ['Items', String(items.length)],
+      ['Overdue', String(items.filter((w) => w.slaStatus === 'Overdue').length)],
+      ['Due soon', String(items.filter((w) => w.slaStatus === 'Due Soon').length)],
+      ['High priority', String(items.filter((w) => w.priority === 'High').length)],
+    ],
+    toolbar: `<select class="ri-ds-select" id="work-view"><option value="all">All</option><option value="my">My work</option><option value="my-team">My team</option><option value="overdue">Overdue</option><option value="due-soon">Due this week</option><option value="approval">Awaiting approval</option><option value="governance">Governance</option><option value="assurance">Assurance</option><option value="findings">Findings</option><option value="validation">Validation</option><option value="attestations">Attestations</option><option value="exceptions">Exceptions</option></select>
+      <select class="ri-ds-select" data-work-filter="entity"><option value="">All entity types</option>
         ${['Publication', 'Regulatory Change', 'Impact Assessment', 'Obligation', 'Action', 'Evidence', 'Governance Approval', 'Attestation', 'Governance Exception', 'AI Analysis', 'Assurance Review', 'Assurance Finding', 'Finding Validation', 'Management Attestation', 'Board Pack Review'].map((e) => `<option>${e}</option>`).join('')}
       </select>
-      <select class="ri-select" data-work-filter="priority"><option value="">All priority</option><option>High</option><option>Medium</option></select>
-    </div>
-    ${dataTable(['Item', 'Type', 'ID', 'Owner', 'Priority', 'Due', 'Status', 'SLA', 'Scenario', 'Regulator'], rows, 'No work items')}`;
+      <select class="ri-ds-select" data-work-filter="priority"><option value="">All priority</option><option>High</option><option>Medium</option></select>`,
+    thead: `<tr><th>Item</th><th>Type</th><th>ID</th><th>Owner</th><th>Priority</th><th>Due</th><th>Status</th><th>SLA</th><th>Scenario</th><th>Regulator</th></tr>`,
+    tbody: rows.join(''),
+    emptyTitle: 'No work items',
+    detailHtml: detail,
+    paginationMeta: `Showing 1–${rows.length} of ${rows.length} work items`,
+  });
 }
 
 function workHref(w) {
@@ -397,16 +458,36 @@ export function viewNotifications() {
   const demoEmpty = query.q?.trim()
     ? 'No notifications match your search and filters.'
     : 'No notifications for this scenario';
-  return `${pageHeader({
-    eyebrow: 'ATTENTION CENTRE',
+  const first = filtered.notifications[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.message,
+        idLabel: { href: first.href || '#/notifications', text: `${first.type} · ${first.entityType} ${first.entityId}` },
+        metaHtml: tplBadge(String(first.severity || 'med').toLowerCase(), first.severity || '—'),
+        bodyHtml: `<p>Raised ${formatDate(first.at)}. Open the linked record to resolve the exception or deadline.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="${esc(first.href || '#/work')}">Open linked record</a>`,
+      })
+    : '';
+  return tplEnterpriseRegisterPage({
     title: 'Exceptions, escalations and deadlines',
-    subtitle: 'Exception-driven notifications — not a general work list.',
-    actions: `<a class="ri-btn ri-btn--ghost" href="#/work">Work queue</a>`,
-  })}
-    ${highlights ? `<div class="ri-attention-stack">${highlights}</div>` : ''}
-    ${renderAttentionCentreControls(query, { totalMatching: filtered.totalMatching })}
-    ${sectionHeader('ALL NOTIFICATIONS', 'Full register', '')}
-    ${dataTable(['Severity', 'Type', 'Entity', 'Date', 'Message', 'Link', 'State'], rows, demoEmpty)}`;
+    desc: 'Exception-driven notifications — not a general work list.',
+    demo: true,
+    banners: `${highlights ? `<div class="ri-attention-stack">${highlights}</div>` : ''}
+      ${renderAttentionCentreControls(query, { totalMatching: filtered.totalMatching })}
+      <p><a class="ri-ds-btn ri-ds-btn--secondary" href="#/work">Work queue</a></p>`,
+    summaryItems: [
+      ['Matching', String(filtered.totalMatching ?? rows.length)],
+      ['Unread high', String(notes.filter((n) => !n.read && (n.severity === 'High' || n.severity === 'Critical')).length)],
+      ['Types', String(new Set(notes.map((n) => n.type).filter(Boolean)).size)],
+      ['Mode', 'Presentation'],
+    ],
+    toolbar: tplSearch({ id: 'notifications-search', placeholder: 'Search notifications…', ariaLabel: 'Search notifications', compact: true }),
+    thead: `<tr><th>Severity</th><th>Type</th><th>Entity</th><th>Date</th><th>Message</th><th>Link</th><th>State</th></tr>`,
+    tbody: rows.join(''),
+    emptyTitle: demoEmpty,
+    detailHtml: detail,
+    paginationMeta: `Showing 1–${rows.length} of ${rows.length} notifications`,
+  });
 }
 
 export function viewReportsRiskControls() {
@@ -555,17 +636,59 @@ export function viewAdminOrganisation() {
   if (blocked) return blocked;
   const p = getState().orgProfile;
   if (!p) return `${pageHeader('Organisation profile', '')}<p class="ri-muted">No profile.</p>`;
-  return `${pageHeader('Organisation profile', `${p.version} · DEMO profile for AI reasoning`)}
-    <p><a href="#/admin">← Administration</a></p>
-    <section class="ri-panel"><h3>Legal entities</h3><ul>${p.legalEntities.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Jurisdictions</h3><ul>${p.jurisdictions.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Products</h3><ul>${p.products.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Customer types</h3><ul>${p.customerTypes.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Business lines</h3><ul>${p.businessLines.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Functions</h3><ul>${p.functions.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Regulatory permissions</h3><ul>${p.permissions.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
-    <section class="ri-panel"><h3>Organisation profile versions (AI)</h3>
-      <ul>${(getState().organisationProfileVersions || []).map((v) => `<li><strong>${esc(v.id)}</strong> — ${badge(v.status)} · ${esc(v.changeSummary)}</li>`).join('')}</ul>
-      <p class="ri-muted">Profile changes may trigger re-analysis recommendations for open regulatory work.</p>
-    </section>`;
+  const list = (items) =>
+    items?.length ? `<ul>${items.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : '<p class="ri-muted">—</p>';
+  return `<div data-tpl="administration-workspace">
+    ${tplPageHead({
+      kicker: 'Administration Workspace',
+      title: 'Organisation Settings',
+      desc: `Structured settings panels for organisation profile ${esc(p.version)} · DEMO profile for AI reasoning.`,
+      demo: true,
+    })}
+    <p><a class="ri-ds-link ri-ds-link--nav" href="#/admin">← Administration</a></p>
+    ${tplToolbar(`
+      ${tplSelectNative({
+        id: 'org-switcher-demo',
+        label: 'Organisation',
+        options: [{ value: 'demo', label: 'Presentation organisation profile' }],
+        value: 'demo',
+        attrs: 'disabled',
+      })}
+      ${tplBtn('Save changes', { variant: 'primary', attrs: 'disabled title="Profile edits unavailable in this mode"' })}
+    `)}
+    ${tplSettingsGrid(`
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Organisation profile</h3>
+        <div class="ri-ds-form-grid">
+          <div class="ri-ds-field"><span class="ri-ds-field__label">Legal entities</span>${list(p.legalEntities)}</div>
+          <div class="ri-ds-field"><span class="ri-ds-field__label">Jurisdictions</span>${list(p.jurisdictions)}</div>
+          <div class="ri-ds-field" style="grid-column:1/-1"><span class="ri-ds-field__label">Products</span>${list(p.products)}</div>
+          <div class="ri-ds-field"><span class="ri-ds-field__label">Customer types</span>${list(p.customerTypes)}</div>
+          <div class="ri-ds-field"><span class="ri-ds-field__label">Business lines</span>${list(p.businessLines)}</div>
+        </div>
+      </section>
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Roles &amp; status</h3>
+        <div class="ri-ds-badge-row" style="margin-bottom:12px">
+          <span class="ri-ds-badge ri-ds-badge--approved"><span class="ri-ds-badge__dot" aria-hidden="true"></span>Presentation profile</span>
+          <span class="ri-ds-badge ri-ds-badge--progress"><span class="ri-ds-badge__dot" aria-hidden="true"></span>RI entitled</span>
+        </div>
+        <div class="ri-ds-field"><span class="ri-ds-field__label">Functions</span>${list(p.functions)}</div>
+        <div class="ri-ds-field" style="margin-top:12px"><span class="ri-ds-field__label">Regulatory permissions</span>${list(p.permissions)}</div>
+      </section>
+      <section class="ri-ds-panel" style="grid-column:1/-1">
+        <h3 class="ri-ds-panel__title">Organisation profile versions (AI)</h3>
+        <div class="ri-ds-table-shell"><div class="ri-ds-table-wrap"><table class="ri-ds-table ri-ds-table--compact">
+          <thead><tr><th>Version</th><th>Status</th><th>Change summary</th></tr></thead>
+          <tbody>${(getState().organisationProfileVersions || [])
+            .map(
+              (v) =>
+                `<tr><td><strong>${esc(v.id)}</strong></td><td>${badge(v.status)}</td><td>${esc(v.changeSummary)}</td></tr>`,
+            )
+            .join('')}</tbody>
+        </table></div></div>
+        <p class="ri-muted" style="margin-top:10px">Profile changes may trigger re-analysis recommendations for open regulatory work. Existing administration permissions remain enforced in connected mode.</p>
+      </section>
+    `)}
+  </div>`;
 }

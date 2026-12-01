@@ -1,7 +1,12 @@
 import { getState } from './store.js';
 import { esc, pageHeader, badge } from './components.js';
 import { getPlatform, platform, APPLICATION_ROLES } from './services/platform-service.js';
-import { isConnectedBackendActive, isConnectedModeIntent, isPresentationModeRequested } from './platform/connected-mode.js';
+import {
+  formatConnectivityError,
+  isConnectedBackendActive,
+  isConnectedModeIntent,
+  isPresentationModeRequested,
+} from './platform/connected-mode.js';
 import { renderOrganisationMembershipPicker } from './platform/lab-org-selector.js';
 
 export function viewAdminPlatform() {
@@ -25,16 +30,18 @@ export function viewAdminPlatform() {
         · Staging project match: <strong>${s.platformConfig?.stagingProjectMatch ? 'yes' : 'no'}</strong></p>
        <button type="button" class="ri-btn ri-btn--ghost" data-ri-enter-presentation>Enter presentation mode (fictional scenarios)</button>`
     : connectedIntent
-      ? `<button type="button" class="ri-btn ri-btn--primary" data-ri-reconnect-backend>Retry FORGENIQ connection</button>
-         <p class="ri-muted">Live tenant data is the default. Presentation fixtures stay hidden until you explicitly enter presentation mode.</p>`
+      ? `<button type="button" class="ri-btn ri-btn--primary" data-ri-enter-presentation>Enter presentation mode</button>
+         <button type="button" class="ri-btn ri-btn--ghost" data-ri-reconnect-backend>Retry FORGENIQ connection</button>
+         <p class="ri-muted">Live tenant APIs are unavailable or not signed in. Presentation mode shows clearly labelled demonstration data only — it does not load operational tenant records.</p>`
       : presentation
         ? `<button type="button" class="ri-btn ri-btn--primary" data-ri-exit-presentation>Exit presentation mode (load live data)</button>
            <p class="ri-muted">You are viewing fictional demonstration data only — not PostgreSQL tenant records.</p>`
         : `<p class="ri-muted">Authenticated users connect automatically on load. Use presentation mode only for sales demonstrations.</p>
            <button type="button" class="ri-btn ri-btn--ghost" data-ri-enter-presentation>Enter presentation mode</button>`;
 
-  const connectivityError = s.connectivity?.error
-    ? `<p class="ri-alert">${esc(s.connectivity.error)}</p>`
+  const connectivityErrorText = formatConnectivityError(s.connectivity?.error);
+  const connectivityError = connectivityErrorText
+    ? `<p class="ri-alert">${esc(connectivityErrorText)}</p>`
     : '';
 
   const orgSelect = renderOrganisationMembershipPicker(s, {

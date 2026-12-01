@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/design-lab/regulatory-intelligence/css/dashboard-concepts.css">
   <link rel="stylesheet" href="/design-lab/regulatory-intelligence/css/ri-design-system.css">
   <link rel="stylesheet" href="/design-lab/regulatory-intelligence/css/ri-ops-migration.css">
+  <link rel="stylesheet" href="/design-lab/regulatory-intelligence/css/ri-reg-calendar-page.css">
+  <!-- PERF-001: prefer bundled entry; sync-design-lab-bundle runs esbuild into js/dist/ -->
 </head>
 <body class="ri-body">
   <div class="split-atmosphere" aria-hidden="true">
@@ -29,9 +31,17 @@
   <script>
     (function () {
       var shown = false;
+      var settled = false;
+      function isMounted() {
+        return document.documentElement.getAttribute('data-ri-mounted') === '1';
+      }
+      function dismiss() {
+        var el = document.getElementById('ri-boot-fallback');
+        if (el) el.hidden = true;
+        settled = true;
+      }
       function show(code) {
-        if (shown) return;
-        if (document.documentElement.getAttribute('data-ri-mounted') === '1') return;
+        if (settled || shown || isMounted()) return;
         shown = true;
         var el = document.getElementById('ri-boot-fallback');
         if (!el) return;
@@ -39,6 +49,11 @@
         var ref = document.getElementById('ri-boot-ref');
         if (ref) ref.textContent = code || 'RI-LOAD';
       }
+      /* Late mount after slow ES-module waterfall must clear a premature watchdog overlay. */
+      new MutationObserver(function () {
+        if (isMounted()) dismiss();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ri-mounted'] });
+      if (isMounted()) dismiss();
       window.addEventListener('error', function (event) {
         var file = String(event.filename || '');
         if (file.indexOf('/js/') !== -1 || file.indexOf('app.js') !== -1) show('RI-MODULE');
@@ -46,10 +61,10 @@
       document.getElementById('ri-boot-retry').addEventListener('click', function () { location.reload(); });
       document.getElementById('ri-boot-reload').addEventListener('click', function () { location.reload(); });
       window.setTimeout(function () {
-        if (document.documentElement.getAttribute('data-ri-mounted') !== '1') show('RI-TIMEOUT');
+        if (!isMounted()) show('RI-TIMEOUT');
       }, 12000);
     })();
   </script>
-  <script type="module" src="/design-lab/regulatory-intelligence/js/app.js"></script>
+  <script type="module" src="/design-lab/regulatory-intelligence/js/dist/app.js"></script>
 </body>
 </html>

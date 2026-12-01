@@ -63,7 +63,7 @@
 
 /* ------------------------------------------------------------------ search prompt */
 .ri-terminal .ri-search-full,
-.ri-terminal input[type="search"] {
+.ri-terminal input[type="search"]:not(.ri-ds-search__input) {
   width: 100%;
   box-sizing: border-box;
   background: var(--rt-panel);
@@ -72,6 +72,25 @@
   border-radius: 6px;
   padding: 9px 12px 9px 30px;
   font: inherit;
+}
+/* RI-DS-017 — do not restyle premium DS search inputs (avoids nested search appearance). */
+.ri-terminal .ri-ds-search input[type="search"],
+.ri-terminal .ri-ds-search .ri-ds-search__input {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 0;
+  font: inherit;
+  outline: none;
+}
+.ri-terminal .ri-ds-search input[type="search"]::-webkit-search-decoration,
+.ri-terminal .ri-ds-search input[type="search"]::-webkit-search-cancel-button,
+.ri-terminal .ri-ds-search input[type="search"]::-webkit-search-results-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 .ri-terminal .ri-search-full::placeholder {
   color: var(--rt-muted);

@@ -3,8 +3,9 @@ import { AI_FRESHNESS, AI_REVIEW_STATUS } from './ai/enums.js';
 import { canAskRi, canApproveExecutiveSummary, isAuditorReadOnly } from './ai/persona-ai.js';
 import { formatActionOverdueCustomerCopy } from './ai/ask-ri-provenance.js';
 import { SUPPORTED_QUESTION_EXAMPLES } from './ai/ri-interpreted-as.js';
-import { isConnectedBackendActive, isConnectedModeIntent } from './platform/connected-mode.js';
+import { isConnectedBackendActive, isConnectedModeIntent, isPresentationModeRequested } from './platform/connected-mode.js';
 import { connectedCatalogueBanner } from './platform/connected-catalogue.js';
+import { tplPageHead, tplChatWorkspace, tplEmpty } from './design-system/ops-layouts.js';
 
 function formatEvidenceConfidence(analysis) {
   const v = analysis?.evidenceConfidence;
@@ -414,29 +415,42 @@ export function renderAskRiPage(state, { lastAsk } = {}) {
     ? `<h3>Evidence used</h3>
     <div data-ask-ri-evidence>${renderEvidenceUsed(retrieval, last?.analysis)}</div>`
     : '';
-  return `${pageHeader('Ask RI', subtitle)}
+  const resultHtml = renderAskResult(state, last);
+  const userBubble = last?.question
+    ? `<div class="ri-ds-chat__bubble ri-ds-chat__bubble--user"><div class="ri-ds-chat__label">You</div><div>${esc(last.question)}</div></div>`
+    : '';
+  const assistantBubble = resultHtml
+    ? `<div class="ri-ds-chat__bubble ri-ds-chat__bubble--assistant"><div class="ri-ds-chat__label">Ask RI</div><div>${resultHtml}</div></div>`
+    : `<div class="ri-ds-chat__bubble ri-ds-chat__bubble--assistant"><div class="ri-ds-chat__label">Ask RI</div><div class="ri-muted">Ask a question to retrieve evidence-backed intelligence.</div></div>`;
+  const suggestionsHtml = `<p class="ri-ds-link-meta">Suggested: ${suggestionList
+    .map(
+      (q) =>
+        `<button type="button" class="ri-ds-link ri-ds-link--nav" style="background:none;border:0;padding:0;cursor:pointer;margin-right:10px" data-ask-ri-suggest>${esc(q)}</button>`,
+    )
+    .join('')}</p>`;
+  return `<div data-tpl="ai-workspace" class="ri-ask-ri" data-ask-ri-panel>
+  ${tplPageHead({
+    kicker: 'AI Workspace',
+    title: 'Ask RI',
+    desc: subtitle,
+    demo: isPresentationModeRequested() && !connected,
+  })}
   ${connected ? connectedCatalogueBanner(state) : connectedIntent ? `<p class="ri-alert">Connected mode: demonstration Ask RI fixtures are disabled. Reconnect from Administration → Platform architecture if questions cannot reach the server.</p>` : ''}
-  <section class="ri-panel ri-ask-ri" data-ask-ri-panel>
-    <h2>Ask RI</h2>
-    <p class="ri-muted">${
-      connected
-        ? 'Questions run on the server via the same engine as /ri/ask. No mock fixture AI in connected mode.'
-        : connectedIntent
-          ? 'Questions use the production Ask RI API when the backend session is active. No fixture AI runs in connected mode.'
-          : 'Retrieval runs before AI. Answers use verified official sources and approved RI records only.'
-    }</p>
-    <div class="ri-ask-ri-form">
-      <label for="ask-ri-input">Question</label>
-      <textarea id="ask-ri-input" rows="3" class="ri-input" ${canQuery && !pending ? '' : 'disabled'}>${esc(draft)}</textarea>
-      <button type="button" class="ri-btn ri-btn--primary" data-ask-ri-submit ${canQuery && !pending ? '' : 'disabled'}>${pending ? 'Processing…' : 'Ask'}</button>
-    </div>
-    <div class="ri-ask-ri-suggestions"><p class="ri-muted">Suggested questions</p>${suggestions}</div>
-    ${evidenceBlock}
-    ${renderAskResult(state, last)}
-  </section>
-  ${connectedIntent ? renderConnectedDemoPanelsUnavailable() : `${renderComparePanel(state)}${renderBoardPanel(state)}`}`;
-}
-
-function pageHeader(title, subtitle) {
-  return `<header class="ri-page-header"><h1>${esc(title)}</h1><p class="ri-muted">${esc(subtitle)}</p></header>`;
+  ${tplChatWorkspace({
+    threadHtml: `${userBubble}${assistantBubble}`,
+    composeHtml: `<textarea id="ask-ri-input" class="ri-ds-textarea" rows="3" ${canQuery && !pending ? '' : 'disabled'} aria-label="Ask RI question">${esc(draft)}</textarea>
+      <button type="button" class="ri-ds-btn ri-ds-btn--primary" data-ask-ri-submit ${canQuery && !pending ? '' : 'disabled'}>${pending ? 'Processing…' : 'Ask'}</button>`,
+    suggestionsHtml,
+    evidenceHtml: `${evidenceBlock || '<p class="ri-ds-prose">Sourced information is listed separately from unavailable information.</p>'}
+      ${
+        !last
+          ? tplEmpty({
+              title: 'Unavailable information',
+              hint: 'Ask RI does not invent answers when authorised evidence is missing.',
+            })
+          : ''
+      }`,
+  })}
+  ${connectedIntent ? renderConnectedDemoPanelsUnavailable() : `${renderComparePanel(state)}${renderBoardPanel(state)}`}
+  </div>`;
 }

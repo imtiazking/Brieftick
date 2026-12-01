@@ -38,17 +38,16 @@ function tenantNotificationsReady(state) {
 }
 
 function unreadCount(state) {
-  if (isConcept1DashboardRoute()) {
+  if (isConnectedBackendActive(state)) {
     if (!tenantNotificationsReady(state)) return 0;
     return getConnectedNotificationsUnreadCount(state);
   }
-  if (isConnectedBackendActive(state)) return getConnectedNotificationsUnreadCount(state);
   if (shouldHideDemoRegulatoryData(state)) return 0;
   return buildNotifications(state, state.scenarioId).filter((n) => !n.read).length;
 }
 
 function notificationItems(state) {
-  if (isConcept1DashboardRoute() && !tenantNotificationsReady(state)) return [];
+  if (isConnectedBackendActive(state) && !tenantNotificationsReady(state)) return [];
   const list = isConnectedBackendActive(state)
     ? getConnectedNotifications(state)
     : buildNotifications(state, state.scenarioId);
@@ -60,7 +59,7 @@ function notificationItems(state) {
 }
 
 function renderPanelList(state) {
-  if (isConcept1DashboardRoute() && !tenantNotificationsReady(state)) {
+  if (isConnectedBackendActive(state) && !tenantNotificationsReady(state)) {
     return `<p class="ri-dash-c1-notify__empty">Notifications load after you select an organisation for this tenant.</p>`;
   }
   const items = notificationItems(state);
@@ -235,21 +234,22 @@ export function remountConcept1NotificationBell() {
   sync();
 }
 
+/** RI-DS-018 — mount approved notification bell on every operational RI page (customise icon remains Concept 1 only). */
 function mountBell() {
-  const onRoute = isConcept1DashboardRoute();
   const chromeRight = document.querySelector('.ri-chrome__right');
   const alerts = document.getElementById('chrome-notifications');
   const askRi = document.getElementById('chrome-ask-ri');
-  if (!onRoute) {
-    teardownBell();
-    return;
-  }
   if (!chromeRight || !alerts || !askRi) return;
   let host = document.getElementById(ROOT_ID);
   if (!host) host = createBellHost();
   if (!bellPrecedesAlerts(host, chromeRight, alerts)) {
     const customize = document.getElementById(CUSTOMIZE_CHROME_ID);
-    const anchor = customize?.parentElement === chromeRight && customize.nextElementSibling === alerts ? customize : alerts;
+    const anchor =
+      isConcept1DashboardRoute() &&
+      customize?.parentElement === chromeRight &&
+      customize.nextElementSibling === alerts
+        ? customize
+        : alerts;
     anchor.insertAdjacentElement('beforebegin', host);
   }
   bindBell(host);
@@ -261,14 +261,8 @@ function mountBell() {
   }
 }
 
-function teardownBell() {
-  const host = document.getElementById(ROOT_ID);
-  host?.remove();
-}
-
 function sync() {
-  if (isConcept1DashboardRoute()) mountBell();
-  else teardownBell();
+  mountBell();
 }
 
 let subscribed = false;

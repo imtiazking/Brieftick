@@ -1,0 +1,711 @@
+/**
+ * Regulatory Calendar (#/calendar) only. Loaded after ri-ops-migration.
+ * Does not affect dashboard widget or other RI pages.
+ */
+
+.ri-reg-calendar-page.ri-dash-concept--1 {
+  width: 100%;
+  min-width: 0;
+  margin: 0 -6px;
+  padding: 4px 6px 8px;
+  background: transparent;
+  font-family: Inter, "Inter Tight", system-ui, sans-serif;
+}
+
+.ri-reg-calendar-page__kicker {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c1-gold);
+}
+
+.ri-reg-calendar-page__demo {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c1-amber);
+}
+
+.ri-reg-calendar-page__title {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+  line-height: 1.15;
+  color: var(--c1-text);
+}
+
+.ri-reg-calendar-page__head .ri-dash-c1-panel__sub {
+  margin: 0 0 14px;
+  max-width: 58ch;
+}
+
+.ri-reg-calendar-page__controls {
+  position: relative;
+  z-index: 40;
+  margin-bottom: 14px;
+  overflow: visible;
+}
+
+.ri-reg-calendar-page__controls .ri-ds-toolbar {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  overflow: visible;
+}
+
+.ri-reg-calendar-page__controls .ri-ds-filter-bar {
+  margin-top: 12px;
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-btn--secondary,
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-page-btn {
+  background:
+    linear-gradient(180deg, var(--c1-glass-sheen) 0%, transparent 40%),
+    var(--c1-glass-bg);
+  border-color: var(--c1-glass-border);
+  color: var(--c1-text);
+  backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+  -webkit-backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-btn--secondary:hover:not(:disabled),
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-segment__btn:hover {
+  background: var(--c1-glass-bg-hover);
+  border-color: var(--c1-glass-border-hover);
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-segment {
+  background: var(--c1-glass-bg);
+  border: 1px solid var(--c1-glass-border);
+  border-radius: 10px;
+  backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+  -webkit-backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-segment__btn {
+  color: var(--c1-muted);
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-segment__btn.is-selected {
+  color: var(--c1-text);
+  background: rgba(245, 196, 81, 0.12);
+  border-color: rgba(245, 196, 81, 0.35);
+}
+
+.ri-reg-calendar-page .ri-reg-cal-select-host .ri-ds-select {
+  min-width: 128px;
+}
+
+.ri-reg-calendar-page .ri-reg-cal-select-host[data-ri-reg-cal-select-host='month'] .ri-ds-select,
+.ri-reg-calendar-page .ri-reg-cal-select-host[data-ri-reg-cal-select-host='year'] .ri-ds-select {
+  min-width: 112px;
+}
+
+.ri-reg-calendar-page .ri-reg-cal-select-host[data-ri-reg-cal-select-host='regulator'] .ri-ds-select {
+  min-width: 176px;
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-reg-cal-select-host .ri-ds-select__trigger {
+  background: var(--c1-glass-bg);
+  border-color: var(--c1-glass-border);
+  color: var(--c1-text);
+  backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+  -webkit-backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+}
+
+/* Portaled calendar flyouts (body) — dense opaque glass; matches RI-DS-022 popover density. */
+.ri-reg-cal-select__panel.ri-ds-select__panel {
+  background-color: rgba(6, 10, 18, 0.97);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 32%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 22px 56px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  padding: 6px;
+  color: rgba(241, 243, 245, 0.96);
+  isolation: isolate;
+}
+
+.ri-reg-cal-select__panel.ri-ds-select__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(6, 10, 18, 0.96);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ri-reg-cal-select__panel.ri-ds-select__panel .ri-ds-select__option,
+.ri-reg-cal-select__panel.ri-ds-select__panel .ri-ds-select__search,
+.ri-reg-cal-select__panel.ri-ds-select__panel .ri-ds-field__hint {
+  position: relative;
+  z-index: 1;
+}
+
+.ri-reg-cal-select__panel .ri-ds-select__option {
+  color: rgba(241, 243, 245, 0.96);
+}
+
+.ri-reg-cal-select__panel .ri-ds-select__option:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ri-reg-cal-select__panel .ri-ds-select__option.is-selected {
+  color: var(--c1-gold, #f5c451);
+  background: rgba(245, 196, 81, 0.14);
+}
+
+.ri-reg-cal-select__panel .ri-ds-select__search {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(241, 243, 245, 0.96);
+}
+
+.ri-reg-calendar-page.is-reg-cal-select-open .ri-reg-calendar-page__layout {
+  pointer-events: none;
+}
+
+.ri-reg-cal-select__panel.ri-ds-select__panel {
+  pointer-events: auto;
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-field__label {
+  color: var(--c1-grey);
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-filter-chip {
+  background: var(--c1-glass-bg);
+  border-color: var(--c1-glass-border);
+  color: var(--c1-muted);
+}
+
+.ri-reg-calendar-page.ri-dash-concept--1 .ri-ds-filter-chip.is-selected {
+  color: var(--c1-text);
+  border-color: var(--c1-glass-border-hover);
+  background: rgba(245, 196, 81, 0.1);
+}
+
+.ri-reg-calendar-page__layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 500px) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+  position: relative;
+  z-index: 1;
+}
+
+.ri-reg-cal-year {
+  max-width: 100%;
+}
+
+.ri-reg-cal-year__label {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  color: var(--c1-text);
+}
+
+.ri-reg-cal-year-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.ri-reg-cal-year-month {
+  padding: 10px 10px 12px;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, var(--c1-glass-sheen) 0%, transparent 35%),
+    var(--c1-glass-bg);
+  border: 1px solid var(--c1-glass-border);
+  backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+  -webkit-backdrop-filter: blur(12px) saturate(var(--c1-glass-saturate));
+}
+
+.ri-reg-cal-year-month__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c1-text);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.ri-reg-cal-year-month__head:hover .ri-reg-cal-year-month__title {
+  color: var(--c1-gold);
+}
+
+.ri-reg-cal-year-month__title {
+  font-size: 0.92rem;
+}
+
+.ri-reg-cal-year-month__count {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c1-emerald, #34d399);
+  white-space: nowrap;
+}
+
+.ri-reg-cal-year-month__count--empty {
+  color: var(--c1-muted);
+  font-weight: 500;
+}
+
+.ri-reg-cal-year-mini {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.ri-reg-cal-year-mini__pad {
+  aspect-ratio: 1;
+}
+
+.ri-reg-cal-year-mini__day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 9px;
+  font-style: normal;
+  color: var(--c1-muted);
+}
+
+.ri-reg-cal-year-mini__day em {
+  font-style: normal;
+}
+
+.ri-reg-cal-year-mini__day--today {
+  color: var(--c1-gold);
+  font-weight: 600;
+}
+
+.ri-reg-cal-year-mini__day--event i {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--c1-emerald, #34d399);
+  opacity: 0.95;
+}
+
+.ri-reg-calendar-page__cal-panel .ri-reg-cal-year {
+  max-width: min(920px, 100%);
+}
+
+@media (max-width: 1080px) {
+  .ri-reg-calendar-page__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Slightly larger workspace grid — same cell rules as dashboard (dashboard-concepts.css). */
+.ri-reg-calendar-page__cal-panel {
+  overflow: visible;
+}
+
+/* Day hovers must not trigger dashboard .ri-dash-c1-panel:hover on the whole calendar panel. */
+.ri-reg-calendar-page__cal-panel.ri-dash-c1-panel:hover {
+  background:
+    linear-gradient(180deg, var(--c1-glass-sheen) 0%, transparent 12%),
+    var(--c1-glass-bg);
+  border-color: var(--c1-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 1px 0 0 rgba(255, 255, 255, 0.03),
+    inset -1px 0 0 rgba(255, 255, 255, 0.022),
+    0 6px 20px rgba(0, 0, 0, 0.07);
+}
+
+.ri-reg-calendar-page__cal-panel .ri-dash-c1-cal {
+  max-width: 100%;
+  overflow: visible;
+}
+
+.ri-reg-calendar-page__cal-panel .ri-dash-c1-cal__grid {
+  overflow: visible;
+}
+
+.ri-reg-calendar-page__cal-panel .ri-dash-c1-cal__grid {
+  gap: 4px;
+  max-width: min(460px, 100%);
+}
+
+/* Neutralise dashboard widget today gold on full-page calendar (selection uses --selected). */
+.ri-reg-calendar-page .ri-dash-c1-cal__cell--today:not(.ri-dash-c1-cal__cell--selected) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--c1-muted);
+}
+
+/* Native button reset — match dashboard Concept 1 calendar cells (transparent glass). */
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 56px;
+  margin-inline: auto;
+  font: inherit;
+  line-height: inherit;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--c1-muted);
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background var(--c1-hover-dur, 180ms) var(--c1-hover-ease, cubic-bezier(0.4, 0, 0.2, 1)),
+    border-color var(--c1-hover-dur, 180ms) var(--c1-hover-ease, cubic-bezier(0.4, 0, 0.2, 1)),
+    box-shadow var(--c1-hover-dur, 180ms) var(--c1-hover-ease, cubic-bezier(0.4, 0, 0.2, 1)),
+    color var(--c1-hover-dur, 180ms) var(--c1-hover-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell em,
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell i {
+  pointer-events: none;
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell:not(.ri-dash-c1-cal__cell--selected):hover {
+  background: var(--c1-glass-row-hover);
+  border-color: var(--c1-glass-border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--c1-text);
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell:not(.ri-dash-c1-cal__cell--selected):active {
+  background: var(--c1-glass-row-hover);
+  border-color: var(--c1-glass-border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell:focus {
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell:focus-visible {
+  outline: 1px solid var(--c1-glass-border-hover);
+  outline-offset: 1px;
+  background: transparent;
+}
+
+.ri-reg-calendar-page button.ri-reg-cal-day--today:not(.ri-dash-c1-cal__cell--selected) {
+  border-color: rgba(245, 196, 81, 0.42);
+  background: transparent;
+  color: var(--c1-text);
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.22);
+}
+
+.ri-reg-calendar-page button.ri-reg-cal-day--today:not(.ri-dash-c1-cal__cell--selected) em {
+  color: var(--c1-gold);
+  font-weight: 600;
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell--selected,
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell.ri-dash-c1-cal__cell--selected {
+  background: rgba(245, 196, 81, 0.1);
+  border-color: var(--c1-gold);
+  color: var(--c1-text);
+  box-shadow: none;
+}
+
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell--selected:hover,
+.ri-reg-calendar-page button.ri-dash-c1-cal__cell.ri-dash-c1-cal__cell--selected:hover {
+  background: rgba(245, 196, 81, 0.12);
+  border-color: var(--c1-gold);
+}
+
+/* Hover tooltip — lighter float (not click popover). */
+.ri-reg-cal-tooltip {
+  --ri-reg-cal-float-base: rgba(9, 16, 26, 0.94);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 14%, transparent 26%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, transparent 42%),
+    var(--ri-reg-cal-float-base);
+  backdrop-filter: blur(36px) saturate(165%);
+  -webkit-backdrop-filter: blur(36px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04),
+    0 18px 52px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(0, 0, 0, 0.22);
+  color: rgba(241, 243, 245, 0.96);
+  font-family: Inter, "Inter Tight", system-ui, sans-serif;
+  isolation: isolate;
+}
+
+/* RI-DS-022 — click popover: opaque glass so calendar cells never bleed through. */
+#ri-reg-cal-popover.ri-reg-cal-popover.ri-dash-c1-panel {
+  --ri-reg-cal-float-base: rgba(6, 10, 18, 0.98);
+  background-color: rgba(6, 10, 18, 0.98);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 32%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 22px 56px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  color: rgba(241, 243, 245, 0.98);
+  font-family: Inter, "Inter Tight", system-ui, sans-serif;
+  isolation: isolate;
+}
+
+#ri-reg-cal-popover.ri-reg-cal-popover.ri-dash-c1-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(6, 10, 18, 0.97);
+  z-index: 0;
+  pointer-events: none;
+}
+
+#ri-reg-cal-popover.ri-reg-cal-popover.ri-dash-c1-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+#ri-reg-cal-popover.ri-reg-cal-popover.ri-dash-c1-panel:hover {
+  background-color: rgba(6, 10, 18, 0.98);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 32%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 22px 56px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.ri-reg-cal-tooltip {
+  position: fixed;
+  z-index: 12050;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px 16px;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ri-reg-cal-tooltip[hidden] {
+  display: none !important;
+}
+
+.ri-reg-cal-tooltip__date {
+  margin: 0 0 6px;
+  color: var(--c1-gold, #f5c451);
+  font-size: 0.95rem;
+}
+
+.ri-reg-cal-tooltip__empty,
+.ri-reg-cal-tooltip__count,
+.ri-reg-cal-tooltip__cats {
+  margin: 0 0 8px;
+  color: rgba(226, 232, 240, 0.92);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.ri-reg-cal-event-preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ri-reg-cal-event-preview li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(52, 65, 77, 0.45);
+}
+
+.ri-reg-cal-event-preview li:last-child {
+  border-bottom: none;
+}
+
+.ri-reg-cal-event-preview__dot {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--c1-emerald, #10d99b);
+}
+
+.ri-reg-cal-event-preview__body {
+  min-width: 0;
+}
+
+.ri-reg-cal-event-preview__body,
+.ri-reg-cal-popover .ri-reg-cal-event-preview a {
+  color: rgba(241, 243, 245, 0.96);
+}
+
+.ri-reg-cal-event-preview__meta {
+  display: block;
+  margin-top: 2px;
+  color: rgba(203, 213, 225, 0.88);
+  font-size: 10px;
+}
+
+.ri-reg-cal-more {
+  padding: 6px 0 0;
+  color: var(--c1-muted, #a5afbe);
+  font-size: 11px;
+}
+
+/* Detail popover (click) — layout + fallback glass if panel bundle is late. */
+.ri-reg-cal-popover {
+  position: fixed;
+  z-index: 12060;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 16px 18px;
+  line-height: 1.45;
+  background-color: rgba(6, 10, 18, 0.98);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 32%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 22px 56px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  color: rgba(241, 243, 245, 0.98);
+}
+
+.ri-reg-cal-popover[hidden] {
+  display: none !important;
+}
+
+.ri-reg-cal-popover__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ri-reg-cal-popover__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--c1-gold, #f5c451);
+}
+
+.ri-reg-cal-popover__close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--c1-glass-border, rgba(255, 255, 255, 0.06));
+  background: var(--c1-glass-bg, rgba(255, 255, 255, 0.06));
+  color: var(--c1-text, #f1f3f5);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.ri-reg-cal-popover__close:hover {
+  background: var(--c1-glass-bg-hover, rgba(255, 255, 255, 0.16));
+  border-color: var(--c1-glass-border-hover, rgba(245, 196, 81, 0.45));
+}
+
+.ri-reg-cal-popover .ri-dash-c1-muted,
+.ri-reg-cal-popover__summary {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.ri-reg-cal-popover__demo {
+  margin: 10px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c1-amber, #ffbe45);
+}
+
+.ri-reg-calendar-page .ri-dash-c1-cal__events a {
+  color: var(--c1-text);
+}
+
+.ri-reg-cal-detail__heading {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--c1-gold);
+}
+
+.ri-reg-cal-detail__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ri-reg-cal-detail__meta {
+  font-size: 11px;
+  color: var(--c1-grey);
+}
+
+.ri-reg-cal-detail__reg {
+  margin-left: 4px;
+}
+
+.ri-reg-cal-status {
+  margin: 10px 0 0;
+}
+
+.ri-reg-calendar-page__list-panel .ri-ds-link a {
+  color: var(--c1-text);
+}

@@ -124,6 +124,7 @@ function setEditDataset(on) {
   document.documentElement.dataset.c1DashboardEdit = on ? '1' : '';
   const root = conceptRoot();
   root?.classList.toggle('ri-dash-c1--editing', on);
+  document.dispatchEvent(new CustomEvent('ri-c1-customize-sync', { bubbles: false }));
 }
 
 function ensureLibPortal() {
@@ -166,6 +167,7 @@ function applyLibraryWidth(collapsed) {
     toggle.setAttribute('title', collapsed ? 'Expand Widget Library' : 'Collapse Widget Library');
     toggle.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
   }
+  document.dispatchEvent(new CustomEvent('ri-c1-customize-sync', { bubbles: false }));
 }
 
 const LIB_TIP_ID = 'c1-widget-lib-tip';
@@ -413,9 +415,22 @@ function bindChrome() {
   document.addEventListener('click', (ev) => {
     const activeRoot = conceptRoot();
     const onConcept1 = Boolean(activeRoot);
-  if (ev.target.closest('[data-c1-customize-open]')) {
-      if (!onConcept1 || editing) return;
-      enterEditMode();
+    if (ev.target.closest('[data-c1-customize-open]')) {
+      if (!onConcept1) return;
+      ev.preventDefault();
+      const inEdit =
+        editing || document.documentElement.dataset.c1DashboardEdit === '1' || conceptRoot()?.classList.contains('ri-dash-c1--editing');
+      if (!inEdit) {
+        enterEditMode();
+        applyLibraryWidth(false);
+        return;
+      }
+      if (!editing || !draftLayout) restoreEditSessionIfNeeded();
+      if (document.documentElement.dataset.c1WidgetLib === 'collapsed') {
+        applyLibraryWidth(false);
+        return;
+      }
+      exitEditMode(false);
       return;
     }
     const inLib = ev.target.closest(`#${LIB_PORTAL_ID}`) || ev.target.closest('aside[data-c1-widget-lib]');

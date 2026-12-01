@@ -9,16 +9,31 @@ import {
   renderConnectedSourceMonitoringSummary,
 } from './platform/connected-operations-ui.js';
 import { renderClassificationPolicyAdminPlaceholder } from './platform/connected-classification-policy-admin.js';
+import { tplAdministrationPage, tplBtn } from './design-system/ops-layouts.js';
 
 export function viewAdminClassificationPolicy() {
-  const header = pageHeader(
-    'Regulatory classification policy',
-    'Per-regulator codes, legal status, conversion eligibility and triage queues · operator maker-checker',
-  );
   if (!isConnectedBackendActive(getState())) {
-    return `${header}<p class="ri-callout">Classification policies are administered against the connected backend. Connect to staging to view or change them.</p>`;
+    return tplAdministrationPage({
+      title: 'Regulatory classification policy',
+      desc: 'Per-regulator codes, legal status, conversion eligibility and triage queues · operator maker-checker.',
+      demo: true,
+      panelsHtml: `<section class="ri-ds-panel" style="grid-column:1/-1">
+        <h3 class="ri-ds-panel__title">Connected administration required</h3>
+        <p class="ri-callout">Classification policies are administered against the connected backend. Connect to staging to view or change them. Presentation mode preserves this management layout without inventing policy rows.</p>
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/admin">← Administration</a>
+      </section>`,
+    });
   }
-  return `${header}${renderClassificationPolicyAdminPlaceholder()}<p><a href="#/admin">← Administration</a></p>`;
+  return tplAdministrationPage({
+    title: 'Regulatory classification policy',
+    desc: 'Per-regulator codes, legal status, conversion eligibility and triage queues · operator maker-checker.',
+    demo: false,
+    panelsHtml: `<section class="ri-ds-panel" style="grid-column:1/-1">
+      <h3 class="ri-ds-panel__title">Policy administration</h3>
+      ${renderClassificationPolicyAdminPlaceholder()}
+      <p style="margin-top:12px"><a class="ri-ds-link" href="#/admin">← Administration</a></p>
+    </section>`,
+  });
 }
 
 export function viewAdminHealth() {
@@ -51,16 +66,26 @@ export function viewAdminHealth() {
   const rows = health.components.map(
     (c) => `<tr><td>${esc(c.name)}</td><td>${badge(c.status)}</td><td>${esc(c.detail)}</td></tr>`
   );
-  return `
-    ${pageHeader('Platform health', 'Design Lab component status — no secrets or live provider credentials.')}
-    <dl class="ri-dl ri-dl--compact">
-      <dt>Environment</dt><dd>${esc(health.environment)}</dd>
-      <dt>Adapter</dt><dd>${esc(health.adapter)}</dd>
-      <dt>Schema</dt><dd class="ri-mono">v${esc(String(health.schemaVersion))}</dd>
-      <dt>Checked</dt><dd>${formatDateTime(health.checkedAt)}</dd>
-    </dl>
-    ${dataTable(['Component', 'Status', 'Detail'], rows, 'No components')}
-    <p class="ri-muted"><a href="#/admin/readiness">Production readiness dashboard</a> · <a href="#/admin/platform">Platform administration</a></p>`;
+  return tplAdministrationPage({
+    title: 'Platform health',
+    desc: 'Design Lab component status — no secrets or live provider credentials.',
+    demo: true,
+    panelsHtml: `
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Environment</h3>
+        <dl class="ri-dl ri-dl--compact">
+          <dt>Environment</dt><dd>${esc(health.environment)}</dd>
+          <dt>Adapter</dt><dd>${esc(health.adapter)}</dd>
+          <dt>Schema</dt><dd class="ri-mono">v${esc(String(health.schemaVersion))}</dd>
+          <dt>Checked</dt><dd>${formatDateTime(health.checkedAt)}</dd>
+        </dl>
+      </section>
+      <section class="ri-ds-panel" style="grid-column:1/-1">
+        <h3 class="ri-ds-panel__title">Components</h3>
+        ${dataTable(['Component', 'Status', 'Detail'], rows, 'No components')}
+        <p class="ri-muted" style="margin-top:10px"><a class="ri-ds-link" href="#/admin/readiness">Production readiness dashboard</a> · <a class="ri-ds-link" href="#/admin/platform">Platform administration</a></p>
+      </section>`,
+  });
 }
 
 function renderOperationalReadinessTable(readiness) {

@@ -37,6 +37,7 @@ import {
 import { renderPensionProvidersProvenance } from './tpr-views.js';
 import { renderBankingProvenance } from './basel-views.js';
 import { isConnectedBackendActive } from './platform/connected-mode.js';
+import { tplIntelligenceOverviewPage, tplSearch, tplBtn } from './design-system/ops-layouts.js';
 import {
   connectedLandscapeBanner,
   connectedRegulatorOverlay,
@@ -121,27 +122,30 @@ export function viewLandscapeHome() {
       </article>`;
   });
 
-  return `
-    ${breadcrumbs([{ label: 'Regulatory Landscape', href: '#/landscape' }])}
-    ${pageHeader({
-      eyebrow: 'DESIGN LAB REGULATORY LANDSCAPE',
-      title: 'Sector regulatory landscape',
-      subtitle: 'Understand the regulatory frameworks, compliance themes and regulatory changes relevant to your sector.',
-    })}
-    ${isConnectedBackendActive(s) ? connectedLandscapeBanner(s) : ''}
-    ${isConnectedBackendActive(s) && isConnectedLandscapeReady(s) ? LANDSCAPE_CONNECTED_LEGEND : ''}
-    ${isConnectedBackendActive(s) && isConnectedLandscapeLoading(s) ? '<p class="ri-muted">Loading production regulator and source catalogue…</p>' : ''}
-    <p class="ri-landscape-disclaimer">${esc(LANDSCAPE_DISCLAIMER)}</p>
-    <div class="ri-toolbar">
-      <label class="ri-search"><span class="sr-only">Search landscape</span>
-        <input type="search" id="landscape-search" placeholder="Sector, framework, regulator, theme…" />
-      </label>
-      <a class="ri-btn ri-btn--ghost" href="#/landscape/gaps">Coverage gaps</a>
-      <a class="ri-btn ri-btn--ghost" href="#/landscape/matrix">Framework × sector matrix</a>
-      <a class="ri-btn ri-btn--ghost" href="#/landscape/preferences">My sectors</a>
-    </div>
-    <div class="ri-landscape-grid" id="landscape-sector-grid">${cards.join('')}</div>
-    <div id="landscape-search-results" hidden></div>`;
+  return tplIntelligenceOverviewPage({
+    title: 'Sector regulatory landscape',
+    desc: 'Understand the regulatory frameworks, compliance themes and regulatory changes relevant to your sector.',
+    demo: !isConnectedBackendActive(s),
+    banners: `${breadcrumbs([{ label: 'Regulatory Landscape', href: '#/landscape' }])}
+      ${isConnectedBackendActive(s) ? connectedLandscapeBanner(s) : ''}
+      ${isConnectedBackendActive(s) && isConnectedLandscapeReady(s) ? LANDSCAPE_CONNECTED_LEGEND : ''}
+      ${isConnectedBackendActive(s) && isConnectedLandscapeLoading(s) ? '<p class="ri-muted">Loading production regulator and source catalogue…</p>' : ''}
+      <p class="ri-landscape-disclaimer">${esc(LANDSCAPE_DISCLAIMER)}</p>`,
+    summaryItems: [
+      ['Sectors', String((s.sectors || []).length)],
+      ['My sectors', String(my.length)],
+      ['Mode', isConnectedBackendActive(s) ? 'Connected' : 'Presentation'],
+      ['Coverage', 'Frameworks'],
+    ],
+    toolbar: `${tplSearch({ id: 'landscape-search', placeholder: 'Sector, framework, regulator, theme…', ariaLabel: 'Search landscape', compact: true })}
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/landscape/gaps">Coverage gaps</a>
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/landscape/matrix">Framework × sector matrix</a>
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/landscape/preferences">My sectors</a>`,
+    bodyHtml: `<div class="ri-landscape-grid" id="landscape-sector-grid">${cards.join('')}</div>
+      <div id="landscape-search-results" hidden></div>`,
+    asideHtml: `<h3 class="ri-ds-panel__title">Landscape guidance</h3>
+      <p class="ri-muted">Open a sector card for frameworks, regulators, themes and mapped catalogue coverage. Existing landscape navigation and preferences remain available.</p>`,
+  });
 }
 
 export function viewLandscapePreferences() {

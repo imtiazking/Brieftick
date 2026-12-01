@@ -33,10 +33,33 @@ function resolveForgeniqBuildId(): string {
   return 'local-dev';
 }
 
+/** PERF-006 — globs only (Watchpack breaks on Windows absolute paths with parentheses). */
+const DEV_WATCH_IGNORE = [
+  '**/node_modules/**',
+  '**/.git/**',
+  '**/.next/**',
+  '**/design-lab-bundle/**',
+  '**/design-lab/**',
+  '**/docs/**',
+  '**/debug/**',
+  '**/reports/**',
+  '**/preview/**',
+  '**/.cursor/**',
+  '**/integrations/**',
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: repoRoot,
+  webpack: (config, { dev }) => {
+    if (dev) {
+      const prior = config.watchOptions?.ignored;
+      const ignored = Array.isArray(prior) ? [...prior, ...DEV_WATCH_IGNORE] : [...DEV_WATCH_IGNORE];
+      config.watchOptions = { ...config.watchOptions, ignored };
+    }
+    return config;
+  },
   outputFileTracingIncludes: {
     '/design-lab/regulatory-intelligence/route': [
       './design-lab-bundle/regulatory-intelligence/**',

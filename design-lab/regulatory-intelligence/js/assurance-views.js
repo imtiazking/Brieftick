@@ -277,8 +277,9 @@ export function viewAssuranceDashboard() {
       <a class="ri-ds-btn ri-ds-btn--secondary" href="#/reports/board">Board report</a>`;
   return `${tplWorkflowPage({
     title: 'Regulatory Assurance',
-    desc: 'Implementation health and independent opinions — management overview with workflow stages and linked evidence.',
+    desc: 'Implementation health and independent opinions — full-width overview with workflow stages and a collapsible detail drawer.',
     demo: true,
+    detailInDrawer: true,
     stages: [
       { label: 'Implement', done: true },
       { label: 'Assure', active: true },

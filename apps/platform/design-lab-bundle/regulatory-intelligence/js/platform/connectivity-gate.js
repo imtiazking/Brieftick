@@ -3,6 +3,7 @@
  */
 import { esc, pageHeader } from '../components.js';
 import {
+  formatConnectivityError,
   isConnectedBackendActive,
   isPresentationModeRequested,
   shouldAutoConnectToBackend,
@@ -102,7 +103,8 @@ function renderOrgAccessDeniedGate(state, err) {
 }
 
 function renderBackendUnavailableGate(state, mode, err) {
-  const detail = err ? ` — ${esc(String(err))}` : '';
+  const errText = formatConnectivityError(err);
+  const detail = errText ? ` — ${esc(errText)}` : '';
   return `${pageHeader({
     eyebrow: 'CONNECTED STAGING',
     title: 'Backend unavailable',
@@ -110,9 +112,11 @@ function renderBackendUnavailableGate(state, mode, err) {
   })}
   <section class="ri-panel ri-alert ri-alert--readonly" role="alert">
     <p><strong>Status:</strong> ${esc(String(mode))}${detail}</p>
-    <p class="ri-muted">This is not a demonstration dataset issue. Check sign-in, organisation selection, and staging API health.</p>
+    <p class="ri-muted">Local static review has no live <code>/api/ri-lab</code> session. Live tenant data stays protected.</p>
+    <p class="ri-muted">For design review, enter <strong>Presentation mode</strong> to navigate labelled demonstration data — or sign in against a hosted RI API for genuine tenant records.</p>
     <div class="ri-not-found__actions">
-      <button type="button" class="ri-btn ri-btn--primary" data-ri-retry-bootstrap>Retry connection</button>
+      <button type="button" class="ri-btn ri-btn--primary" data-ri-enter-presentation>Enter presentation mode</button>
+      <button type="button" class="ri-btn ri-btn--ghost" data-ri-retry-bootstrap>Retry connection</button>
       <a class="ri-btn ri-btn--ghost" href="#/admin/platform">Admin → Platform</a>
       <a class="ri-btn ri-btn--ghost" href="/sign-in">Sign in</a>
     </div>
@@ -122,6 +126,7 @@ function renderBackendUnavailableGate(state, mode, err) {
 export function renderConnectivityAccessGate(state) {
   const mode = labConnectivityMode(state);
   const err = state.connectivity?.error;
+  const errText = formatConnectivityError(err);
 
   if (mode === 'auth_required' || err === 'authentication_required' || err === 'unauthorized') {
     const returnUrl = encodeURIComponent(`${location.pathname}${location.hash || '#/dashboard'}`);
@@ -132,9 +137,10 @@ export function renderConnectivityAccessGate(state) {
     })}
     <section class="ri-panel ri-alert ri-alert--readonly" role="alert">
       <p>Sign in with your FORGENIQ account to connect to staging PostgreSQL via <code>/api/ri-lab</code>.</p>
-      <p class="ri-muted">Demo scenarios and fictional personas are available only in explicit <strong>Presentation mode</strong> (Admin → Platform).</p>
+      <p class="ri-muted">For local design review without a live API, enter <strong>Presentation mode</strong> (clearly labelled fictional data only).</p>
       <div class="ri-not-found__actions">
-        <a class="ri-btn ri-btn--primary" href="/sign-in?redirect_url=${returnUrl}">Sign in</a>
+        <button type="button" class="ri-btn ri-btn--primary" data-ri-enter-presentation>Enter presentation mode</button>
+        <a class="ri-btn ri-btn--ghost" href="/sign-in?redirect_url=${returnUrl}">Sign in</a>
         <button type="button" class="ri-btn ri-btn--ghost" data-ri-retry-bootstrap>Retry connection</button>
         <a class="ri-btn ri-btn--ghost" href="#/admin/platform">Platform settings</a>
       </div>
@@ -179,7 +185,7 @@ export function renderConnectivityAccessGate(state) {
     </section>`;
   }
 
-  return renderBackendUnavailableGate(state, mode, err);
+  return renderBackendUnavailableGate(state, mode, errText || err);
 }
 
 export function formatConnectedSessionChromeLabel(state) {

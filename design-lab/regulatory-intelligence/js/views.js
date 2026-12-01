@@ -48,7 +48,7 @@ import {
   personName,
 } from './store.js';
 import { connectedCatalogueBanner, getConnectedCatalogue, getConnectedAssigneeLabel, isConnectedCatalogueReady } from './platform/connected-catalogue.js';
-import { renderConnectedCalendarShell } from './platform/connected-calendar.js';
+import { renderRegulatoryCalendarPage } from './regulatory-calendar-page.js';
 import { renderConnectedWatchlistsShell } from './platform/connected-watchlists.js';
 import { renderConnectedConsultationsShell } from './platform/connected-consultations.js';
 import { getConnectedDashboardMetrics } from './platform/connected-notifications.js';
@@ -242,6 +242,7 @@ import {
   tplIntelligenceOverviewPage,
   tplWorkflowPage,
   tplReviewPage,
+  tplRegisterDetailDrawer,
 } from './design-system/ops-layouts.js';
 import { dsIcons } from './design-system/icons.js';
 import {
@@ -717,32 +718,24 @@ function viewChangesRegister() {
             <a class="ri-ds-btn ri-ds-btn--secondary" href="#/publication/${first.publicationId}">Source publication</a>`,
         })
       : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No change selected' })}`;
-    return `<div data-tpl="enterprise-register">
-      ${tplPageHead({
-        kicker: 'Enterprise Register',
-        title: 'Regulatory Changes',
-        desc: 'Sortable register with summary indicators, filters, status badges and record detail.',
-        demo: true,
-      })}
-      ${createPanel}
-      ${tplSummaryCards([
+    return tplEnterpriseRegisterPage({
+      title: 'Regulatory Changes',
+      desc: 'Full-width register with summary indicators, filters, status badges and a collapsible record-detail drawer.',
+      demo: true,
+      banners: createPanel,
+      summaryItems: [
         ['Total', String(changes.length)],
         ['High materiality', String(changes.filter((c) => c.materiality === 'High').length)],
         ['In assessment', String(changes.filter((c) => /assessment|progress/i.test(c.status || '')).length)],
         ['Awaiting review', String(changes.filter((c) => /await|review/i.test(c.status || '')).length)],
-      ])}
-      ${tplWorkspace({
-        primaryHtml: rows.length
-          ? tplTableShell({
-              toolbar: `${tplSearch({ id: 'changes-search', placeholder: 'Search changes…', ariaLabel: 'Search changes', compact: true })}`,
-              thead: `<tr><th>ID</th><th>Title</th><th>Publication</th><th>Owner</th><th>Materiality</th><th>Status</th><th>Applicability</th><th>Actions</th></tr>`,
-              tbody: rows.join(''),
-              pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} changes` }),
-            })
-          : tplEmpty({ title: 'No tenant regulatory changes recorded for this organisation' }),
-        asideHtml: aside,
-      })}
-    </div>`;
+      ],
+      toolbar: tplSearch({ id: 'changes-search', placeholder: 'Search changes…', ariaLabel: 'Search changes', compact: true }),
+      thead: `<tr><th>ID</th><th>Title</th><th>Publication</th><th>Owner</th><th>Materiality</th><th>Status</th><th>Applicability</th><th>Actions</th></tr>`,
+      tbody: rows.join(''),
+      emptyTitle: 'No tenant regulatory changes recorded for this organisation',
+      detailHtml: aside,
+      paginationMeta: `Showing 1–${rows.length} of ${rows.length} changes`,
+    });
   }
 
   const operationalRows = changes.map((c) => renderConnectedChangeRegisterRow(s, c));
@@ -1093,16 +1086,16 @@ function viewObligations() {
   const portfolio = connected ? null : summarizeObligationPortfolio(obls);
   const rows = obls.map((o) => {
     const statement = o.title || o.statement || '';
-    const snippet = statement.length > 60 ? `${statement.slice(0, 60)}…` : statement;
-    return `<tr class="ri-row-link" data-ri-detail-row="obligation" data-ri-detail-id="${esc(o.id)}">
-      <td><a class="ri-link-title" href="#/obligation/${o.id}">${esc(o.externalKey || o.id.slice(0, 8))}</a>${peekButton('obligation', o.id, o.externalKey || snippet)}</td>
-      <td>${esc(snippet)}</td>
-      <td>${o.publicationId ? `<a href="#/publication/${esc(o.publicationId)}">${esc(o.publicationTitle || o.publicationId.slice(0, 8))}</a>` : '—'}</td>
-      <td>${esc(o.ownerLabel || o.owner || '—')}</td>
-      <td>${badge(o.priority || '—')}</td>
-      <td>${formatDate(o.effectiveDate)}</td>
-      <td>${connected ? '—' : esc(o.coverage)}</td>
-      <td>${badge(o.status)}</td>
+    const idLabel = o.externalKey || o.id.slice(0, 8);
+    return `<tr class="ri-row-link" data-ri-detail-row="obligation" data-ri-detail-id="${esc(o.id)}" data-ri-open-register-drawer="1">
+      <td class="ri-ds-col-id"><a class="ri-link-title" href="#/obligation/${o.id}">${esc(idLabel)}</a>${peekButton('obligation', o.id, idLabel)}</td>
+      <td class="ri-ds-col-title"><a class="ri-ds-link ri-ds-link--compact ri-link-title" href="#/obligation/${o.id}">${esc(statement)}</a></td>
+      <td class="ri-ds-col-source">${o.publicationId ? `<a href="#/publication/${esc(o.publicationId)}">${esc(o.publicationTitle || o.publicationId.slice(0, 8))}</a>` : '—'}</td>
+      <td class="ri-ds-col-owner">${esc(o.ownerLabel || o.owner || '—')}</td>
+      <td class="ri-ds-col-priority">${badge(o.priority || '—')}</td>
+      <td class="ri-ds-col-date">${formatDate(o.effectiveDate)}</td>
+      <td class="ri-ds-col-coverage">${connected ? '—' : esc(o.coverage)}</td>
+      <td class="ri-ds-col-status">${badge(o.status)}</td>
     </tr>`;
   });
   const uatRows = uatObls.map((o) => {
@@ -1169,19 +1162,23 @@ function viewObligations() {
     : tplEmpty({
         title: connected ? 'No operational obligations for this organisation' : 'No obligations for this organisation',
       });
-  return `<div class="ri-terminal" data-ri-terminal="obligations" data-tpl="enterprise-register">
+  return `<div class="ri-terminal" data-ri-terminal="obligations" data-tpl="enterprise-register" data-ri-register-layout="full">
     ${tplPageHead({
       kicker: 'Enterprise Register',
       title: 'Obligations',
       desc: connected
-        ? 'Sortable register with summary indicators, filters, record detail and linked workflows · connected tenant data.'
-        : 'Sortable register with summary indicators, premium search, filters, status badges and record detail.',
+        ? 'Full-width register with summary indicators, filters and a collapsible record-detail drawer · connected tenant data.'
+        : 'Full-width register with summary indicators, premium search, filters, status badges and a collapsible record-detail drawer.',
       demo: !connected,
     })}
     ${connected ? connectedCatalogueBanner(s) : ''}
     ${connected ? connectedWorkModeBanner(s) : ''}
     ${summary}
-    ${tplWorkspace({ primaryHtml: table, asideHtml: aside })}
+    <div class="ri-ds-register-actions" style="margin:0 0 10px;display:flex;justify-content:flex-end">
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-ri-open-register-drawer-btn>Open record detail</button>
+    </div>
+    <div class="ri-ds-register-full">${table}</div>
+    ${tplRegisterDetailDrawer({ title: 'Record detail', bodyHtml: aside, open: false })}
     ${uatSection}
   </div>`;
 }
@@ -1273,26 +1270,25 @@ function enterpriseRegisterShell({
   detail,
   extra = '',
 }) {
-  const table = rowsHtml
-    ? tplTableShell({
-        toolbar: tplSearch({
-          id: searchId,
-          placeholder: searchPlaceholder,
-          ariaLabel: searchPlaceholder,
-          compact: true,
-        }),
-        thead,
-        tbody: rowsHtml,
-        pagination: tplPagination({ meta: `Showing register rows` }),
-      })
-    : tplEmpty({ title: emptyTitle });
-  return `<div data-tpl="enterprise-register">
-    ${tplPageHead({ kicker: 'Enterprise Register', title, desc, demo })}
-    ${banners}
-    ${tplSummaryCards(summaryItems)}
-    ${tplWorkspace({ primaryHtml: table, asideHtml: detail })}
-    ${extra}
-  </div>`;
+  return tplEnterpriseRegisterPage({
+    title,
+    desc,
+    demo,
+    banners,
+    summaryItems,
+    toolbar: tplSearch({
+      id: searchId,
+      placeholder: searchPlaceholder,
+      ariaLabel: searchPlaceholder,
+      compact: true,
+    }),
+    thead,
+    tbody: rowsHtml,
+    emptyTitle,
+    detailHtml: detail,
+    extra,
+    paginationMeta: 'Showing register rows',
+  });
 }
 
 function viewRisks() {
@@ -2122,70 +2118,9 @@ function viewLibrary() {
 
 function viewCalendar() {
   const s = getState();
-  if (isConnectedBackendActive(s)) {
-    // Tenant deadlines come from GET /api/ri-lab/calendar; demo calendar seed data stays hidden in Connected mode.
-    return `${pageHeader('Regulatory Calendar', 'Connected tenant calendar')}
-      ${connectedCatalogueBanner(s)}
-      ${renderConnectedCalendarShell()}`;
-  }
-  const defaultWindow = 90;
-  const events = [...filterCalendarEvents(s.calendarEvents)]
-    .filter((e) => isWithinForwardDateWindow(e.date, defaultWindow))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const listHtml = events
-    .map(
-      (e) => `<div class="ri-ds-link-row" data-cal-item data-cal-date="${esc(e.date)}">
-        <a class="ri-ds-link ri-ds-link--compact ri-link-title" href="${linkHref(e)}">${esc(e.title)}</a>
-        <span class="ri-ds-link-meta">${formatDate(e.date)} · ${esc(e.kind)}</span>
-      </div>`,
-    )
-    .join('');
-  return `<div data-tpl="calendar-workspace">
-    ${tplPageHead({
-      kicker: 'Calendar Workspace',
-      title: 'Regulatory Calendar',
-      desc: 'Month and list views, premium date controls, regulator filters and deadline indicators.',
-      demo: true,
-    })}
-    ${tplToolbar(`
-      ${tplSegment(
-        [
-          { id: 'month', label: 'Month' },
-          { id: 'list', label: 'List' },
-        ],
-        'list',
-        'data-cal-view-mode',
-      )}
-      ${tplSelectNative({
-        id: 'cal-window',
-        label: 'Window',
-        value: '90',
-        options: [
-          { value: '30', label: '30 days' },
-          { value: '90', label: '90 days' },
-          { value: '180', label: '6 months' },
-          { value: '365', label: '12 months' },
-        ],
-      })}
-      ${tplSelectNative({
-        id: 'cal-reg',
-        label: 'Regulator',
-        options: [
-          { value: '', label: 'All regulators' },
-          { value: 'FCA', label: 'FCA' },
-          { value: 'PRA', label: 'PRA' },
-        ],
-      })}
-      ${tplBtn(dsIcons.chevronLeft, { variant: 'secondary', attrs: 'aria-label="Previous period" disabled' })}
-      ${tplBtn(dsIcons.chevronRight, { variant: 'secondary', attrs: 'aria-label="Next period" disabled' })}
-    `)}
-    ${tplPanel({
-      title: `Forward window · ${events.length} event(s) from ${formatDate(DEMO_TODAY)}`,
-      body: events.length
-        ? `<div class="ri-ds-link-list" id="cal-event-list">${listHtml}</div>`
-        : tplEmpty({ title: 'No events in this window', hint: 'Widen the calendar window or change scenario.' }),
-    })}
-  </div>`;
+  const connected = isConnectedBackendActive(s);
+  const banners = connected ? connectedCatalogueBanner(s) : '';
+  return renderRegulatoryCalendarPage(s, { banners });
 }
 
 function viewReports() {

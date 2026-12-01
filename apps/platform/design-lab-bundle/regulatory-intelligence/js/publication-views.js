@@ -181,7 +181,7 @@ function renderOverview(p, related) {
       <div>
         <p class="ri-muted">Topic (summary or type): ${esc(d.topic)}</p>
         <h4 class="ri-subhead">Linked regulatory changes</h4>
-        <ul>${related.changes.map((c) => `<li><a href="#/change/${c.id}">${esc(c.id)}</a> — ${esc(c.title)}</li>`).join('') || '<li class="ri-muted">None persisted for tenant</li>'}</ul>
+        <ul>${related.changes.map((c) => `<li><a class="ri-link-inline" href="#/change/${c.id}">${esc(c.id)}</a> — ${esc(c.title)}</li>`).join('') || '<li class="ri-muted">None persisted for tenant</li>'}</ul>
       </div>
     </div>`;
   }
@@ -211,7 +211,7 @@ function renderOverview(p, related) {
         <h3>FORGENIQ Summary</h3>
         <p>${esc(p.aiSummary)}</p>
         <h4 class="ri-subhead">Linked regulatory changes</h4>
-        <ul>${related.changes.map((c) => `<li><a href="#/change/${c.id}">${esc(c.id)}</a> — ${esc(c.title)}</li>`).join('') || '<li class="ri-muted">None</li>'}</ul>
+        <ul>${related.changes.map((c) => `<li><a class="ri-link-inline" href="#/change/${c.id}">${esc(c.id)}</a> — ${esc(c.title)}</li>`).join('') || '<li class="ri-muted">None</li>'}</ul>
       </div>
     </div>`;
 }
@@ -290,7 +290,7 @@ function renderChangesTab(pubId) {
       <article class="ri-change-card">
         <header>
           <a href="#/change/${c.id}"><strong>${esc(c.id.slice(0, 8))}…</strong></a>
-          <h3><a href="#/change/${c.id}">${esc(c.title)}</a></h3>
+          <h3><a class="ri-link-title" href="#/change/${c.id}">${esc(c.title)}</a></h3>
         </header>
         <p>${esc(c.description || '')}</p>
         <dl class="ri-dl ri-dl--compact">

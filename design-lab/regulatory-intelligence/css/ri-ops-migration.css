@@ -456,4 +456,159 @@ html[data-ri-ops-ds="1"] .ri-main a.ri-table__title-link:hover {
   color: var(--ri-ops-gold);
 }
 
+/* RI-DS-017 — prevent nested double-border search inside .ri-ds-search */
+html[data-ri-ops-ds="1"] .ri-ds-search input,
+html[data-ri-ops-ds="1"] .ri-ds-search .ri-ds-search__input,
+html[data-ri-ops-ds="1"] .ri-main .ri-ds-search input[type="search"],
+html[data-ri-ops-ds="1"] .ri-main .ri-ds-search input[type="text"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
+  padding: 10px 0 !important;
+  width: 100%;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-table-toolbar,
+html[data-ri-ops-ds="1"] .ri-ds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-table-toolbar .ri-ds-search,
+html[data-ri-ops-ds="1"] .ri-ds-toolbar .ri-ds-search {
+  flex: 1 1 220px;
+  max-width: 320px;
+  min-width: 180px;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-table-toolbar .ri-ds-field,
+html[data-ri-ops-ds="1"] .ri-ds-toolbar .ri-ds-field,
+html[data-ri-ops-ds="1"] .ri-ds-table-toolbar .ri-ds-select,
+html[data-ri-ops-ds="1"] .ri-ds-toolbar .ri-ds-select {
+  flex: 0 0 auto;
+}
+
+/* RI-DS-017 — full-width register + collapsible detail drawer */
+html[data-ri-ops-ds="1"] .ri-ds-register-full {
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table-shell,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table-wrap {
+  width: 100%;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table {
+  width: 100%;
+  min-width: max(100%, 960px);
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+html[data-ri-ops-ds="1"] .ri-terminal[data-ri-register-layout="full"],
+html[data-ri-ops-ds="1"] [data-ri-register-layout="full"] {
+  max-width: none;
+  width: 100%;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table th,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-table td {
+  vertical-align: middle;
+  padding: 10px 12px;
+  line-height: 1.35;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-id,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-status,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-priority,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-date,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-coverage,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-owner {
+  white-space: nowrap;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-id,
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-id a {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-title {
+  min-width: 16rem;
+  max-width: 32rem;
+  white-space: normal;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full .ri-ds-col-title a {
+  display: inline;
+  white-space: normal;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full tbody tr[data-ri-open-register-drawer] {
+  cursor: pointer;
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-register-full tbody tr[data-ri-open-register-drawer]:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html[data-ri-ops-ds="1"] .ri-ds-drawer-root[data-ri-register-drawer].is-open {
+  display: block;
+}
+
+/* RI-DS-026 — Concept 1 fixed sidebar band on all operational routes (matches dashboard-concepts.css). */
+html[data-ri-ops-ds="1"] .ri-layout {
+  padding-left: var(--ri-sidebar-w, var(--ri-sidebar-w-expanded));
+  box-sizing: border-box;
+}
+
+html[data-ri-ops-ds="1"] .ri-layout .ri-sidebar {
+  box-sizing: border-box;
+  position: fixed !important;
+  top: var(--ri-c1-chrome-h, var(--ri-chrome-h));
+  left: 0;
+  bottom: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  width: var(--ri-sidebar-w, var(--ri-sidebar-w-expanded));
+  align-self: auto;
+  background-color: #07090e;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
+    linear-gradient(rgba(8, 13, 22, 0.62), rgba(8, 13, 22, 0.62));
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  isolation: auto;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-ri-ops-ds="1"] .ri-layout .ri-sidebar__scroll {
+  background: transparent;
+}
+
+html[data-ri-ops-ds="1"] body.ri-body .ri-shell-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
+    rgba(8, 13, 22, 0.62);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
 /* Concept 1 dashboard never sets data-ri-ops-ds; dashboard-concepts.css remains authoritative there. */
+
+/* Calendar page visuals: css/ri-reg-calendar-page.css (scoped #/calendar). */

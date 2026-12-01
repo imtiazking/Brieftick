@@ -26,19 +26,30 @@ function escapeHtml(value) {
  *   clearable?: boolean,
  *   selectAll?: boolean,
  *   onChange?: (value: string | string[]) => void,
+ *   flyout?: { mode: 'fixed', zIndex?: number, panelClass?: string, onOpenChange?: (open: boolean) => void },
  * }} opts
  */
 export function mountSelect(root, opts) {
   const multiple = Boolean(opts.multiple);
   let value = multiple
     ? [...(Array.isArray(opts.value) ? opts.value : opts.value ? [opts.value] : [])]
-    : opts.value || '';
+    : opts.value ?? '';
   let open = false;
   let query = '';
+  let flyoutCleanup = null;
 
   const el = document.createElement('div');
   el.className = 'ri-ds-select';
   el.dataset.selectId = opts.id;
+
+  function optionForValue(v) {
+    return opts.options.find((o) => o.value === v);
+  }
+
+  function hasSelectedValue() {
+    if (multiple) return value.length > 0;
+    return optionForValue(value) != null;
+  }
 
   function selectedLabel() {
     if (multiple) {
@@ -48,8 +59,92 @@ export function mountSelect(root, opts) {
       }
       return `${value.length} selected`;
     }
-    if (!value) return opts.placeholder || 'Select…';
-    return opts.options.find((o) => o.value === value)?.label || value;
+    const match = optionForValue(value);
+    if (match) return match.label;
+    if (value === '' || value === undefined || value === null) return opts.placeholder || 'Select…';
+    return String(value);
+  }
+
+  function clearFlyoutListeners() {
+    flyoutCleanup?.();
+    flyoutCleanup = null;
+  }
+
+  function restorePortaledPanel() {
+    if (opts.flyout?.mode !== 'fixed') return;
+    const panel =
+      document.querySelector(`.ri-ds-select__panel[data-select-portal="${CSS.escape(opts.id)}"]`) ||
+      el.querySelector('.ri-ds-select__panel');
+    if (!panel) return;
+    if (panel.parentElement === document.body) {
+      el.appendChild(panel);
+    }
+    panel.classList.remove('ri-ds-select__panel--portaled', 'is-flipped');
+    panel.style.position = '';
+    panel.style.top = '';
+    panel.style.left = '';
+    panel.style.right = '';
+    panel.style.bottom = '';
+    panel.style.width = '';
+    panel.style.minWidth = '';
+    panel.style.maxHeight = '';
+    panel.style.zIndex = '';
+    panel.style.overflow = '';
+  }
+
+  function positionFixedFlyout() {
+    const fly = opts.flyout;
+    if (!fly || fly.mode !== 'fixed' || !open) return;
+    const trigger = el.querySelector('.ri-ds-select__trigger');
+    const panel = el.querySelector('.ri-ds-select__panel');
+    if (!trigger || !panel) return;
+
+    if (panel.parentElement !== document.body) {
+      document.body.appendChild(panel);
+    }
+    panel.classList.add('ri-ds-select__panel--portaled');
+    panel.dataset.selectPortal = opts.id;
+    if (fly.panelClass) panel.classList.add(fly.panelClass);
+
+    const gap = 6;
+    const maxH = 280;
+    const z = fly.zIndex ?? 12040;
+    panel.style.position = 'fixed';
+    panel.style.zIndex = String(z);
+    panel.style.maxHeight = `${maxH}px`;
+    panel.style.overflow = 'auto';
+    panel.style.display = 'block';
+
+    const r = trigger.getBoundingClientRect();
+    const minW = Math.max(Math.round(r.width), 168);
+    const vw = window.innerWidth;
+    let left = Math.max(12, Math.min(Math.round(r.left), vw - minW - 12));
+    panel.style.left = `${left}px`;
+    panel.style.right = 'auto';
+    panel.style.width = `${minW}px`;
+    panel.style.minWidth = `${minW}px`;
+
+    const ph = Math.min(maxH, panel.scrollHeight || maxH);
+    const vh = window.innerHeight;
+    let top = Math.round(r.bottom + gap);
+    let flip = false;
+    if (top + ph > vh - 12 && r.top - gap - ph >= 12) {
+      top = Math.round(r.top - gap - ph);
+      flip = true;
+    }
+    panel.style.top = `${top}px`;
+    panel.classList.toggle('is-flipped', flip);
+  }
+
+  function bindFlyoutReflow() {
+    clearFlyoutListeners();
+    const onReflow = () => positionFixedFlyout();
+    window.addEventListener('resize', onReflow, { passive: true });
+    window.addEventListener('scroll', onReflow, { passive: true, capture: true });
+    flyoutCleanup = () => {
+      window.removeEventListener('resize', onReflow);
+      window.removeEventListener('scroll', onReflow, true);
+    };
   }
 
   function filtered() {
@@ -69,6 +164,16 @@ export function mountSelect(root, opts) {
     el.classList.toggle('is-open', open);
     const trigger = el.querySelector('.ri-ds-select__trigger');
     if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    opts.flyout?.onOpenChange?.(open);
+    if (!open) {
+      clearFlyoutListeners();
+      restorePortaledPanel();
+    } else if (opts.flyout?.mode === 'fixed') {
+      queueMicrotask(() => {
+        positionFixedFlyout();
+        bindFlyoutReflow();
+      });
+    }
     if (open && opts.searchable) {
       queueMicrotask(() => el.querySelector('.ri-ds-select__search')?.focus());
     }
@@ -109,7 +214,7 @@ export function mountSelect(root, opts) {
     el.innerHTML = `
       ${opts.label ? `<div class="ri-ds-field__label" id="${escapeHtml(opts.id)}-label">${escapeHtml(opts.label)}</div>` : ''}
       <button type="button" class="ri-ds-select__trigger" aria-haspopup="listbox" aria-expanded="${open ? 'true' : 'false'}" aria-labelledby="${opts.label ? `${escapeHtml(opts.id)}-label` : ''}">
-        <span class="ri-ds-select__value ${!(multiple ? value.length : value) ? 'is-placeholder' : ''}">${escapeHtml(selectedLabel())}</span>
+        <span class="ri-ds-select__value ${hasSelectedValue() ? '' : 'is-placeholder'}">${escapeHtml(selectedLabel())}</span>
         <span class="ri-ds-select__chevron">${dsIcons.chevronDown}</span>
       </button>
       <div class="ri-ds-select__panel" role="listbox" ${multiple ? 'aria-multiselectable="true"' : ''} hidden="${open ? 'false' : 'true'}">
@@ -139,6 +244,12 @@ export function mountSelect(root, opts) {
     `;
     const panel = el.querySelector('.ri-ds-select__panel');
     if (panel) panel.hidden = !open;
+    if (open && opts.flyout?.mode === 'fixed') {
+      queueMicrotask(() => {
+        positionFixedFlyout();
+        if (!flyoutCleanup) bindFlyoutReflow();
+      });
+    }
   }
 
   el.addEventListener('click', (event) => {
@@ -192,7 +303,12 @@ export function mountSelect(root, opts) {
   });
 
   const onDoc = (event) => {
-    if (!el.contains(event.target) && open) {
+    const portaled =
+      opts.flyout?.mode === 'fixed'
+        ? document.querySelector(`.ri-ds-select__panel[data-select-portal="${CSS.escape(opts.id)}"]`)
+        : null;
+    const insidePanel = portaled?.contains(event.target);
+    if (!el.contains(event.target) && !insidePanel && open) {
       setOpen(false);
       render();
     }
@@ -205,10 +321,16 @@ export function mountSelect(root, opts) {
   return {
     getValue: () => (multiple ? [...value] : value),
     setValue: (next) => {
-      value = multiple ? [...(next || [])] : next || '';
+      value = multiple ? [...(Array.isArray(next) ? next : next ? [next] : [])] : next ?? '';
       render();
     },
     destroy: () => {
+      if (open) {
+        open = false;
+        opts.flyout?.onOpenChange?.(false);
+      }
+      clearFlyoutListeners();
+      restorePortaledPanel();
       document.removeEventListener('mousedown', onDoc);
       el.remove();
     },

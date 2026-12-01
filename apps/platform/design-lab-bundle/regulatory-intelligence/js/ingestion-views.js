@@ -27,6 +27,7 @@ import { BASEL_VERIFICATION_EVIDENCE } from './basel-verification-evidence-data.
 import { guardConnectedDemoSubroute } from './platform/connected-route-guard.js';
 import { isConnectedBackendActive } from './platform/connected-mode.js';
 import { connectedCatalogueBanner } from './platform/connected-catalogue.js';
+import { tplAdministrationPage } from './design-system/ops-layouts.js';
 import {
   getViewRegulatorySources,
   getViewIngestionRuns,
@@ -296,25 +297,24 @@ export function viewIngestionMonitor() {
   const connectorMode = cfg.regulatoryConnectorMode || 'fixture';
   const liveEnabled = cfg.allowLiveRegulatoryVerification;
   const staged = (s.liveVerificationStaging || []).length;
-  return `${pageHeader(
-    'Regulatory Ingestion Monitor',
-    'MOCK CONNECTOR (legacy demo path) + FIXTURE / LIVE VERIFICATION connector layer — Design Lab only; production polling not enabled.'
-  )}
-    <section class="ri-panel ri-panel--compact">
-      <h2>Connector mode</h2>
+  return tplAdministrationPage({
+    title: 'Regulatory Ingestion Monitor',
+    desc: 'MOCK CONNECTOR (legacy demo path) + FIXTURE / LIVE VERIFICATION connector layer — Design Lab only; production polling not enabled.',
+    demo: true,
+    toolbar: `<button type="button" class="ri-ds-btn ri-ds-btn--primary" data-run-mock-ingestion>Run mock ingestion</button>
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-run-fixture-fca>Run FCA fixture check</button>
+      ${liveEnabled ? '<button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-live-verify-fca data-confirm-live>Run live verification (FCA)</button>' : ''}
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/admin/sources">Source &amp; connector admin</a>
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/ingestion/live-verification">Live verification evidence</a>`,
+    panelsHtml: `
+    <section class="ri-ds-panel">
+      <h3 class="ri-ds-panel__title">Connector mode</h3>
       <p>Active configuration: <strong>${esc(connectorMode)}</strong> · Live verification: <strong>${liveEnabled ? 'Enabled (manual)' : 'Disabled'}</strong> · Staged live items: <strong>${staged}</strong></p>
       <p class="ri-muted">Fixture mode is default for deterministic tests. Live verification performs a small read-only check against official public sources when explicitly enabled.</p>
+      ${renderLiveVerificationMonitorSection()}
     </section>
-    ${renderLiveVerificationMonitorSection()}
-    <div class="ri-form__actions">
-      <button type="button" class="ri-btn ri-btn--primary" data-run-mock-ingestion>Run mock ingestion</button>
-      <button type="button" class="ri-btn ri-btn--ghost" data-run-fixture-fca>Run FCA fixture check</button>
-      ${liveEnabled ? '<button type="button" class="ri-btn ri-btn--ghost" data-live-verify-fca data-confirm-live>Run live verification (FCA)</button>' : ''}
-      <a class="ri-btn ri-btn--ghost" href="#/admin/sources">Source &amp; connector admin</a>
-      <a class="ri-btn ri-btn--ghost" href="#/ingestion/live-verification">Live verification evidence</a>
-    </div>
-    <section class="ri-panel">
-      <h2>Ingestion summary</h2>
+    <section class="ri-ds-panel">
+      <h3 class="ri-ds-panel__title">Ingestion summary</h3>
       <ul class="ri-metrics-inline">
         <li>Sources monitored: <strong>${metrics.sourcesMonitored}</strong></li>
         <li>New publications (period): <strong>${metrics.newPublications}</strong></li>
@@ -324,16 +324,17 @@ export function viewIngestionMonitor() {
         <li>Re-analysis required: <strong>${metrics.reanalysisRequired}</strong></li>
       </ul>
     </section>
-    <section class="ri-panel"><h2>Regulatory sources (runtime + live evidence)</h2>
+    <section class="ri-ds-panel" style="grid-column:1/-1"><h3 class="ri-ds-panel__title">Regulatory sources (runtime + live evidence)</h3>
       <p class="ri-muted">“Last live verification” uses the saved verification snapshot. Seeded demo dates in parentheses are not current live status.</p>
       ${dataTable(['Source', 'Jurisdiction', 'Connector', 'Status', 'Live verification', 'Last live verification', 'Detected (live run)', 'Polling'], sources)}
     </section>
-    <section class="ri-panel"><h2>Recent ingestion runs</h2>
+    <section class="ri-ds-panel" style="grid-column:1/-1"><h3 class="ri-ds-panel__title">Recent ingestion runs</h3>
       ${dataTable(['Run', 'Source', 'Started', 'Completed', 'Status', 'Detected', 'New', 'Updated', 'Duplicate', 'Failed'], runs)}
     </section>
-    <section class="ri-panel"><h2>Exceptions</h2>
+    <section class="ri-ds-panel" style="grid-column:1/-1"><h3 class="ri-ds-panel__title">Exceptions</h3>
       ${dataTable(['Severity', 'Type', 'Message', 'Item', 'When'], exceptions, 'No ingestion exceptions')}
-    </section>`;
+    </section>`,
+  });
 }
 
 export function viewIngestionRun(runId) {
@@ -664,16 +665,25 @@ export function viewAdminSources() {
     </tr>`,
   ];
 
-  return `${pageHeader('Regulatory Sources & Connectors', 'Fixture default for demos; live verification evidence shown separately from seeded demo dates')}
-    <section class="ri-panel ri-panel--compact">
-      <p>Connector mode: <strong>${esc(cfg.regulatoryConnectorMode || 'fixture')}</strong> · Runtime: <strong>MOCK CONNECTOR</strong> (fixture demo) + live verification layer · Production scheduler: <strong>Not configured</strong> · Polling: <strong>Manual</strong></p>
-      <p>Live verification permission:
-      <button type="button" class="ri-btn ri-btn--sm" data-toggle-live-verify>${cfg.allowLiveRegulatoryVerification ? 'Disable live verification' : 'Enable live verification (local)'}</button>
-      · <a href="#/ingestion/live-verification">View last live verification evidence</a></p>
-      <p class="ri-muted">Seeded connector “last run” dates (e.g. Oct 2026 / Aug 2026) are demo metadata only — see “Last live verification” for real network checks.</p>
-    </section>
-    ${dataTable(['Source', 'Connector', 'Status', 'Live verification', 'Last live verification', 'Detected', 'Polling', 'Production scheduler', ''], [...connectorRows, ...infraRows])}
-    <p><a href="#/ingestion">Ingestion Monitor</a></p>`;
+  return tplAdministrationPage({
+    title: 'Regulatory Sources & Connectors',
+    desc: 'Fixture default for demos; live verification evidence shown separately from seeded demo dates.',
+    demo: true,
+    panelsHtml: `
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Connector configuration</h3>
+        <p>Connector mode: <strong>${esc(cfg.regulatoryConnectorMode || 'fixture')}</strong> · Runtime: <strong>MOCK CONNECTOR</strong> (fixture demo) + live verification layer · Production scheduler: <strong>Not configured</strong> · Polling: <strong>Manual</strong></p>
+        <p>Live verification permission:
+        <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-toggle-live-verify>${cfg.allowLiveRegulatoryVerification ? 'Disable live verification' : 'Enable live verification (local)'}</button>
+        · <a class="ri-ds-link" href="#/ingestion/live-verification">View last live verification evidence</a></p>
+        <p class="ri-muted">Seeded connector “last run” dates (e.g. Oct 2026 / Aug 2026) are demo metadata only — see “Last live verification” for real network checks.</p>
+      </section>
+      <section class="ri-ds-panel" style="grid-column:1/-1">
+        <h3 class="ri-ds-panel__title">Sources &amp; connectors</h3>
+        ${dataTable(['Source', 'Connector', 'Status', 'Live verification', 'Last live verification', 'Detected', 'Polling', 'Production scheduler', ''], [...connectorRows, ...infraRows])}
+        <p style="margin-top:10px"><a class="ri-ds-link" href="#/ingestion">Ingestion Monitor</a></p>
+      </section>`,
+  });
 }
 
 export function renderIngestionProvenancePanel(changeId) {

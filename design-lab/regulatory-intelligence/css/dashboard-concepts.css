@@ -559,6 +559,14 @@ html[data-c1-dashboard-edit='1'][data-c1-widget-lib='collapsed'] [data-dash-conc
   top: 10px;
   z-index: 6;
 }
+/* RI-DS-028 — reserve space for the left-edge rail toggle. */
+.ri-dash-c1-widget-lib__head {
+  flex-shrink: 0;
+  padding: 12px 14px 6px 36px;
+}
+.ri-dash-c1-widget-lib__head h2 {
+  margin: 0;
+}
 .ri-dash-c1-widget-lib__inner {
   display: flex;
   flex-direction: column;

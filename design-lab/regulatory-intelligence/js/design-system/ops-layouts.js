@@ -210,7 +210,22 @@ export function tplRegisterDetailAside({ title, idLabel, metaHtml = '', bodyHtml
     ${actionsHtml ? `<div class="ri-ds-btn-row" style="margin-top:14px">${actionsHtml}</div>` : ''}`;
 }
 
-/** Full enterprise-register page shell (Phase B Obligations pattern). */
+/** Collapsible record-detail drawer (RI-DS-017) — closed by default so the register uses full width. */
+export function tplRegisterDetailDrawer({ title = 'Record detail', bodyHtml = '', open = false } = {}) {
+  const openAttr = open ? ' class="ri-ds-drawer-root is-open" data-ri-register-drawer' : ' class="ri-ds-drawer-root" data-ri-register-drawer hidden';
+  return `<div${openAttr}>
+    <button type="button" class="ri-ds-drawer-root__scrim" data-ri-register-drawer-close aria-label="Close detail drawer"></button>
+    <aside class="ri-ds-drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <header class="ri-ds-drawer__head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+        <h3 class="ri-ds-modal__title" data-ri-register-drawer-title>${esc(title)}</h3>
+        <button type="button" class="ri-ds-modal__close" data-ri-register-drawer-close aria-label="Close">${dsIcons.x}</button>
+      </header>
+      <div data-ri-register-drawer-body>${bodyHtml || tplEmpty({ title: 'No record selected' })}</div>
+    </aside>
+  </div>`;
+}
+
+/** Full enterprise-register page shell — full-width table; detail opens in a drawer (RI-DS-017). */
 export function tplEnterpriseRegisterPage({
   title,
   desc,
@@ -237,14 +252,17 @@ export function tplEnterpriseRegisterPage({
           pagination: tplPagination({ meta: paginationMeta || 'Showing register rows' }),
         })
       : tplEmpty({ title: emptyTitle, hint: emptyHint }));
-  return `<div data-tpl="enterprise-register">
+  const drawerBody =
+    detailHtml || `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No record selected' })}`;
+  return `<div data-tpl="enterprise-register" data-ri-register-layout="full">
     ${tplPageHead({ kicker: 'Enterprise Register', title, desc, demo })}
     ${banners}
     ${tplSummaryCards(summaryItems)}
-    ${tplWorkspace({
-      primaryHtml: primary,
-      asideHtml: detailHtml || `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No record selected' })}`,
-    })}
+    <div class="ri-ds-register-actions" style="margin:0 0 10px;display:flex;justify-content:flex-end">
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-ri-open-register-drawer-btn>Open record detail</button>
+    </div>
+    <div class="ri-ds-register-full">${primary}</div>
+    ${tplRegisterDetailDrawer({ title: 'Record detail', bodyHtml: drawerBody, open: false })}
     ${extra}
   </div>`;
 }
@@ -294,14 +312,20 @@ export function tplWorkflowPage({
   summaryItems = [],
   primaryHtml = '',
   asideHtml = '',
+  /** When true, detail opens in a collapsible drawer so the primary pane stays full-width (RI-DS-017). */
+  detailInDrawer = false,
   extra = '',
 }) {
-  return `<div data-tpl="workflow-workspace">
+  const body = detailInDrawer
+    ? `<div class="ri-ds-register-full">${primaryHtml}</div>
+      ${tplRegisterDetailDrawer({ title: 'Record detail', bodyHtml: asideHtml, open: false })}`
+    : tplWorkspace({ primaryHtml, asideHtml });
+  return `<div data-tpl="workflow-workspace"${detailInDrawer ? ' data-ri-register-layout="full"' : ''}>
     ${tplPageHead({ kicker: 'Workflow Workspace', title, desc, demo })}
     ${banners}
     ${stages.length ? tplStage(stages) : ''}
     ${tplSummaryCards(summaryItems)}
-    ${tplWorkspace({ primaryHtml, asideHtml })}
+    ${body}
     ${extra}
   </div>`;
 }

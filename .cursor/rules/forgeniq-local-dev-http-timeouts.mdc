@@ -1,0 +1,23 @@
+---
+description: Localhost probes and shell commands must not hang the dev server or agent shell.
+alwaysApply: true
+---
+
+# FORGENIQ local HTTP and process safety
+
+## HTTP
+
+- Probe localhost with **≤ 5 second** timeouts (`npm run dev:health` or `apps/platform/scripts/local-dev/http.mjs`).
+- Prefer `http://127.0.0.1:3000/api/platform/health` over `GET /` for server liveness.
+- Never run bare `Invoke-WebRequest` / `curl` to port 3000 without an explicit timeout.
+
+## Dev server
+
+- Start RI local work with `npm run dev` from `apps/platform` (managed lifecycle).
+- Do not start a second `next dev` on port 3000 while the managed server is healthy.
+- If port 3000 is unresponsive: `npm run dev:cleanup` then `npm run dev`.
+
+## Automation
+
+- Close or reuse browser automation sessions; avoid parallel load tests against dev without bounds.
+- No unbounded polling loops against localhost.

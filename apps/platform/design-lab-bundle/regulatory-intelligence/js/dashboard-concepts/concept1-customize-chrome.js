@@ -9,7 +9,11 @@ const ROOT_ID = 'c1-chrome-customize';
 function syncActive() {
   const btn = document.querySelector(`#${ROOT_ID} [data-c1-customize-open]`);
   if (!btn) return;
-  const active = document.documentElement.dataset.c1DashboardEdit === '1';
+  const editing =
+    document.documentElement.dataset.c1DashboardEdit === '1' ||
+    document.querySelector('[data-dash-concept="1"]')?.classList.contains('ri-dash-c1--editing');
+  const libExpanded = document.documentElement.dataset.c1WidgetLib !== 'collapsed';
+  const active = editing && libExpanded;
   btn.classList.toggle('is-active', active);
   btn.setAttribute('aria-pressed', active ? 'true' : 'false');
 }
@@ -68,7 +72,11 @@ function start() {
   document.addEventListener('ri-shell-rendered', afterShellChrome);
   observeCustomizeChromeRight();
   const editObs = new MutationObserver(() => syncActive());
-  editObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-c1-dashboard-edit'] });
+  editObs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-c1-dashboard-edit', 'data-c1-widget-lib'],
+  });
+  document.addEventListener('ri-c1-customize-sync', () => requestAnimationFrame(syncActive));
   mountConcept1CustomizeChrome();
 }
 

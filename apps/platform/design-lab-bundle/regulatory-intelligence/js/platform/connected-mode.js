@@ -51,8 +51,9 @@ export function syncEnvironmentFooterBanner(state = getState()) {
     return;
   }
   if (state?.connectivity?.mode === 'connected_error') {
-    const err = state.connectivity?.error ? ` (${state.connectivity.error})` : '';
-    el.textContent = `CONNECTED STAGING ERROR${err} — demo data hidden. Use Retry connection or Admin → Platform. Mock data must not be used as operational evidence.`;
+    const errText = formatConnectivityError(state.connectivity?.error);
+    const err = errText ? ` (${errText})` : '';
+    el.textContent = `CONNECTED STAGING ERROR${err} — demo data hidden. Use Retry connection, Enter presentation mode, or Admin → Platform. Mock data must not be used as operational evidence.`;
     el.classList.remove('ri-environment-banner--demo');
     el.classList.add('ri-environment-banner--staging', 'ri-environment-banner--error');
     return;
@@ -78,6 +79,78 @@ export function syncEnvironmentFooterBanner(state = getState()) {
 export function isPresentationModeRequested() {
   try {
     return localStorage.getItem(PRESENTATION_MODE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Human-readable connectivity errors (avoids `[object Object]` in banners/gates). */
+export function formatConnectivityError(error) {
+  if (error == null || error === '') return '';
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message || error.name || 'error';
+  if (typeof error === 'object') {
+    if (typeof error.message === 'string' && error.message) return error.message;
+    if (typeof error.error === 'string' && error.error) return error.error;
+    if (typeof error.code === 'string' && error.code) return error.code;
+    if (typeof error.reason === 'string' && error.reason) return error.reason;
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return 'unknown_error';
+    }
+  }
+  return String(error);
+}
+
+/**
+ * Opt-in presentation review via URL — does not bypass auth for live tenant data.
+ * Accepts `?mode=presentation`, `?presentation=1`, or the same keys in the hash query.
+ * Returns true when presentation mode was activated from the URL.
+ */
+export function consumePresentationModeQuery() {
+  try {
+    const search = new URLSearchParams(location.search || '');
+    let hashPath = '';
+    let hashQuery = '';
+    const rawHash = location.hash || '';
+    const hashBody = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+    const qIdx = hashBody.indexOf('?');
+    if (qIdx >= 0) {
+      hashPath = hashBody.slice(0, qIdx);
+      hashQuery = hashBody.slice(qIdx + 1);
+    } else {
+      hashPath = hashBody;
+    }
+    const hashParams = new URLSearchParams(hashQuery);
+    const fromSearch =
+      search.get('mode') === 'presentation' ||
+      search.get('presentation') === '1' ||
+      search.get('presentation') === 'true';
+    const fromHash =
+      hashParams.get('mode') === 'presentation' ||
+      hashParams.get('presentation') === '1' ||
+      hashParams.get('presentation') === 'true';
+    if (!fromSearch && !fromHash) return false;
+
+    setPresentationModePreference(true);
+    setConnectedModePreference(false);
+
+    if (fromSearch) {
+      search.delete('mode');
+      search.delete('presentation');
+      const nextSearch = search.toString();
+      const nextUrl = `${location.pathname}${nextSearch ? `?${nextSearch}` : ''}${location.hash || ''}`;
+      history.replaceState(null, '', nextUrl);
+    }
+    if (fromHash) {
+      hashParams.delete('mode');
+      hashParams.delete('presentation');
+      const nextHashQuery = hashParams.toString();
+      const nextHash = `#${hashPath || '/dashboard'}${nextHashQuery ? `?${nextHashQuery}` : ''}`;
+      history.replaceState(null, '', `${location.pathname}${location.search || ''}${nextHash}`);
+    }
+    return true;
   } catch {
     return false;
   }
@@ -315,13 +388,14 @@ export function applyConnectedPlatformConfig(state, sessionPayload, readinessPay
 
 export function markConnectedBackendUnavailable(state, errorMessage = null) {
   setConnectedModePreference(true);
+  const formatted = formatConnectivityError(errorMessage) || 'connected_backend_unavailable';
   if (state.connectedCatalogue?.status === 'loading') {
     state.connectedCatalogue.status = 'error';
-    state.connectedCatalogue.error = errorMessage || 'connected_backend_unavailable';
+    state.connectedCatalogue.error = formatted;
   }
   if (state.connectedLandscape?.status === 'loading') {
     state.connectedLandscape.status = 'error';
-    state.connectedLandscape.error = errorMessage || 'connected_backend_unavailable';
+    state.connectedLandscape.error = formatted;
   }
   state.platformConfig = {
     ...state.platformConfig,
@@ -341,7 +415,7 @@ export function markConnectedBackendUnavailable(state, errorMessage = null) {
     ...prior,
     mode: 'connected_error',
     lastCheckedAt: new Date().toISOString(),
-    error: errorMessage,
+    error: formatted,
   };
   savePersistedJson(STORAGE_KEY_V2, persistableLabState(state));
 }

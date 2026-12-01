@@ -2,6 +2,89 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-01 — Formal local design approval (baseline tag)
+
+| Item | Outcome |
+|---|---|
+| Approval | Product owner formal sign-off — dashboard, customise, sidebar, calendar (36-reg catalogue, DS-002 flyouts), PERF-006 review on **3001** |
+| Register | `docs/uat/RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md` |
+| Baseline | Git tag `ri-local-design-approved-2026-12-01` + `docs/uat/RI-LOCAL-DESIGN-BASELINE.md` |
+| Scope excluded | Backend, auth operational, security, release readiness, MI — not approved |
+| Deploy / push | **None** |
+
+## 2026-12-01 — Calendar toolbar: DS-002 fixed flyouts (layering + labels)
+
+| Item | Outcome |
+|---|---|
+| Issue | Absolute panels clipped / under calendar + Selected date; jurisdiction showed “Select…”; toolbar z-index 120 regression |
+| Fix | `flyout: { mode: 'fixed' }` (portaled DS-002 panel, viewport flip, z 12080); `ri-reg-cal-select__panel` opaque glass; `is-reg-cal-select-open` disables layout pointer-events; empty-string option label fix |
+| UAT (3001) | Jurisdiction trigger “All jurisdictions”; portaled panels on `body`; month options focus/scroll |
+| Deploy / push | **None** — pending manual approval |
+
+## 2026-12-01 — Calendar toolbar: RI-DS-002 selects (readability)
+
+| Item | Outcome |
+|---|---|
+| Issue | Five calendar filters used `tplSelectNative` — Windows native option lists (white background, unreadable text) |
+| Fix | Replaced with `mountSelect` (DS-002): Month, Year, Window, Jurisdiction; Regulator `searchable: true` (36 + All) |
+| Files | `regulatory-calendar-page.js`, `ri-reg-calendar-page.css`; bundle sync + review rebuild on **3001** |
+| UAT (3001) | Expanded panels: dark glass, gold selected month (October), regulator search filters to FCA; no native `<select>` on calendar toolbar |
+| Deploy / push | **None** — pending manual approval |
+
+## 2026-12-01 — Calendar catalogue = reference-data (36); review FORCE port fix
+
+| Item | Outcome |
+|---|---|
+| Issue | Calendar regulator dropdown used presentation seed (6–7 rows), not `packages/reference-data` (36 regulators / 42 sources) |
+| Fix | `sync-design-lab-bundle` emits `reference-regulators-snapshot.js` from reference-data; calendar imports snapshot + merges connected landscape/ops when loaded |
+| Alignment | Calendar **36** = reference **36**; snapshot hash in bundle `manifest.json` on each sync |
+| Discrepancy (unchanged elsewhere) | Presentation **Landscape** sector regulators still `landscape-seed` (6); **Admin → Sources** still `ingestion-seed` (~7 demo connectors); connected `/api/ri-lab/landscape` + tenant-ops use full DB catalogue |
+| Review 3001 | `FORGENIQ_REVIEW_FORCE=1` — `stable-review-server.mjs` stops responsive listener on port before rebuild; health OK post-redeploy |
+| Deploy / push | **None** |
+
+## 2026-12-01 — Regulatory Calendar navigation, year view, catalogue filters
+
+| Item | Outcome |
+|---|---|
+| Scope | Month/year select sync; extended year range; **Year** segment (12-month glass grid); jurisdiction + regulator filters from `landscapeRegulators` + `regulatorySources` (+ connected catalogue when loaded); preserved popovers/gold selection |
+| Files | `regulatory-calendar-catalogue.js`, `regulatory-calendar-page.js`, `ri-reg-calendar-page.css`; bundle sync (`hash=1ec0ddb8f606`) |
+| Catalogue note | Illustrative UK names (PSR, ICO, etc.) not in current seed — dropdown reflects **configured** catalogue only (FCA, PRA, BoE, HMT, TPR, BCBS, …) |
+| UAT (3001) | Presentation `#/calendar`: 12 months selectable; Jan 2026 grid; year view 12 tiles; UK jurisdiction trims to UK regulators; empty months/regulators supported |
+| Deploy / push | **None** — pending manual approval |
+
+## 2026-12-01 — PERF-006 local Next.js dev stability
+
+| Item | Outcome |
+|---|---|
+| Symptoms | Port 3000 bound but HTTP timeout; Node ~2 GB; 200+ Design Lab `GET …/js/*.js`; 646 s hung shell `Invoke-WebRequest`; stuck browser connections |
+| Confirmed causes | Unbundled RI entry (ESM waterfall through Next route handler); unbounded localhost probes; duplicate/stuck dev process; optional probe of `/` (Clerk home compile); not treated as pure memory leak |
+| Fixes | Bundled `js/dist/app.js` default; `npm run dev` lifecycle + `dev:health` / `dev:cleanup` / `dev:stability`; `/api/platform/health`; webpack watch ignores (glob-only, Windows-safe); Clerk home dev guard; `docs/uat/LOCAL-DEV-STABILITY.md` |
+| After (spot) | Health probes 35–76 ms; RI load ≈5 chunked JS requests vs 200+ module fan-out; calendar/dashboard visual acceptance OK |
+| Deploy | **None** |
+
+## 2026-12-01 — RI-TIMEOUT local startup fix
+
+| Item | Outcome |
+|---|---|
+| Symptom | Boot overlay `Reference: RI-TIMEOUT` — “FORGENIQ is temporarily unable to load” |
+| Root cause | 12s HTML watchdog races Next.js ES-module waterfall (~8–15s). On late mount, `data-ri-mounted` was set but `#ri-boot-fallback` was never dismissed, so the overlay stayed on top of a healthy app |
+| Failing stage | Client module evaluation / first `renderChrome()` — not Clerk, org restore, or `/api/ri-lab` (session correctly returns `401` → `auth_required`) |
+| Fix | `dismissBootFallback()` in `renderChrome`; MutationObserver in `index.html` clears premature overlay when mount lands; bundle synced |
+| Verify | Overlay clears after simulated premature RI-TIMEOUT; connectivity `auth_required` + Sign in required; `/sign-in` 200 |
+| Deploy | **None** — local only |
+
+## 2026-12-01 — Phase C corrections RI-DS-017 / 018 / 019
+
+| Item | Outcome |
+|---|---|
+| RI-DS-017 | Full-width registers + collapsible detail drawer (`data-ri-register-drawer`); compact columns; nested DS search fix |
+| RI-DS-018 | Concept 1 notification bell on all operational RI pages; legacy Alerts suppressed; customise remains dashboard-only |
+| RI-DS-019 | Authenticated path = platform `npm run dev` → http://localhost:3000 + Clerk `/sign-in`; Presentation kept separate |
+| Auth probe | index 200; `/api/ri-lab/session` 401 unauth (expected); `/sign-in` 200; presentation 200 |
+| Protected | Dashboard Concept 1 + WDG untouched; MI untouched; no Vercel/push/paid AI |
+| Evidence | `docs/uat/evidence/phase-c-corrections-2026-12-01/`; report `docs/uat/RI-PHASE-C-CORRECTIONS-017-019.md` |
+| Gate | Phase C remains **unapproved** pending user visual review of 017–019 |
+
 ## 2026-12-01 — Phase C structural template migration (Gate C rework)
 
 | Item | Outcome |

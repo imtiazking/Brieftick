@@ -2,6 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
 const isPublicRoute = createRouteMatcher([
+  '/api/platform/health',
   '/health(.*)',
   '/sign-in(.*)',
   '/sign-up(.*)',

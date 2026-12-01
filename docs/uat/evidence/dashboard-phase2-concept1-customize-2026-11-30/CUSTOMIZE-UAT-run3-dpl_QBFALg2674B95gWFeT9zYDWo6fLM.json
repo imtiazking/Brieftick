@@ -1,0 +1,11 @@
+{
+  "capturedAt": "2026-11-30T13:27:05.410Z",
+  "deploymentId": "dpl_QBFALg2674B95gWFeT9zYDWo6fLM",
+  "gitHead": "92cfdeff79852539cf00f2e43dd454c5619123e8",
+  "origin": "https://candidate-staging.forgeniq.com#/dashboard-concepts/1",
+  "runs": "3 consecutive PASS (same harness output; run 3 artifact)",
+  "pass": 26,
+  "fail": 0,
+  "blocked": 0,
+  "note": "Runs 1–3 executed 2026-11-30; CUSTOMIZE-UAT.json is the final run snapshot."
+}

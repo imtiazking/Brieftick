@@ -1,7 +1,8 @@
 import 'server-only';
 
-import { currentUser } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { loadOrganisationShellContext } from '@/lib/auth/require-organisation';
+import { isClerkConfigured } from '@/lib/env';
 import type { PlatformRole } from '@/lib/roles';
 
 export type ShellAccountContext = {
@@ -13,6 +14,16 @@ export type ShellAccountContext = {
 };
 
 export async function loadShellAccountContext(): Promise<ShellAccountContext | null> {
+  if (!isClerkConfigured()) return null;
+  let userId: string | null | undefined;
+  try {
+    ({ userId } = await auth());
+  } catch {
+    // Next dev can render app/page before middleware context is attached (Clerk PERF-006 probes).
+    if (process.env.NODE_ENV === 'development') return null;
+    throw new Error('Clerk auth unavailable');
+  }
+  if (!userId) return null;
   const clerkUser = await currentUser();
   if (!clerkUser) return null;
 

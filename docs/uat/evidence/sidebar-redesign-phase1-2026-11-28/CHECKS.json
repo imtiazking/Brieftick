@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:55681/design-lab/regulatory-intelligence/index.html",
+  "base": "http://127.0.0.1:56157/design-lab/regulatory-intelligence/index.html",
   "checks": {
     "railToggle": true,
     "hit": true,
@@ -9,5 +9,5 @@
     "iconStroke": true,
     "labelsHiddenCollapsed": true
   },
-  "at": "2026-11-28T23:44:39.398Z"
+  "at": "2026-11-28T23:58:01.376Z"
 }

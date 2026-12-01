@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +15,7 @@ const MIME: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.map': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon',
   '.md': 'text/markdown; charset=utf-8',
 };
@@ -71,6 +73,41 @@ export function injectClerkPublishableKey(html: string, publishableKey: string |
   return html.replace('</head>', `  <meta name="forgeniq-clerk-publishable-key" content="${key}">\n</head>`);
 }
 
+function readBuildId(): string {
+  try {
+    const idPath = path.join(process.cwd(), '.forgeniq-build-id');
+    if (existsSync(idPath)) return readFileSync(idPath, 'utf8').trim().slice(0, 12) || 'dev';
+  } catch {
+    /* ignore */
+  }
+  return 'dev';
+}
+
+/**
+ * PERF-002 — cache immutable/versioned static assets; never cache HTML (boot + Clerk key injection).
+ * API/auth/tenant data are not served through this helper.
+ */
+export function cacheControlForDesignLabAsset(filePath: string): string {
+  const normalized = filePath.replace(/\\/g, '/');
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.html') return 'no-store';
+  // Bundled JS/CSS chunks + content-hashed chunk filenames
+  if (normalized.includes('/js/dist/')) {
+    return 'public, max-age=31536000, immutable';
+  }
+  if (ext === '.css' || ext === '.map' || ext === '.woff2' || ext === '.svg' || ext === '.png' || ext === '.webp') {
+    // Local dev: always revalidate scoped CSS so visual fixes are not pinned for 24h.
+    if (process.env.NODE_ENV === 'development' && ext === '.css') {
+      return 'no-store';
+    }
+    // HTML stamps ?v=buildId on CSS; URL change invalidates.
+    return 'public, max-age=86400, must-revalidate';
+  }
+  // Unbundled source modules (debug fallback) — do not long-cache.
+  if (ext === '.js' || ext === '.mjs' || ext === '.json') return 'no-store';
+  return 'public, max-age=60';
+}
+
 export async function designLabFileResponse(
   filePath: string | null,
   options?: { productShell?: DesignLabProductShell },
@@ -80,7 +117,8 @@ export async function designLabFileResponse(
   }
   const ext = path.extname(filePath).toLowerCase();
   const type = MIME[ext] || 'application/octet-stream';
-  if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.mjs' || ext === '.json') {
+  const cacheControl = cacheControlForDesignLabAsset(filePath);
+  if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.mjs' || ext === '.json' || ext === '.map') {
     const raw = await readFile(filePath, 'utf8');
     let withVersion = ext === '.html' ? stampDesignLabAssetVersion(raw) : raw;
     if (ext === '.html' && options?.productShell) {
@@ -92,30 +130,79 @@ export async function designLabFileResponse(
       status: 200,
       headers: {
         'Content-Type': type,
-        'Cache-Control': 'no-store',
+        'Cache-Control': cacheControl,
       },
     });
   }
   const stream = createReadStream(filePath);
   return new NextResponse(stream as unknown as BodyInit, {
     status: 200,
-    headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=60' },
+    headers: { 'Content-Type': type, 'Cache-Control': cacheControl },
   });
 }
 
 /** Bust HTML entry references so a new release cannot reuse a cached app.js from an older deploy. */
-export function stampDesignLabAssetVersion(html: string): string {
-  let version = 'dev';
+function bundledAppEntryExists(): boolean {
+  const labRoot = getDesignLabRegulatoryIntelligenceRoot();
+  return existsSync(path.join(labRoot, 'js', 'dist', 'app.js'));
+}
+
+function cssAssetVersionToken(cssFileName: string, baseVersion: string): string {
+  const labRoot = getDesignLabRegulatoryIntelligenceRoot();
+  const abs = path.join(labRoot, 'css', cssFileName);
   try {
-    const idPath = path.join(process.cwd(), '.forgeniq-build-id');
-    if (existsSync(idPath)) version = readFileSync(idPath, 'utf8').trim().slice(0, 12) || version;
+    const stat = statSync(abs);
+    const sig = createHash('sha256')
+      .update(`${stat.mtimeMs}:${stat.size}`)
+      .digest('hex')
+      .slice(0, 10);
+    return `${baseVersion}-${sig}`;
   } catch {
-    version = 'dev';
+    return baseVersion;
   }
-  return html.replace(
-    '/design-lab/regulatory-intelligence/js/app.js"',
-    `/design-lab/regulatory-intelligence/js/app.js?v=${encodeURIComponent(version)}"`,
+}
+
+function bundledJsVersionToken(baseVersion: string): string {
+  const labRoot = getDesignLabRegulatoryIntelligenceRoot();
+  const abs = path.join(labRoot, 'js', 'dist', 'app.js');
+  try {
+    const stat = statSync(abs);
+    const sig = createHash('sha256')
+      .update(`${stat.mtimeMs}:${stat.size}`)
+      .digest('hex')
+      .slice(0, 10);
+    return `${baseVersion}-${sig}`;
+  } catch {
+    return baseVersion;
+  }
+}
+
+export function stampDesignLabAssetVersion(html: string): string {
+  const version = encodeURIComponent(readBuildId());
+  let out = html;
+  // PERF-001 / PERF-006 — prefer single bundled entry (avoids hundreds of dev-server round-trips).
+  if (bundledAppEntryExists()) {
+    out = out.replace(
+      /\/design-lab\/regulatory-intelligence\/js\/app\.js/g,
+      '/design-lab/regulatory-intelligence/js/dist/app.js',
+    );
+  }
+  const jsVersion = encodeURIComponent(bundledJsVersionToken(decodeURIComponent(version)));
+  out = out.replace(
+    /\/design-lab\/regulatory-intelligence\/js\/dist\/app\.js(?:\?[^"']*)?"/g,
+    `/design-lab/regulatory-intelligence/js/dist/app.js?v=${jsVersion}"`,
   );
+  // Legacy unbundled entry (debug only when bundle missing)
+  out = out.replace(
+    /\/design-lab\/regulatory-intelligence\/js\/app\.js(?:\?[^"']*)?"/g,
+    `/design-lab/regulatory-intelligence/js/app.js?v=${version}"`,
+  );
+  out = out.replace(
+    /\/design-lab\/regulatory-intelligence\/css\/([^"'?]+\.css)(?:\?[^"']*)?/g,
+  ($full, cssFile) =>
+      `/design-lab/regulatory-intelligence/css/${cssFile}?v=${encodeURIComponent(cssAssetVersionToken(cssFile, decodeURIComponent(version)))}`,
+  );
+  return out;
 }
 
 export async function serveDesignLabSegments(segments: string[] | undefined): Promise<NextResponse> {

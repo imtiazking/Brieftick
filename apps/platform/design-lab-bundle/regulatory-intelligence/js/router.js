@@ -1,4 +1,3 @@
-import { renderView } from './views.js';
 import { viewErrorBoundary, viewPageNotFound } from './error-views.js';
 import { perfMark, perfMeasure } from './platform/performance.js';
 import { telemetry } from './platform/telemetry.js';
@@ -74,12 +73,27 @@ const KNOWN_TOP_LEVEL = new Set([
   'ask-ri',
 ]);
 
+/** PERF-003 — cache the views chunk after first navigation. */
+let viewsModulePromise = null;
+
+function loadViewsModule() {
+  if (!viewsModulePromise) {
+    viewsModulePromise = import('./views.js');
+  }
+  return viewsModulePromise;
+}
+
 export function isKnownRoute(route) {
   const path = route.replace(/^\//, '').split('/').filter(Boolean)[0] || 'dashboard';
   return KNOWN_TOP_LEVEL.has(path);
 }
 
-export function renderViewSafe(route) {
+/**
+ * PERF-003/004 — async so the shell can mount before the views chunk evaluates.
+ * @param {string} route
+ * @returns {Promise<string>}
+ */
+export async function renderViewSafe(route) {
   const ref = `view-${route.replace(/\W/g, '-')}`;
   perfMark(ref);
   try {
@@ -90,6 +104,7 @@ export function renderViewSafe(route) {
     if (shouldBlockLabViewsForConnectivity(state) && !connectivityGateAllowsRoute(state, route)) {
       return renderConnectivityAccessGate(state);
     }
+    const { renderView } = await loadViewsModule();
     return renderView(route);
   } catch (err) {
     telemetry.app('error', 'View render failed', { route, message: err?.message });

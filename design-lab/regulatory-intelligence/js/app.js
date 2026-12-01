@@ -121,6 +121,7 @@ import {
 import { hydrateConnectedTriage } from './platform/connected-triage.js';
 import { hydrateConnectedMyTasks } from './platform/connected-my-tasks.js';
 import { hydrateConnectedCalendar } from './platform/connected-calendar.js';
+import { hydrateRegulatoryCalendarPage } from './regulatory-calendar-page.js';
 import { hydrateConnectedWatchlists } from './platform/connected-watchlists.js';
 import { hydrateConnectedConsultations } from './platform/connected-consultations.js';
 import {
@@ -230,12 +231,6 @@ import {
   toggleSidebarWidth,
   readCollapsedSectionSet,
 } from './shell-nav-preferences.js';
-import { renderCalendarRailShell } from './platform/connected-calendar.js';
-import {
-  calendarRailShouldShow,
-  calendarRailToggleAllowed,
-  writeCalendarRailUserOpen,
-} from './calendar-rail-policy.js';
 import {
   applyPersistedConnectedRestore,
   canRestorePersistedConnectedSession,
@@ -466,7 +461,11 @@ function getRoute() {
   return hash.startsWith('/') ? hash : `/${hash}`;
 }
 
-function renderShell() {
+/** PERF-004 — drop stale async shell paints when a newer navigation/render wins. */
+let shellRenderGeneration = 0;
+
+async function renderShell() {
+  const gen = ++shellRenderGeneration;
   const route = getRoute();
   const routeKey = route.replace(/^\//, '').split('/').filter(Boolean).join('/') || 'dashboard';
   const stConn = getState();
@@ -489,10 +488,15 @@ function renderShell() {
   } catch {
     /* non-browser */
   }
-  if (alerts && !onConcept1Chrome && !concept1HeaderBell) {
+  // RI-DS-018 — legacy Alerts text is visually replaced by the app-wide notification bell.
+  if (alerts && !concept1HeaderBell) {
     alerts.textContent = unread ? `Alerts (${unread})` : 'Alerts';
-  } else if (alerts && onConcept1Chrome) {
+  } else if (alerts && concept1HeaderBell) {
     alerts.textContent = 'Alerts';
+    alerts.setAttribute('aria-hidden', 'true');
+    alerts.tabIndex = -1;
+    alerts.style.cssText =
+      'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
   }
 
   const walk = renderWalkthroughBar(getActiveWalkthroughStep());
@@ -500,12 +504,6 @@ function renderShell() {
   let showRecovery = Boolean(st.persistenceRecovery?.usedBaseline);
   try {
     if (showRecovery && sessionStorage.getItem('ri-recovery-dismissed')) showRecovery = false;
-  } catch {
-    /* non-browser */
-  }
-  const body = showRecovery ? viewPersistenceRecovery(st.persistenceRecovery.message) : renderViewSafe(route);
-  try {
-    if (showRecovery) sessionStorage.setItem('ri-recovery-dismissed', '1');
   } catch {
     /* non-browser */
   }
@@ -529,8 +527,33 @@ function renderShell() {
     scenarioRibbon = '';
   }
   const main = document.getElementById('ri-main');
+  if (main) {
+    const prevRoute = main.dataset.riRouteKey || '';
+    if (prevRoute !== routeKey) delete main.dataset.riViewReady;
+    main.dataset.riRouteKey = routeKey;
+    if (!main.dataset.riViewReady) {
+      main.innerHTML = `${scenarioRibbon}<p class="ri-muted" style="padding:1.25rem 0" role="status">Loading workspace…</p>`;
+    }
+  }
+  const sideNavEarly = document.querySelector('.ri-sidebar__nav');
+  if (sideNavEarly) {
+    sideNavEarly.innerHTML = renderSidebarNav(routeKey, readCollapsedSectionSet());
+  }
+  syncNavActive(routeKey);
+
+  const body = showRecovery
+    ? viewPersistenceRecovery(st.persistenceRecovery.message)
+    : await renderViewSafe(route);
+  if (gen !== shellRenderGeneration) return;
+  try {
+    if (showRecovery) sessionStorage.setItem('ri-recovery-dismissed', '1');
+  } catch {
+    /* non-browser */
+  }
+  if (!main) return;
   const preserved = capturePreservedInputs(main, routeKey);
   main.innerHTML = `${scenarioRibbon}${walk}${body}`;
+  main.dataset.riViewReady = '1';
   restorePreservedInputs(main, routeKey, preserved);
   const sideNav = document.querySelector('.ri-sidebar__nav');
   if (sideNav) {
@@ -542,25 +565,13 @@ function renderShell() {
   const routeSeg = routeKey.split('/')[0] || 'dashboard';
   document.title = routeSeg === 'dashboard' ? DOCUMENT_TITLE_RI : `${DOCUMENT_TITLE_RI} · ${routeSeg}`;
   bindViewHandlers();
-  applyCalendarRailVisibility(routeKey);
   scrollToSourceHighlight();
-  if (isConcept1DashboardRoute()) {
-    requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    syncShellChromeHeight();
+    if (isConcept1DashboardRoute()) {
       document.dispatchEvent(new CustomEvent('ri-shell-rendered', { bubbles: false }));
-    });
-  }
-}
-
-function applyCalendarRailVisibility(routeKey) {
-  const rail = document.getElementById('ri-calendar-rail');
-  const reopen = document.getElementById('ri-calendar-rail-reopen');
-  const workspace = document.querySelector('.ri-layout__workspace');
-  if (!rail) return;
-  const show = calendarRailShouldShow(routeKey);
-  const allowed = calendarRailToggleAllowed(routeKey);
-  rail.hidden = !show;
-  if (reopen) reopen.hidden = !allowed || show;
-  workspace?.classList.toggle('ri-layout__workspace--rail-open', show);
+    }
+  });
 }
 
 function scrollToSourceHighlight() {
@@ -597,9 +608,25 @@ function renderChromeUserSlot() {
   return renderAccountChromeSlot();
 }
 
+function dismissBootFallback() {
+  document.documentElement.dataset.riMounted = '1';
+  const bootFb = document.getElementById('ri-boot-fallback');
+  if (bootFb) bootFb.hidden = true;
+}
+
+/** RI-DS-026 — shared shell header height for fixed sidebar top offset (dashboard + ops). */
+function syncShellChromeHeight() {
+  const chrome = document.querySelector('.ri-shell-header');
+  if (!chrome) return;
+  const px = `${Math.round(chrome.getBoundingClientRect().height)}px`;
+  if (document.documentElement.style.getPropertyValue('--ri-c1-chrome-h') !== px) {
+    document.documentElement.style.setProperty('--ri-c1-chrome-h', px);
+  }
+}
+
 function renderChrome() {
   const app = document.getElementById('ri-app');
-  document.documentElement.dataset.riMounted = '1';
+  dismissBootFallback();
   applyNavMode(readNavMode());
   app.innerHTML = `
     <header class="ri-shell-header">
@@ -640,14 +667,13 @@ function renderChrome() {
       </aside>
       <div class="ri-layout__workspace">
         <main class="ri-main" id="ri-main"></main>
-        ${renderCalendarRailShell()}
-        <button type="button" class="ri-calendar-rail-reopen" id="ri-calendar-rail-reopen" hidden aria-label="Show Regulatory Calendar">Calendar</button>
       </div>
     </div>
     <div class="ri-toast" id="ri-toast" hidden role="status"></div>
     ${confirmDialog('reset-dialog', 'Reset presentation environment', 'Restore all Regulatory Intelligence presentation data to the baseline? Your in-session changes will be cleared.')}
   `;
   requestAnimationFrame(() => {
+    syncShellChromeHeight();
     document.dispatchEvent(new CustomEvent('ri-chrome-rendered', { bubbles: false }));
   });
 }
@@ -731,14 +757,6 @@ function bindChromeHandlers() {
   document.getElementById('chrome-ask-ri')?.addEventListener('click', () => {
     closeTopNavMenus();
     closeAccountChromeMenu();
-  });
-  document.querySelector('[data-calendar-rail-collapse]')?.addEventListener('click', () => {
-    writeCalendarRailUserOpen(false);
-    applyCalendarRailVisibility(getRoute().replace(/^\//, '') || 'dashboard');
-  });
-  document.getElementById('ri-calendar-rail-reopen')?.addEventListener('click', () => {
-    writeCalendarRailUserOpen(true);
-    applyCalendarRailVisibility(getRoute().replace(/^\//, '') || 'dashboard');
   });
 }
 
@@ -992,12 +1010,59 @@ function applicabilityErrorMessage(code) {
   return APPLICABILITY_ERROR_MESSAGES[code] || null;
 }
 
+function bindRegisterDetailDrawers(root = document) {
+  root.querySelectorAll('[data-ri-register-drawer]').forEach((drawer) => {
+    if (drawer.dataset.riRegisterDrawerBound === '1') return;
+    drawer.dataset.riRegisterDrawerBound = '1';
+    const close = () => {
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('hidden', '');
+    };
+    const open = () => {
+      drawer.classList.add('is-open');
+      drawer.removeAttribute('hidden');
+    };
+    drawer.querySelectorAll('[data-ri-register-drawer-close]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        close();
+      });
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && drawer.classList.contains('is-open')) close();
+    });
+    const host = drawer.closest('[data-tpl="enterprise-register"], [data-ri-register-layout="full"], [data-tpl="workflow-workspace"]') || root;
+    host.querySelectorAll('[data-ri-open-register-drawer]').forEach((el) => {
+      el.addEventListener('click', (ev) => {
+        if (ev.target.closest('a, button:not([data-ri-open-register-drawer]), input, select, label')) return;
+        open();
+      });
+    });
+    host.querySelectorAll('[data-ri-open-register-drawer-btn]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        open();
+      });
+    });
+    host.querySelectorAll('.ri-ds-register-full tbody tr').forEach((tr) => {
+      if (tr.dataset.riRegisterRowBound === '1') return;
+      tr.dataset.riRegisterRowBound = '1';
+      tr.addEventListener('click', (ev) => {
+        if (ev.target.closest('a, button, input, select, label')) return;
+        open();
+      });
+    });
+  });
+}
+
 function bindViewHandlers() {
   bindTerminalDetail();
+  bindRegisterDetailDrawers(document);
   const route = getRoute();
   hydrateConnectedTriage(document);
   hydrateConnectedMyTasks(document);
   hydrateConnectedCalendar(document);
+  hydrateRegulatoryCalendarPage(document);
   hydrateConnectedWatchlists(document);
   hydrateConnectedConsultations(document);
   if (getRoute().startsWith('/admin/qa')) {

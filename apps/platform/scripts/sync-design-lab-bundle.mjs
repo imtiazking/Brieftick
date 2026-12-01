@@ -2,7 +2,7 @@
 /**
  * Copy Design Lab static tree into apps/platform for Vercel serverless file tracing.
  */
-import { cpSync, mkdirSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -17,6 +17,31 @@ if (!existsSync(join(srcLab, 'index.html'))) {
   console.error('sync-design-lab-bundle: missing source', srcLab);
   process.exit(1);
 }
+
+async function emitReferenceRegulatorSnapshot() {
+  const { REGULATORS } = await import(
+    pathToFileURL(join(monorepoRoot, 'packages', 'reference-data', 'index.mjs')).href
+  );
+  const dataDir = join(srcLab, 'js', 'data');
+  mkdirSync(dataDir, { recursive: true });
+  const rows = REGULATORS.map((r) => ({
+    regulatorId: r.regulatorId,
+    designLabRegulatorId: r.designLabRegulatorId ?? r.regulatorId,
+    name: r.name,
+    acronym: r.acronym,
+    jurisdiction: r.jurisdiction,
+  }));
+  const out = join(dataDir, 'reference-regulators-snapshot.js');
+  writeFileSync(
+    out,
+    `/** Generated from packages/reference-data — ${new Date().toISOString()} */\nexport const REFERENCE_REGULATORS = ${JSON.stringify(rows, null, 2)};\n`,
+    'utf8',
+  );
+  return { count: rows.length };
+}
+
+const snapshotMeta = await emitReferenceRegulatorSnapshot();
+console.log(`sync-design-lab-bundle: reference regulator snapshot (${snapshotMeta.count} rows)`);
 
 rmSync(join(platformRoot, 'design-lab-bundle'), { recursive: true, force: true });
 mkdirSync(destThemeDir, { recursive: true });
@@ -87,3 +112,16 @@ console.log(
   `sync-design-lab-bundle: module graph OK (${bundleGraph.scanned} modules)`,
   destLab,
 );
+
+// PERF-001 — produce js/dist browser bundle after source copy.
+const { spawnSync } = await import('node:child_process');
+const bundleScript = join(dirname(fileURLToPath(import.meta.url)), 'bundle-design-lab-ri.mjs');
+const bundled = spawnSync(process.execPath, [bundleScript], { cwd: platformRoot, stdio: 'inherit' });
+if (bundled.status !== 0) {
+  console.error('sync-design-lab-bundle: bundle-design-lab-ri failed');
+  process.exit(bundled.status || 1);
+}
+if (!existsSync(join(destLab, 'js', 'dist', 'app.js'))) {
+  console.error('sync-design-lab-bundle: missing js/dist/app.js after bundle');
+  process.exit(1);
+}

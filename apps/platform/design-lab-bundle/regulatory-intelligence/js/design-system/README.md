@@ -1,31 +1,41 @@
 # FORGENIQ shared design system (RI / Risk & Controls)
 
-Scaffold for the next design rollout. **Do not implement wider page redesigns here until separately approved.**
+Premium shared UI for Regulatory Intelligence and later Risk & Controls reuse.
 
 ## Scope
 
-- Regulatory Intelligence and Risk & Controls reuse.
-- Market Intelligence and the public marketing website are **out of scope** — do not import MI routes, CSS, or components into this tree, and do not apply RI design tokens globally to MI.
+- **In scope:** RI Design Lab shared components, local showcases and page templates.
+- **Out of scope:** Market Intelligence, public marketing website, approved operational dashboard redesign.
 
-## Approved baseline (Concept 1)
+## Approved baseline
 
-- Tag: `ri-concept1-design-approved-2026-12-01`
-- Implementation lives under `../dashboard-concepts/` (Concept 1 modules).
-- Operational route: `#/dashboard` via `renderOperationalConcept1Dashboard()`.
+- Operational dashboard Concept 1 remains under `../dashboard-concepts/`.
+- Do not restyle `#/dashboard` through this package unless separately authorised.
+- **Phase A freeze:** `PHASE-A-APPROVED.md` @ git `2d25c70` (DS-001–016).
 
-## Planned shared surfaces (future phases)
+## Local review URLs
+
+| Gate | URL |
+| --- | --- |
+| Phase A components | `/design-lab/regulatory-intelligence/design-system/showcase/` |
+| Phase B page templates | `/design-lab/regulatory-intelligence/design-system/templates/` |
+
+## Components
+
+| Module | Categories |
+| --- | --- |
+| `components/select.js` | DS-002 / DS-003 |
+| `components/date-picker.js` | DS-005 |
+| `showcase-app.js` | Interactive demos for DS-001…DS-016 |
+| `templates-app.js` | Phase B page template previews |
+| `css/ri-design-system.css` | Scoped `.ri-ds-*` styles |
+
+CSS is prefixed with `.ri-ds` / `.ri-ds-*` so it cannot leak into Market Intelligence or unintentionally restyle the approved dashboard.
+
+## Status
 
 | Surface | Status |
 | --- | --- |
-| Premium search bars | Not started |
-| Premium dropdowns / selection | Not started |
-| Filters and date selectors | Not started |
-| Data tables and registers | Not started |
-| Buttons and form controls | Not started |
-| Detail panels and modals | Not started |
-| Review and approval workspaces | Not started |
-| Loading and empty states | Partial — Concept 1 empty/unavailable patterns only |
-
-## Reuse entry
-
-Import Concept 1 primitives from `../dashboard-concepts/` until extracted. This folder holds contracts and future shared modules only.
+| DS-001–016 components | **Approved** (`2d25c70`) |
+| Phase B page templates | Local preview — await Gate B approval |
+| Operational page migration | Not started — await Gate B / Gate C |

@@ -12,7 +12,7 @@ const DEFAULT_WINDOW = 90;
 
 const SEGMENT = { Publication: 'publication', 'Impact Assessment': 'assessment', Obligation: 'obligation', Action: 'action' };
 
-const KIND_LABEL = {
+export const KIND_LABEL = {
   effective: 'Effective',
   consultation: 'Consultation deadline',
   publication: 'Published',
@@ -98,25 +98,9 @@ async function loadCalendar(screen, windowDays) {
   }
 }
 
+/** Legacy floating right-rail calendar removed — use #/calendar and dashboard widget only. */
 export function renderCalendarRailShell() {
-  return `<aside class="ri-calendar-rail" id="ri-calendar-rail" aria-label="Regulatory Calendar">
-    <header class="ri-calendar-rail__head">
-      <h2 class="ri-calendar-rail__title">Regulatory Calendar</h2>
-      <div class="ri-calendar-rail__actions">
-        <a class="ri-calendar-rail__link" href="#/calendar">Full view</a>
-        <button type="button" class="ri-calendar-rail__collapse" data-calendar-rail-collapse aria-label="Hide calendar panel">Hide</button>
-      </div>
-    </header>
-    <section class="ri-calendar-rail__body" data-connected-calendar data-connected-calendar-window="${DEFAULT_WINDOW}" data-calendar-rail="1">
-      <label class="ri-calendar-rail__window">Window
-        <select class="ri-select ri-select--sm" data-connected-calendar-window-select aria-label="Calendar window">
-          ${WINDOWS.map((w) => `<option value="${w}"${w === DEFAULT_WINDOW ? ' selected' : ''}>${w === 365 ? '12 mo' : w === 180 ? '6 mo' : `${w}d`}</option>`).join('')}
-        </select>
-      </label>
-      <p class="ri-muted ri-calendar-rail__status" data-connected-calendar-status role="status">Loading…</p>
-      <ul class="ri-cal-list ri-cal-list--rail" data-connected-calendar-list></ul>
-    </section>
-  </aside>`;
+  return '';
 }
 
 export function hydrateConnectedCalendar(doc = document) {
