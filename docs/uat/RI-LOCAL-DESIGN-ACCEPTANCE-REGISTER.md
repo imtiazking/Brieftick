@@ -35,7 +35,7 @@ The following were reviewed and **approved** in the stable local review environm
 | Item | Value |
 | --- | --- |
 | Tag | `ri-local-design-approved-2026-12-01` |
-| Commit | *(recorded at tag creation — see tag annotation)* |
+| Commit | `5218a08` (`Formal local RI design approval baseline (2026-12-01).`) |
 | Prior concept dashboard tag | `ri-concept1-design-approved-2026-12-01` @ `180bcd9` |
 
 ## Preserved evidence (unchanged by this register)

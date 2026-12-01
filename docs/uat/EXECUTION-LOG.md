@@ -8,7 +8,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 |---|---|
 | Approval | Product owner formal sign-off — dashboard, customise, sidebar, calendar (36-reg catalogue, DS-002 flyouts), PERF-006 review on **3001** |
 | Register | `docs/uat/RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md` |
-| Baseline | Git tag `ri-local-design-approved-2026-12-01` + `docs/uat/RI-LOCAL-DESIGN-BASELINE.md` |
+| Baseline | Commit `5218a08`; tag `ri-local-design-approved-2026-12-01`; `docs/uat/RI-LOCAL-DESIGN-BASELINE.md` |
 | Scope excluded | Backend, auth operational, security, release readiness, MI — not approved |
 | Deploy / push | **None** |
 

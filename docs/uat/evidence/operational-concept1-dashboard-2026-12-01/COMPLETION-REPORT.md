@@ -1,7 +1,7 @@
 # Operational Concept 1 dashboard — candidate completion
 
 **Date:** 2026-12-01  
-**Approved design baseline:** tag `ri-concept1-design-approved-2026-12-01` @ `180bcd9`  
+**Approved design baseline:** tag `ri-local-design-approved-2026-12-01` @ `5218a08` (supersedes `ri-concept1-design-approved-2026-12-01` @ `180bcd9` for local presentation scope)  
 **Approved Concept 1 fallback deployment:** `dpl_DKAybDQrKnfDStzpJ6xQ1aX19cZw`  
 **Integration revision:** `52098db`  
 **Candidate deployment:** `dpl_ELoDorJZ6CDX2AeXXR4dwxfyqokt`  
