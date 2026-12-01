@@ -1,9 +1,9 @@
 {
-  "maxScroll": 1119,
+  "maxScroll": 1266,
   "samples": {
     "0": {
       "scrollY": 0,
-      "scrollHeight": 2170,
+      "scrollHeight": 2346,
       "viewport": 1080,
       "chromeBottom": 65,
       "sidebar": {
@@ -11,12 +11,12 @@
         "bottom": 1080,
         "height": 1015,
         "gapBottom": 0,
-        "position": "sticky"
+        "position": "fixed"
       },
       "layout": {
         "top": 65,
-        "bottom": 2091.53125,
-        "height": 2026.53125,
+        "bottom": 2267.53125,
+        "height": 2202.53125,
         "paddingBottom": "0px",
         "marginBottom": "0px",
         "overflowX": "clip"
@@ -24,7 +24,7 @@
       "body": {
         "paddingBottom": "0px",
         "marginBottom": "0px",
-        "height": 2160.53125
+        "height": 2336.53125
       },
       "afterLayout": [
         {
@@ -37,7 +37,7 @@
           "tag": "DIV",
           "id": "ri-app",
           "cls": "ri-app-root",
-          "bottom": 2091.53125
+          "bottom": 2267.53125
         },
         {
           "tag": "DIV",
@@ -49,7 +49,7 @@
           "tag": "P",
           "id": "ri-environment-banner",
           "cls": "ri-demo-banner ri-environment-banner--staging",
-          "bottom": 2160.53125
+          "bottom": 2336.53125
         },
         {
           "tag": "SCRIPT",
@@ -67,13 +67,13 @@
           "tag": "DIV",
           "id": "clerk-components",
           "cls": "",
-          "bottom": 2169.53125
+          "bottom": 2345.53125
         }
       ]
     },
     "25": {
-      "scrollY": 280,
-      "scrollHeight": 2169,
+      "scrollY": 317,
+      "scrollHeight": 2346,
       "viewport": 1080,
       "chromeBottom": 65,
       "sidebar": {
@@ -81,12 +81,12 @@
         "bottom": 1080,
         "height": 1015,
         "gapBottom": 0,
-        "position": "sticky"
+        "position": "fixed"
       },
       "layout": {
-        "top": -215,
-        "bottom": 1811.34375,
-        "height": 2026.34375,
+        "top": -252,
+        "bottom": 1950.53125,
+        "height": 2202.53125,
         "paddingBottom": "0px",
         "marginBottom": "0px",
         "overflowX": "clip"
@@ -94,7 +94,7 @@
       "body": {
         "paddingBottom": "0px",
         "marginBottom": "0px",
-        "height": 2160.34375
+        "height": 2336.53125
       },
       "afterLayout": [
         {
@@ -107,7 +107,7 @@
           "tag": "DIV",
           "id": "ri-app",
           "cls": "ri-app-root",
-          "bottom": 1811.34375
+          "bottom": 1950.53125
         },
         {
           "tag": "DIV",
@@ -119,7 +119,7 @@
           "tag": "P",
           "id": "ri-environment-banner",
           "cls": "ri-demo-banner ri-environment-banner--staging",
-          "bottom": 1880.34375
+          "bottom": 2019.53125
         },
         {
           "tag": "SCRIPT",
@@ -137,13 +137,13 @@
           "tag": "DIV",
           "id": "clerk-components",
           "cls": "",
-          "bottom": 1889.34375
+          "bottom": 2028.53125
         }
       ]
     },
     "50": {
-      "scrollY": 560,
-      "scrollHeight": 2170,
+      "scrollY": 633,
+      "scrollHeight": 2346,
       "viewport": 1080,
       "chromeBottom": 65,
       "sidebar": {
@@ -151,12 +151,12 @@
         "bottom": 1080,
         "height": 1015,
         "gapBottom": 0,
-        "position": "sticky"
+        "position": "fixed"
       },
       "layout": {
-        "top": -495,
-        "bottom": 1531.53125,
-        "height": 2026.53125,
+        "top": -568,
+        "bottom": 1634.53125,
+        "height": 2202.53125,
         "paddingBottom": "0px",
         "marginBottom": "0px",
         "overflowX": "clip"
@@ -164,7 +164,7 @@
       "body": {
         "paddingBottom": "0px",
         "marginBottom": "0px",
-        "height": 2160.53125
+        "height": 2336.53125
       },
       "afterLayout": [
         {
@@ -177,7 +177,7 @@
           "tag": "DIV",
           "id": "ri-app",
           "cls": "ri-app-root",
-          "bottom": 1531.53125
+          "bottom": 1634.53125
         },
         {
           "tag": "DIV",
@@ -189,7 +189,7 @@
           "tag": "P",
           "id": "ri-environment-banner",
           "cls": "ri-demo-banner ri-environment-banner--staging",
-          "bottom": 1600.53125
+          "bottom": 1703.53125
         },
         {
           "tag": "SCRIPT",
@@ -207,13 +207,13 @@
           "tag": "DIV",
           "id": "clerk-components",
           "cls": "",
-          "bottom": 1609.53125
+          "bottom": 1712.53125
         }
       ]
     },
     "75": {
-      "scrollY": 839,
-      "scrollHeight": 2170,
+      "scrollY": 950,
+      "scrollHeight": 2346,
       "viewport": 1080,
       "chromeBottom": 65,
       "sidebar": {
@@ -221,12 +221,12 @@
         "bottom": 1080,
         "height": 1015,
         "gapBottom": 0,
-        "position": "sticky"
+        "position": "fixed"
       },
       "layout": {
-        "top": -774,
-        "bottom": 1252.53125,
-        "height": 2026.53125,
+        "top": -885,
+        "bottom": 1317.53125,
+        "height": 2202.53125,
         "paddingBottom": "0px",
         "marginBottom": "0px",
         "overflowX": "clip"
@@ -234,7 +234,7 @@
       "body": {
         "paddingBottom": "0px",
         "marginBottom": "0px",
-        "height": 2160.53125
+        "height": 2336.53125
       },
       "afterLayout": [
         {
@@ -247,7 +247,7 @@
           "tag": "DIV",
           "id": "ri-app",
           "cls": "ri-app-root",
-          "bottom": 1252.53125
+          "bottom": 1317.53125
         },
         {
           "tag": "DIV",
@@ -259,7 +259,7 @@
           "tag": "P",
           "id": "ri-environment-banner",
           "cls": "ri-demo-banner ri-environment-banner--staging",
-          "bottom": 1321.53125
+          "bottom": 1386.53125
         },
         {
           "tag": "SCRIPT",
@@ -277,26 +277,26 @@
           "tag": "DIV",
           "id": "clerk-components",
           "cls": "",
-          "bottom": 1330.53125
+          "bottom": 1395.53125
         }
       ]
     },
     "100": {
-      "scrollY": 1090,
-      "scrollHeight": 2170,
+      "scrollY": 1266,
+      "scrollHeight": 2346,
       "viewport": 1080,
       "chromeBottom": 65,
       "sidebar": {
-        "top": -13.46875,
-        "bottom": 1001.53125,
+        "top": 65,
+        "bottom": 1080,
         "height": 1015,
-        "gapBottom": 78.46875,
-        "position": "sticky"
+        "gapBottom": 0,
+        "position": "fixed"
       },
       "layout": {
-        "top": -1025,
+        "top": -1201,
         "bottom": 1001.53125,
-        "height": 2026.53125,
+        "height": 2202.53125,
         "paddingBottom": "0px",
         "marginBottom": "0px",
         "overflowX": "clip"
@@ -304,7 +304,7 @@
       "body": {
         "paddingBottom": "0px",
         "marginBottom": "0px",
-        "height": 2160.53125
+        "height": 2336.53125
       },
       "afterLayout": [
         {
