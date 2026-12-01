@@ -536,14 +536,15 @@ function viewFeed() {
 
   return `
     ${pageHeader('Regulatory Feed', 'New regulatory developments requiring triage and review. <strong>DEMO / MOCK DATA</strong>')}
-    <div class="ri-toolbar">
-      <label class="ri-search"><span class="sr-only">Search</span>
-        <input type="search" id="feed-search" placeholder="Search title, reference, topic, regulator…" data-filter-target="feed-list" />
+    <div class="ri-toolbar ri-ds-toolbar">
+      <label class="ri-search ri-ds-search" for="feed-search"><span class="sr-only">Search</span>
+        <span class="ri-ds-search__icon" aria-hidden="true"><svg class="ri-ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input type="search" class="ri-ds-search__input" id="feed-search" placeholder="Search title, reference, topic, regulator…" data-filter-target="feed-list" />
       </label>
-      <select id="feed-filter-priority" data-filter-feed="priority" class="ri-select">
+      <select id="feed-filter-priority" data-filter-feed="priority" class="ri-select ri-ds-select">
         <option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
       </select>
-      <select id="feed-filter-reg" data-filter-feed="regulator" class="ri-select">
+      <select id="feed-filter-reg" data-filter-feed="regulator" class="ri-select ri-ds-select">
         <option value="">All regulators</option><option>FCA</option><option>PRA</option>
       </select>
     </div>
@@ -1627,7 +1628,12 @@ function viewLibrary() {
   return `<div class="ri-terminal" data-ri-terminal="publications">
     ${pageHeader('Regulatory Library', connected ? 'Global catalogue · connected read-only' : 'Source of truth · DEMO')}
     ${connected ? connectedCatalogueBanner(s) : ''}
-    <div class="ri-terminal-prompt"><input type="search" class="ri-search-full" placeholder="Search title, reference, regulator, topic…" id="library-search" aria-label="Search publications" aria-controls="library-table-body" /></div>
+    <div class="ri-terminal-prompt ri-ds-toolbar">
+      <label class="ri-ds-search ri-ds-search--full" for="library-search">
+        <span class="ri-ds-search__icon" aria-hidden="true"><svg class="ri-ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input type="search" class="ri-search-full ri-ds-search__input" placeholder="Search title, reference, regulator, topic…" id="library-search" aria-label="Search publications" aria-controls="library-table-body" />
+      </label>
+    </div>
     <p class="ri-muted" id="library-search-count" aria-live="polite"></p>
     ${libraryDataTable(['Regulator', 'Publication', 'Reference', 'Type', 'Topic', 'Published', 'Effective', 'Version', 'Status'], rows, connected ? 'No publications in staging catalogue' : 'No publications for this scenario')}
     </div>`;
@@ -1636,8 +1642,8 @@ function viewLibrary() {
 function libraryDataTable(headers, rows, empty) {
   if (!rows.length) return emptyState(empty);
   return `
-    <div class="ri-table-wrap">
-      <table class="ri-table">
+    <div class="ri-table-wrap ri-ds-table-wrap ri-ds-glass">
+      <table class="ri-table ri-ds-table">
         <thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
         <tbody id="library-table-body">${rows.join('')}</tbody>
       </table>
@@ -1657,11 +1663,11 @@ function viewCalendar() {
     .filter((e) => isWithinForwardDateWindow(e.date, defaultWindow))
     .sort((a, b) => a.date.localeCompare(b.date));
   return `${pageHeader('Regulatory Calendar', 'DEMO')}
-    <div class="ri-toolbar">
-      <select class="ri-select" id="cal-window"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="365">12 months</option></select>
-      <button type="button" class="ri-btn ri-btn--sm is-active">Month</button>
-      <button type="button" class="ri-btn ri-btn--sm">Quarter</button>
-      <button type="button" class="ri-btn ri-btn--sm">Year</button>
+    <div class="ri-toolbar ri-ds-toolbar">
+      <select class="ri-select ri-ds-select" id="cal-window"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="365">12 months</option></select>
+      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary is-active">Month</button>
+      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary">Quarter</button>
+      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary">Year</button>
     </div>
     <p class="ri-muted" id="cal-window-count">${events.length} event(s) in the next ${defaultWindow} days (from ${formatDate(DEMO_TODAY)})</p>
     <ul class="ri-cal-list" id="cal-event-list">

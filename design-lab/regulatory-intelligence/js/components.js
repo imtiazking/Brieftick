@@ -109,8 +109,8 @@ export function moduleCard(num, title, mainValue, lines = []) {
 export function dataTable(headers, rows, empty = 'No records') {
   if (!rows.length) return emptyState(empty);
   return `
-    <div class="ri-table-wrap">
-      <table class="ri-table">
+    <div class="ri-table-wrap ri-ds-table-wrap ri-ds-glass">
+      <table class="ri-table ri-ds-table">
         <thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>
@@ -118,7 +118,7 @@ export function dataTable(headers, rows, empty = 'No records') {
 }
 
 export function emptyState(message, hint = '') {
-  return `<div class="ri-empty"><p class="ri-empty__title">${esc(message)}</p>${hint ? `<p class="ri-empty__hint">${esc(hint)}</p>` : ''}</div>`;
+  return `<div class="ri-empty ri-ds-empty"><p class="ri-empty__title ri-ds-empty__title">${esc(message)}</p>${hint ? `<p class="ri-empty__hint ri-ds-empty__hint">${esc(hint)}</p>` : ''}</div>`;
 }
 
 export function breadcrumbs(items) {
@@ -165,13 +165,17 @@ export function pageHeader(title, subtitle = '', extraClass = '') {
   const cls = opts.variant ? ` ri-page-head--${opts.variant}` : '';
   const eyebrow = opts.eyebrow ? intelligenceLabel(opts.eyebrow) : '';
   const meta = opts.meta ? `<div class="ri-page-head__meta">${opts.meta}</div>` : '';
-  const actions = opts.actions ? `<div class="ri-page-head__actions">${opts.actions}</div>` : '';
-  const sub = opts.subtitle ? `<p class="ri-page-head__sub">${opts.subtitle}</p>` : '';
-  return `<header class="ri-page-head${cls}">
+  const actions = opts.actions
+    ? `<div class="ri-page-head__actions ri-ds-page-head__actions ri-ds-btn-row">${opts.actions}</div>`
+    : '';
+  const sub = opts.subtitle
+    ? `<p class="ri-page-head__sub ri-ds-page-head__desc">${opts.subtitle}</p>`
+    : '';
+  return `<header class="ri-page-head ri-ds-page-head${cls}">
     ${eyebrow}
-    <div class="ri-page-head__row">
+    <div class="ri-page-head__row ri-ds-page-head__row">
       <div class="ri-page-head__copy">
-        <h1>${esc(opts.title)}</h1>
+        <h1 class="ri-ds-page-head__title">${esc(opts.title)}</h1>
         ${sub}
         ${meta}
       </div>

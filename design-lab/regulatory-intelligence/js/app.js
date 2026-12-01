@@ -79,6 +79,7 @@ import {
   isConnectedModeIntent,
   isConnectedLabWritesEnabled,
   isPresentationModeRequested,
+  consumePresentationModeQuery,
   markConnectedBackendUnavailable,
   shouldAutoConnectToBackend,
   shouldHideDemoRegulatoryData,
@@ -477,8 +478,14 @@ function renderShell() {
   const onConcept1Chrome = isConcept1DashboardRoute();
   // Phase C ops design system — never apply to approved Concept 1 dashboard.
   try {
-    if (onConcept1Chrome) document.documentElement.removeAttribute('data-ri-ops-ds');
-    else document.documentElement.setAttribute('data-ri-ops-ds', '1');
+    const mainEl = document.getElementById('ri-main');
+    if (onConcept1Chrome) {
+      document.documentElement.removeAttribute('data-ri-ops-ds');
+      mainEl?.classList.remove('ri-ds');
+    } else {
+      document.documentElement.setAttribute('data-ri-ops-ds', '1');
+      mainEl?.classList.add('ri-ds');
+    }
   } catch {
     /* non-browser */
   }
@@ -3160,6 +3167,8 @@ function initConnectedWriteDelegation() {
 }
 
 function init() {
+  // Explicit review URL: ?mode=presentation — labelled demo data only (no live tenant bypass).
+  consumePresentationModeQuery();
   initStore();
   initCreateChangePublicationComboboxHandlers();
   let bootstrapOptions = { hardReset: true };

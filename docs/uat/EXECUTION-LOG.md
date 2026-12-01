@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-01 — Local Presentation mode access restore (Gate C review unblock)
+
+| Item | Outcome |
+|---|---|
+| Root cause | Local `serve :3000` has no `/api/ri-lab`; auto-connect → `connected_error`; gate hid demo pages; Platform panel lacked Enter presentation while connected-intent; errors rendered as `[object Object]` |
+| Fix | URL `?mode=presentation` + `presentation.html` entry; Enter presentation on Backend unavailable / Sign-in gates; Platform connected-intent CTA; `formatConnectivityError` |
+| Scope | No dashboard/MI/auth/staging/deploy changes |
+| Review URL | http://localhost:3000/design-lab/regulatory-intelligence/presentation.html |
+| Gate | Phase C still **unapproved** — local access restored for visual review |
+
 ## 2026-12-01 — Phase C RI-wide operational design migration (Gate C — local review)
 
 | Item | Outcome |
