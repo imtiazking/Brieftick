@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-01T11:50:47.722Z",
+  "origin": "https://candidate-staging.forgeniq.com",
+  "ok": true,
+  "checks": {
+    "nav": {
+      "nestPresent": true,
+      "nestExpanded": true,
+      "childCount": 7,
+      "activePath": "triage/ai-findings",
+      "parentHref": "#/triage/all",
+      "chevronPresent": true
+    },
+    "filtersDefault": {
+      "chipCount": 8,
+      "selected": "ALL",
+      "allSelected": true
+    },
+    "filtersVerified": {
+      "selected": "VERIFIED",
+      "allSelected": false,
+      "hash": "#/triage/all?vf=VERIFIED"
+    },
+    "filtersUat": {
+      "selected": "VERIFIED_UAT",
+      "verifiedStillSelected": false,
+      "hash": "#/triage/all?vf=VERIFIED_UAT"
+    },
+    "dashboard": {
+      "concept1": true,
+      "kpis": 8,
+      "customize": true
+    }
+  }
+}
