@@ -1721,3 +1721,177 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* —— DS-016 Premium hyperlinks & record titles —— */
+.ri-ds-link {
+  color: var(--ri-ds-text);
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 4px;
+  transition:
+    color var(--ri-ds-hover-dur) var(--ri-ds-ease),
+    background-color var(--ri-ds-hover-dur) var(--ri-ds-ease),
+    box-shadow var(--ri-ds-hover-dur) var(--ri-ds-ease);
+}
+
+.ri-ds-link:hover {
+  color: var(--ri-ds-gold);
+}
+
+.ri-ds-link:focus-visible {
+  outline: none;
+  color: var(--ri-ds-gold);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
+}
+
+.ri-ds-link:active {
+  color: #ffe08a;
+}
+
+/* Standalone record / publication titles — soft white, no permanent underline */
+.ri-ds-link--title {
+  display: inline;
+  color: rgba(241, 243, 245, 0.96);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+.ri-ds-link--title:hover {
+  color: var(--ri-ds-gold);
+  text-decoration: none;
+}
+
+.ri-ds-link--title:focus-visible {
+  color: var(--ri-ds-gold);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
+}
+
+/* Compact titles for timelines / notifications */
+.ri-ds-link--compact {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(241, 243, 245, 0.92);
+}
+
+/* Inline paragraph links — identifiable without turquoise underline treatment */
+.ri-ds-link--inline {
+  color: rgba(241, 243, 245, 0.92);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 196, 81, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.ri-ds-link--inline:hover {
+  color: var(--ri-ds-gold);
+  text-decoration-color: rgba(245, 196, 81, 0.85);
+}
+
+.ri-ds-link--inline:focus-visible {
+  color: var(--ri-ds-gold);
+  text-decoration-color: var(--ri-ds-gold);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
+}
+
+/* Internal nav / secondary references */
+.ri-ds-link--nav {
+  color: var(--ri-ds-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ri-ds-link--nav:hover,
+.ri-ds-link--nav:focus-visible {
+  color: var(--ri-ds-gold);
+}
+
+/* External source links */
+.ri-ds-link--external {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(241, 243, 245, 0.92);
+  font-weight: 500;
+}
+
+.ri-ds-link--external .ri-ds-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ri-ds-muted);
+  transition: color var(--ri-ds-hover-dur) var(--ri-ds-ease);
+}
+
+.ri-ds-link--external:hover,
+.ri-ds-link--external:focus-visible {
+  color: var(--ri-ds-gold);
+}
+
+.ri-ds-link--external:hover .ri-ds-icon,
+.ri-ds-link--external:focus-visible .ri-ds-icon {
+  color: var(--ri-ds-gold);
+}
+
+.ri-ds-link-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ri-ds-muted);
+  font-weight: 400;
+}
+
+.ri-ds-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ri-ds-link-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ri-ds-link-row:first-child {
+  padding-top: 0;
+}
+
+.ri-ds-link-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ri-ds-link-cite {
+  font-family: var(--ri-ds-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(241, 243, 245, 0.88);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ri-ds-link-cite:hover,
+.ri-ds-link-cite:focus-visible {
+  color: var(--ri-ds-gold);
+}
+
+.ri-ds-link-cite:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.45);
+  border-radius: 4px;
+}
+
+.ri-ds-prose {
+  color: var(--ri-ds-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.ri-ds-prose + .ri-ds-prose {
+  margin-top: 10px;
+}

@@ -45,4 +45,5 @@ Liquid Glass tokens are mirrored from approved Concept 1 (`dashboard-concepts.cs
 | Tables / pagination | Showcase ready |
 | Tabs / modals / drawers | Showcase ready |
 | Loading / empty / error | Showcase ready |
+| Premium hyperlinks / record titles (DS-016) | Showcase ready |
 | Operational page migration | Not started — await Gate A approval |

@@ -66,6 +66,7 @@ const SECTIONS = [
   ['ds-013', 'DS-013 Drawers & panels'],
   ['ds-014', 'DS-014 Loading states'],
   ['ds-015', 'DS-015 Empty & error'],
+  ['ds-016', 'DS-016 Hyperlinks'],
 ];
 
 function badge(kind, label) {
@@ -782,6 +783,118 @@ function buildShell() {
                   <div class="ri-ds-empty__title">Connection failure</div>
                   <p class="ri-ds-empty__hint">FORGENIQ could not reach the service. Your records are unchanged.</p>
                   <button type="button" class="ri-ds-btn ri-ds-btn--primary">${dsIcons.refresh} Retry</button>
+                </div>`,
+              )}
+            </div>
+          </section>
+
+          <section class="ri-ds-section" id="ds-016">
+            <h2 class="ri-ds-section__title">DS-016 — Premium hyperlinks &amp; record titles</h2>
+            <p class="ri-ds-section__desc">Soft white titles without permanent underlines; gold hover and focus. Inline paragraph links keep a restrained gold underline for discoverability. Demonstration destinations only.</p>
+            <div class="ri-ds-demo-grid ri-ds-demo-grid--2">
+              ${card(
+                'Publication & record titles',
+                `<div class="ri-ds-link-list">
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016">FG26/4 — Fair value assessment expectations for consumer finance</a>
+                    <span class="ri-ds-link-meta">Publication · FCA · Demonstration title</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016">OB-8841 — Client money reconciliation timing</a>
+                    <span class="ri-ds-link-meta">Obligation reference · Internal record</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016">RC-210 — Third-party concentration risk</a>
+                    <span class="ri-ds-link-meta">Risk reference · Linked control CT-044</span>
+                  </div>
+                </div>`,
+              )}
+              ${card(
+                'Timeline & notifications',
+                `<div class="ri-ds-link-list">
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--compact" href="#ds-016">PRA Dear CEO letter added to Regulatory Feed</a>
+                    <span class="ri-ds-link-meta">Activity timeline · 2 hours ago</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--compact" href="#ds-016">AI Finding F-1042 awaits first review</a>
+                    <span class="ri-ds-link-meta">Notification · Needs attention</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--compact" href="#ds-016">Impact assessment IA-119 moved to maker review</a>
+                    <span class="ri-ds-link-meta">Workflow notification · Demonstration</span>
+                  </div>
+                </div>`,
+              )}
+              ${card(
+                'Evidence, citations & controls',
+                `<div class="ri-ds-link-list">
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016">Board MI attestation pack — Q3 evidence</a>
+                    <span class="ri-ds-link-meta">Document / evidence link</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link-cite" href="#ds-016">SYSC 8.1.5R</a>
+                    <span class="ri-ds-link-meta">Regulatory citation</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--compact" href="#ds-016">CT-044 — Outsourcing oversight control</a>
+                    <span class="ri-ds-link-meta">Control reference</span>
+                  </div>
+                </div>`,
+              )}
+              ${card(
+                'Internal vs external navigation',
+                `<div class="ri-ds-link-list">
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--nav" href="#ds-007">Open Findings register</a>
+                    <span class="ri-ds-link-meta">Internal navigation</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--external" href="https://www.fca.org.uk/" target="_blank" rel="noopener noreferrer">
+                      FCA Handbook source
+                      <span class="ri-ds-sr-only">(opens in a new tab)</span>
+                      ${dsIcons.externalLink}
+                    </a>
+                    <span class="ri-ds-link-meta">External source · SVG indicator</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--external" href="https://www.bankofengland.co.uk/prudential-regulation" target="_blank" rel="noopener noreferrer">
+                      PRA publications library
+                      <span class="ri-ds-sr-only">(opens in a new tab)</span>
+                      ${dsIcons.externalLink}
+                    </a>
+                    <span class="ri-ds-link-meta">External source · SVG indicator</span>
+                  </div>
+                </div>`,
+              )}
+              ${card(
+                'Inline paragraph links',
+                `<p class="ri-ds-prose">Review the linked obligation
+                  <a class="ri-ds-link ri-ds-link--inline" href="#ds-016">OB-8841</a>
+                  against the cited rule
+                  <a class="ri-ds-link ri-ds-link--inline" href="#ds-016">SYSC 8.1.5R</a>
+                  before completing maker-checker review.</p>
+                  <p class="ri-ds-prose">Supporting evidence is available in the
+                  <a class="ri-ds-link ri-ds-link--inline" href="#ds-016">Q3 attestation pack</a>.
+                  Inline links keep a restrained gold underline so they remain identifiable in body copy.</p>`,
+                'Standalone titles above use no permanent underline',
+              )}
+              ${card(
+                'States',
+                `<div class="ri-ds-link-list">
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016">Default record title</a>
+                    <span class="ri-ds-link-meta">Soft white · no underline</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016" style="color:var(--ri-ds-gold)">Hover / active preview</a>
+                    <span class="ri-ds-link-meta">Approved gold accent</span>
+                  </div>
+                  <div class="ri-ds-link-row">
+                    <a class="ri-ds-link ri-ds-link--title" href="#ds-016" style="color:var(--ri-ds-gold);box-shadow:0 0 0 2px rgba(245,196,81,.45)">Keyboard focus preview</a>
+                    <span class="ri-ds-link-meta">Subtle gold focus ring</span>
+                  </div>
                 </div>`,
               )}
             </div>
