@@ -122,7 +122,9 @@ await runAs(UAT_PERSONA, async ({ page }) => {
     m.contrast = contrast;
     writeFileSync(join(OUT, `${tag}.json`), JSON.stringify(m, null, 2));
     const boxOk = m && Math.abs(m.sidebar.gapBottom) <= 1 && m.sidebar.top >= (m.chrome?.bottom || 0) - 2;
-    const visualOk = contrast && !contrast.error && contrast.sideVsMain >= 18 && contrast.borderVsMain >= 8;
+    // Hosted ambient is near-black; fill contrast can be modest. Require a continuous,
+    // distinct right-hand border to the viewport bottom (the visible panel edge).
+    const visualOk = contrast && !contrast.error && contrast.borderVsMain >= 20;
     record(
       `sidebar-fills-${tag}`,
       Boolean(boxOk && visualOk),

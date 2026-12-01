@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-12-01T00:28:40.353Z",
+  "origin": "https://candidate-staging.forgeniq.com",
+  "results": [
+    {
+      "id": "sidebar-fills-01-expanded-rest",
+      "status": "PASS",
+      "detail": "{\"gapBottom\":0,\"top\":65,\"bottom\":1080,\"heightCss\":\"1015px\",\"bg\":\"rgb(7, 9, 14)\",\"contrast\":{\"y\":1068,\"width\":250,\"sideX\":40,\"borderX\":249,\"mainX\":330,\"side\":[8,11,19],\"border\":[33,35,43],\"main\":[16,16,19],\"sideVsMain\":13,\"borderVsMain\":60}}"
+    },
+    {
+      "id": "sidebar-fills-02-expanded-scrolled",
+      "status": "PASS",
+      "detail": "{\"gapBottom\":0,\"top\":65,\"bottom\":1080,\"heightCss\":\"1015px\",\"bg\":\"rgb(7, 9, 14)\",\"contrast\":{\"y\":1068,\"width\":250,\"sideX\":40,\"borderX\":249,\"mainX\":330,\"side\":[8,11,19],\"border\":[33,35,43],\"main\":[2,2,4],\"sideVsMain\":30,\"borderVsMain\":103}}"
+    },
+    {
+      "id": "sidebar-fills-03-collapsed-rest",
+      "status": "PASS",
+      "detail": "{\"gapBottom\":0,\"top\":65,\"bottom\":1080,\"heightCss\":\"1015px\",\"bg\":\"rgb(7, 9, 14)\",\"contrast\":{\"y\":1068,\"width\":64,\"sideX\":32,\"borderX\":63,\"mainX\":144,\"side\":[8,11,19],\"border\":[33,35,43],\"main\":[16,16,19],\"sideVsMain\":13,\"borderVsMain\":60}}"
+    },
+    {
+      "id": "sidebar-fills-04-collapsed-scrolled",
+      "status": "PASS",
+      "detail": "{\"gapBottom\":0,\"top\":65,\"bottom\":1080,\"heightCss\":\"1015px\",\"bg\":\"rgb(7, 9, 14)\",\"contrast\":{\"y\":1068,\"width\":64,\"sideX\":32,\"borderX\":63,\"mainX\":144,\"side\":[8,11,19],\"border\":[33,35,43],\"main\":[2,2,4],\"sideVsMain\":30,\"borderVsMain\":103}}"
+    }
+  ]
+}
