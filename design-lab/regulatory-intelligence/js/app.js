@@ -68,6 +68,7 @@ import { mySectorIds } from './landscape-helpers.js';
 import { SCENARIOS, MARKET_INTEL_URL, PRODUCT_RI_LABEL, PRODUCT_MI_LABEL, DOCUMENT_TITLE_RI } from './seed-data.js';
 import { isWithinForwardDateWindow } from './workflow-helpers.js';
 import { renderViewSafe } from './router.js';
+import { isConcept1DashboardRoute } from './dashboard-concepts/concept1-header-route.js';
 import { viewPersistenceRecovery } from './error-views.js';
 import { confirmDialog } from './components.js';
 import { bindTerminalDetail } from './terminal-detail-modal.js';
@@ -471,7 +472,7 @@ function renderShell() {
     : buildNotifications(getState()).filter((n) => !n.read).length;
   const alerts = document.getElementById('chrome-notifications');
   const concept1HeaderBell = document.getElementById('c1-chrome-notifications');
-  const onConcept1Chrome = (location.hash || '').includes('/dashboard-concepts/1');
+  const onConcept1Chrome = isConcept1DashboardRoute();
   if (alerts && !onConcept1Chrome && !concept1HeaderBell) {
     alerts.textContent = unread ? `Alerts (${unread})` : 'Alerts';
   } else if (alerts && onConcept1Chrome) {
@@ -527,7 +528,7 @@ function renderShell() {
   bindViewHandlers();
   applyCalendarRailVisibility(routeKey);
   scrollToSourceHighlight();
-  if ((location.hash || '').includes('/dashboard-concepts/1')) {
+  if (isConcept1DashboardRoute()) {
     requestAnimationFrame(() => {
       document.dispatchEvent(new CustomEvent('ri-shell-rendered', { bubbles: false }));
     });

@@ -39,9 +39,14 @@ export function renderConcept1MonthCalendar(m) {
       : '';
 
   const unavailable = !m.calendar?.available
-    ? `<p class="ri-dash-c1-demo-tag">Demonstration layout only — ${esc(m.calendar?.reason || 'calendar unavailable on this dashboard in connected mode')}. No fabricated deadline events.</p>`
+    ? `<p class="ri-dash-c1-demo-tag">${esc(
+        m.operational || m.suppressDemo
+          ? m.calendar?.reason ||
+              'Tenant calendar data loads after an authorised connected session. No fabricated deadline events.'
+          : `Demonstration layout only — ${m.calendar?.reason || 'calendar unavailable on this dashboard in connected mode'}. No fabricated deadline events.`,
+      )}</p>`
     : m.connected
-      ? `<p class="ri-dash-c1-demo-tag">Scenario / tenant calendar slice — not the full production calendar API.</p>`
+      ? `<p class="ri-dash-c1-demo-tag">Connected calendar widget — not a substitute for the full Regulatory Calendar page.</p>`
       : '';
 
   return `<div class="ri-dash-c1-cal" role="group" aria-label="Regulatory calendar ${esc(monthLabel)}">

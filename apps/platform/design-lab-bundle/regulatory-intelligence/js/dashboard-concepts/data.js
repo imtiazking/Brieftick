@@ -132,6 +132,8 @@ export function buildDashboardExplorationModel() {
   return {
     connected,
     connectedIntent: isConnectedModeIntent(s),
+    operational: false,
+    suppressDemo: false,
     dataAsOf: formatDate(dataAsOfIso),
     dataAsOfIso,
     headline,
@@ -155,4 +157,47 @@ export function buildDashboardExplorationModel() {
       { id: 'executive-narrative', label: 'Executive FORGENIQ Read (connected)', reason: 'Unavailable in connected mode on the operational dashboard.' },
     ],
   };
+}
+
+/**
+ * Operational `#/dashboard` model — Concept 1 presentation with tenant data only.
+ * Never surfaces demonstration / scenario fixtures as live metrics.
+ */
+export function buildOperationalDashboardModel() {
+  const m = buildDashboardExplorationModel();
+  m.operational = true;
+  if (m.connected) {
+    m.suppressDemo = false;
+    return m;
+  }
+  m.suppressDemo = true;
+  m.headline = m.connectedIntent
+    ? 'Authorised tenant data is required for the operational dashboard'
+    : 'Connect to staging to load authorised tenant metrics';
+  m.catalogueCount = null;
+  m.materialOpenCount = null;
+  m.kpis = (m.kpis || []).map((k) => ({
+    ...k,
+    value: '—',
+    unavailable: true,
+    hint: 'Unavailable until connected',
+  }));
+  m.secondary = (m.secondary || []).map((k) => ({
+    ...k,
+    value: '—',
+    unavailable: true,
+  }));
+  m.feed = [];
+  m.timeline = [];
+  m.priorityActions = [];
+  m.pendingApprovals = [];
+  m.tenantSummary = null;
+  m.forgeniqRead = null;
+  m.traceBlocks = [];
+  m.calendar = {
+    available: false,
+    reason: 'Tenant calendar data loads after an authorised connected session.',
+  };
+  m.stats = {};
+  return m;
 }

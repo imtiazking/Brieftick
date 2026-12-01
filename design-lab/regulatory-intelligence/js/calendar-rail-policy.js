@@ -5,7 +5,7 @@
 const STORAGE_KEY = 'forgeniq-ri-calendar-rail';
 
 /** Routes where the calendar rail is shown by default when the user has not collapsed it. */
-const DEFAULT_OPEN = new Set(['dashboard', 'horizon', 'feed', 'library', 'obligations']);
+const DEFAULT_OPEN = new Set(['horizon', 'feed', 'library', 'obligations']);
 
 /** Routes where the rail is available but hidden until the user opens it. */
 const OPTIONAL = new Set(['changes', 'horizon/consultations']);
@@ -31,7 +31,8 @@ export function writeCalendarRailUserOpen(open) {
 
 export function calendarRailPolicyForRoute(routeKey) {
   const raw = (routeKey || 'dashboard').replace(/^\//, '');
-  if (raw === 'dashboard-concepts' || raw.startsWith('dashboard-concepts/')) {
+  // Concept 1 operational dashboard and exploration previews use in-dashboard calendar widgets.
+  if (raw === 'dashboard' || raw === 'dashboard-concepts' || raw.startsWith('dashboard-concepts/')) {
     return 'hidden';
   }
   const key = raw;

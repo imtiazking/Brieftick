@@ -29,6 +29,14 @@ export function layoutConcept1(m) {
   return shell(1, 'Concept 1 — Premium Regulatory Command Centre', body);
 }
 
+/** Operational RI dashboard — same Concept 1 workspace without exploration banner. */
+export function layoutConcept1Operational(m) {
+  const body = `${concept1Header(m)}
+    ${concept1KpiRow(m)}
+    ${concept1CustomizeShell(m)}`;
+  return `<div class="ri-dash-explore ri-dash-concept ri-dash-concept--1" data-dash-concept="1" data-c1-operational="1">${body}</div>`;
+}
+
 export function layoutConcept2(m) {
   const body = `
     <header class="ri-dash-c2__head">

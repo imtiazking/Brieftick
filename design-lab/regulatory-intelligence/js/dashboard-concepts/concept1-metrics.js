@@ -89,6 +89,29 @@ function movement({ count, label, tone }) {
 
 export function buildConcept1Kpis(m) {
   const stats = m.stats || {};
+  if ((m.operational || m.suppressDemo) && !m.connected) {
+    const unavailable = (key, label, href, border, icon) => ({
+      key,
+      label,
+      href,
+      display: '—',
+      unavailable: true,
+      value: '—',
+      border,
+      icon,
+      movement: null,
+    });
+    return [
+      unavailable('publications', 'Publications', '#/library', 'gold', KPI_ICONS.publications),
+      unavailable('changes', 'Regulatory Changes', '#/changes', 'teal', KPI_ICONS.changes),
+      unavailable('obligations', 'Obligations', '#/obligations', 'emerald', KPI_ICONS.obligations),
+      unavailable('impacts', 'Impact Assessments', '#/assessments', 'teal', KPI_ICONS.impact),
+      unavailable('risks', 'Open Risks', '#/risks', 'amber', KPI_ICONS.risks),
+      unavailable('controls', 'Controls', '#/controls', 'emerald', KPI_ICONS.controls),
+      unavailable('assurance', 'Assurance', '#/assurance', 'amber', KPI_ICONS.assurance),
+      unavailable('remediation', 'Open Remediation', '#/issues', 'risk', KPI_ICONS.remediation),
+    ];
+  }
   const pubsVal = formatKpiValue(m.catalogueCount ?? stats.catalogueCount ?? 0);
   const changesVal = formatKpiValue(countOpenChanges());
   const obligationsVal = formatKpiValue(

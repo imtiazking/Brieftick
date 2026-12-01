@@ -2,7 +2,8 @@
  * Concept 1 dashboard customise mode — library, drag/drop, resize, preferences.
  */
 import { esc } from './data.js';
-import { buildDashboardExplorationModel } from './data.js';
+import { buildDashboardExplorationModel, buildOperationalDashboardModel } from './data.js';
+import { isConcept1DashboardRoute } from './concept1-header-route.js';
 import {
   defaultConcept1Layout,
   WIDGET_CATEGORIES,
@@ -281,7 +282,10 @@ function paintLibraryPanel() {
 function paintWorkspace({ force = false } = {}) {
   const root = conceptRoot();
   if (!root) return;
-  const m = buildDashboardExplorationModel();
+  const operational =
+    root.getAttribute('data-c1-operational') === '1' ||
+    (isConcept1DashboardRoute() && !(location.hash || '').includes('/dashboard-concepts/'));
+  const m = operational ? buildOperationalDashboardModel() : buildDashboardExplorationModel();
   const layout = activeLayout();
   const host = root.querySelector('[data-c1-customize-root]');
   if (!host) return;

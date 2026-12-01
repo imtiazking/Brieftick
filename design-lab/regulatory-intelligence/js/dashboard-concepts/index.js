@@ -2,9 +2,9 @@ import './concept1-carousel.js';
 import './concept1-notifications-bell.js';
 import './concept1-customize-chrome.js';
 import './concept1-customize.js';
-import { buildDashboardExplorationModel } from './data.js';
+import { buildDashboardExplorationModel, buildOperationalDashboardModel } from './data.js';
 import { esc } from './data.js';
-import { renderConceptLayout } from './layouts.js';
+import { layoutConcept1Operational, renderConceptLayout } from './layouts.js';
 import { exploreBanner } from './partials.js';
 
 export const DASHBOARD_CONCEPTS = [
@@ -52,7 +52,7 @@ export function renderDashboardConceptsIndex() {
   <div class="ri-dash-compare">
     <header class="ri-dash-compare__intro">
       <h1>Phase 2 dashboard concepts</h1>
-      <p class="ri-muted">Five isolated previews sharing the approved sidebar and header. Operational dashboard: <a href="#/dashboard">#/dashboard</a>.</p>
+      <p class="ri-muted">Five isolated previews sharing the approved sidebar and header. Operational dashboard (approved Concept 1): <a href="#/dashboard">#/dashboard</a>.</p>
       <p class="ri-muted">Staging access only · not linked from navigation.</p>
     </header>
     <div class="ri-dash-compare__grid">${cards}</div>
@@ -70,4 +70,10 @@ export function renderDashboardConceptsExplorer(routeRest) {
   const slug = routeRest?.[0];
   if (!slug) return renderDashboardConceptsIndex();
   return renderDashboardConcept(slug);
+}
+
+/** Approved Concept 1 as the operational Regulatory Intelligence dashboard. */
+export function renderOperationalConcept1Dashboard() {
+  const model = buildOperationalDashboardModel();
+  return layoutConcept1Operational(model);
 }

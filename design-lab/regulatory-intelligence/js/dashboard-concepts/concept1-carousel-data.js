@@ -72,10 +72,32 @@ function statusRows(items, field = 'status') {
 }
 
 function demoFoot(m) {
-  return m.connected ? '' : 'Demonstration scenario data — labelled for layout review.';
+  if (m.connected) return '';
+  if (m.suppressDemo || m.operational) return 'Authorised tenant data required — demonstration fixtures hidden.';
+  return 'Demonstration scenario data — labelled for layout review.';
+}
+
+function operationalUnavailableSlides(m, panelTitle) {
+  if (m.connected || !(m.suppressDemo || m.operational)) return null;
+  return [
+    {
+      id: 'tenant-data-required',
+      title: panelTitle,
+      sub: 'Authorised tenant data required',
+      body: renderConcept1Unavailable({
+        title: panelTitle,
+        message:
+          'Connect to staging with an authorised organisation session. Demonstration fixtures are not shown on the operational dashboard.',
+        demo: false,
+      }),
+      demo: false,
+    },
+  ];
 }
 
 export function buildIntelCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Regulatory Intelligence');
+  if (blocked) return blocked;
   const pubs = getViewPublications();
   const monthly = concept1MonthlySeries();
   const trendFootnote = monthly.sparse
@@ -207,6 +229,8 @@ export function buildIntelCarouselSlides(m) {
 }
 
 export function buildGrcCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Risk, Controls and Assurance');
+  if (blocked) return blocked;
   const obligSegments = buildConcept1ObligationSegments(m);
   const obligFootnote =
     m.connected && obligSegments.every((s) => s.value === 0)
@@ -326,6 +350,8 @@ export function buildGrcCarouselSlides(m) {
 }
 
 export function buildCoverageCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Coverage and Traceability');
+  if (blocked) return blocked;
   const exposureRows = buildConcept1ExposureRows(m);
   const exposureNote = m.connected
     ? 'Register counts below — composite regulatory exposure index not computed on operational dashboard.'

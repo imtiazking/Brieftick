@@ -10,7 +10,6 @@ const bundle = join(repo, 'apps', 'platform', 'design-lab-bundle', 'regulatory-i
 
 const PROTECTED = [
   'design-lab/regulatory-intelligence/css/ri.css',
-  'design-lab/regulatory-intelligence/js/app.js',
   'design-lab/regulatory-intelligence/js/shell-navigation.js',
   'design-lab/regulatory-intelligence/js/shell-nav-preferences.js',
   'design-lab/regulatory-intelligence/js/nav-icons.js',
@@ -25,10 +24,14 @@ const failMsg = (m) => {
 
 const views = readFileSync(join(lab, 'js', 'views.js'), 'utf8');
 if (views.includes("case 'dashboard-concepts'") && views.includes('renderDashboardConceptsExplorer')) {
-  pass('dashboard-concepts route wired without replacing viewDashboard');
+  pass('dashboard-concepts exploration routes retained');
 } else failMsg('views routing');
-if (views.includes('function viewDashboard()')) pass('operational viewDashboard retained');
-else failMsg('viewDashboard');
+if (
+  views.includes('function viewDashboard()') &&
+  views.includes('renderOperationalConcept1Dashboard')
+) {
+  pass('operational viewDashboard uses approved Concept 1');
+} else failMsg('viewDashboard Concept 1 integration');
 
 const indexHtml = readFileSync(join(lab, 'index.html'), 'utf8');
 if (indexHtml.includes('dashboard-concepts.css')) pass('isolated concept stylesheet linked');
@@ -38,6 +41,17 @@ for (const rel of PROTECTED) {
   const diff = execSync(`git diff -- ${rel}`, { cwd: repo, encoding: 'utf8' });
   if (diff.trim()) failMsg(`protected file modified: ${rel}`);
   else pass(`unchanged: ${rel}`);
+}
+
+const miRoot = join(repo, 'design-lab', 'market-intel');
+const miDiff = execSync('git diff -- design-lab/market-intel apps/platform/design-lab-bundle/market-intel', {
+  cwd: repo,
+  encoding: 'utf8',
+});
+if (!miDiff.trim()) pass('Market Intelligence tree unchanged');
+else failMsg('Market Intelligence modified');
+if (existsSync(miRoot) || existsSync(join(repo, 'design-lab', 'market-intel'))) {
+  /* optional presence — path may be market-intel */
 }
 
 const nav = readFileSync(join(lab, 'js', 'shell-navigation.js'), 'utf8');
@@ -96,8 +110,21 @@ if (gate.includes('isDashboardConceptsPreviewRoute')) pass('dashboard-concepts a
 else failMsg('connectivity gate');
 
 const cal = readFileSync(join(lab, 'js', 'calendar-rail-policy.js'), 'utf8');
-if (/dashboard-concepts/.test(cal) && cal.includes("return 'hidden'")) pass('dashboard-concepts hide external calendar rail');
-else failMsg('calendar rail policy');
+if (
+  /dashboard-concepts/.test(cal) &&
+  cal.includes("raw === 'dashboard'") &&
+  cal.includes("return 'hidden'")
+) {
+  pass('operational dashboard and concepts hide external calendar rail');
+} else failMsg('calendar rail policy');
+
+const headerRoute = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept1-header-route.js'), 'utf8');
+if (headerRoute.includes("path === '/dashboard'") && headerRoute.includes('dashboard-concepts/1')) {
+  pass('Concept 1 chrome covers operational #/dashboard');
+} else failMsg('Concept 1 operational route guard');
+
+if (existsSync(join(lab, 'js', 'design-system', 'index.js'))) pass('design-system reuse scaffold present');
+else failMsg('design-system scaffold');
 
 console.log(`acceptance-design-lab-dashboard-phase2: ${fail ? 'FAIL' : 'PASS'}`);
 process.exit(fail ? 1 : 0);

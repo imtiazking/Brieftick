@@ -31,7 +31,27 @@ function countBy(items, keyFn) {
 }
 
 function demoFoot(m) {
-  return m.connected ? '' : 'Demonstration scenario data — labelled for layout review.';
+  if (m.connected) return '';
+  if (m.suppressDemo || m.operational) return 'Authorised tenant data required — demonstration fixtures hidden.';
+  return 'Demonstration scenario data — labelled for layout review.';
+}
+
+function operationalUnavailableSlides(m, panelTitle) {
+  if (m.connected || !(m.suppressDemo || m.operational)) return null;
+  return [
+    {
+      id: 'tenant-data-required',
+      title: panelTitle,
+      sub: 'Authorised tenant data required',
+      body: renderConcept1Unavailable({
+        title: panelTitle,
+        message:
+          'Connect to staging with an authorised organisation session. Demonstration fixtures are not shown on the operational dashboard.',
+        demo: false,
+      }),
+      demo: false,
+    },
+  ];
 }
 
 function horizonTopics(publications) {
@@ -119,6 +139,8 @@ function buildRiskHeatmapCells(risks) {
 }
 
 export function buildHotspotsCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Regulatory Hotspots');
+  if (blocked) return blocked;
   const st = getState();
   const pubs = getViewPublications();
   const today = m.dataAsOfIso || DEMO_TODAY;
@@ -206,6 +228,8 @@ export function buildHotspotsCarouselSlides(m) {
 }
 
 export function buildRiskMatrixCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Risk Matrix');
+  if (blocked) return blocked;
   const st = getState();
   const cat = getConnectedCatalogue(st);
   const risks = m.connected ? (cat.risks || []).filter((r) => r._connected !== false) : scenarioFilter(st.risks || []);
@@ -320,6 +344,8 @@ export function buildRiskMatrixCarouselSlides(m) {
 }
 
 export function buildEmergingCarouselSlides(m) {
+  const blocked = operationalUnavailableSlides(m, 'Emerging Themes');
+  if (blocked) return blocked;
   const pubs = getViewPublications();
   const topics = horizonTopics(pubs).map((t) => ({ ...t, tone: t.value >= 5 ? 'amber' : 'emerald' }));
   const consultPubs = pubs.filter((p) => p.consultationDeadline);
