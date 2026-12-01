@@ -369,12 +369,25 @@ function syncPaginationUi(screen, body) {
   }
 }
 
+function applyFilterChipSelection(container, activeKey, attrName) {
+  if (!container) return;
+  container.querySelectorAll(`[data-${attrName}]`).forEach((btn) => {
+    const on = btn.getAttribute(`data-${attrName}`) === activeKey;
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
 export async function loadConnectedTriageScreen(screen, root, { force = false } = {}) {
   const state = getState();
   const base = apiBase(state);
   const queue = screen.getAttribute('data-triage-screen') || '';
   const rawSegment = screen.getAttribute('data-triage-segment') || '';
   const segment = LEGACY_TRIAGE_SEGMENT[rawSegment] || rawSegment;
+  // Keep dataset aligned with hash query (back/forward + shared links).
+  const fromQuery = readTriageFilterQuery();
+  if (fromQuery.verificationFilter) screen.dataset.verificationFilter = fromQuery.verificationFilter;
+  if (fromQuery.approvalFilter) screen.dataset.approvalFilter = fromQuery.approvalFilter;
   const loadKey = `${queue}|${screen.dataset.triagePage || '1'}|${screen.dataset.triagePageSize || '50'}|${screen.dataset.verificationFilter || 'ALL'}|${screen.dataset.approvalFilter || 'ALL'}|${screen.dataset.triageSearch || ''}`;
   if (!force && screen.dataset.loadKey === loadKey) return;
   screen.dataset.loadKey = loadKey;
@@ -585,16 +598,20 @@ function bindTriageFilters(screen) {
     const vf = event.target.closest('[data-triage-verification-filter]');
     const af = event.target.closest('[data-triage-approval-filter]');
     if (vf) {
-      screen.dataset.verificationFilter = vf.getAttribute('data-triage-verification-filter');
+      const key = vf.getAttribute('data-triage-verification-filter') || 'ALL';
+      screen.dataset.verificationFilter = key;
       screen.dataset.triagePage = '1';
       screen.dataset.loadKey = '';
+      applyFilterChipSelection(screen.querySelector('[data-triage-verification-filters]'), key, 'triage-verification-filter');
       writeTriageFilterQuery(screen);
       loadConnectedTriageScreen(screen, document);
     }
     if (af) {
-      screen.dataset.approvalFilter = af.getAttribute('data-triage-approval-filter');
+      const key = af.getAttribute('data-triage-approval-filter') || 'ALL';
+      screen.dataset.approvalFilter = key;
       screen.dataset.triagePage = '1';
       screen.dataset.loadKey = '';
+      applyFilterChipSelection(screen.querySelector('[data-triage-approval-filters]'), key, 'triage-approval-filter');
       writeTriageFilterQuery(screen);
       loadConnectedTriageScreen(screen, document);
     }
