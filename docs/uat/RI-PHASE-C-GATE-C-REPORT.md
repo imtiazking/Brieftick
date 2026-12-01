@@ -95,4 +95,5 @@ See `docs/uat/RI-PHASE-C-ROUTE-INVENTORY.md` (complete authorised operational se
 
 ## Local Git
 
-Phase C commit SHA recorded after local commit (see EXECUTION-LOG).
+- Phase C: `5ab4954` (`feat(ri): Phase C ops Liquid Glass migration for Gate C review`)
+- Frozen baselines: Phase A `2d25c70` · Phase B `b53c9d6`

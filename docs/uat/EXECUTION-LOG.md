@@ -13,6 +13,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Tests | Local route probe (≥30 ops routes + dashboard + MI); glass inputs/panels; publication tabs; no white default inputs on sampled pages |
 | Deploy | **None** — no Vercel, no push |
 | Evidence | `docs/uat/RI-PHASE-C-ROUTE-INVENTORY.md`, `docs/uat/RI-PHASE-C-GATE-C-REPORT.md` |
+| Commit | `5ab4954` |
 | Gate | **Approval Gate C** — consolidated local application review |
 
 ## 2026-11-29 — Concept 1 customisable dashboard + eight KPI journey (candidate, visual approval pending)
