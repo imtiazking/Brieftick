@@ -24,12 +24,21 @@ const store = readFileSync(join(lab, 'store.js'), 'utf8');
 const route = readFileSync(join(root, 'apps', 'platform', 'app', 'api', 'ri-lab', 'triage', 'route.ts'), 'utf8');
 const service = readFileSync(join(root, 'apps', 'platform', 'lib', 'ri', 'services', 'triage-queues.ts'), 'utf8');
 
+const dashData = readFileSync(join(lab, 'dashboard-concepts', 'data.js'), 'utf8');
 check('router knows triage', router.includes("'triage'"));
 check('views render triage screens', views.includes("case 'triage'") && views.includes('renderTriageScreen'));
-check('dashboard mounts live triage board', views.includes('renderTriageBoard()'));
+// Operational #/dashboard is approved Concept 1 — triage queues remain dedicated routes (sidebar), not an embedded board.
+check(
+  'operational dashboard uses Concept 1 with triage queues intact',
+  views.includes('renderOperationalConcept1Dashboard') &&
+    views.includes("case 'triage'") &&
+    app.includes('triage/ai-findings'),
+);
 check(
   'dashboard avoids zero headline before catalogue ready',
-  store.includes('catalogueLoading') && views.includes('Loading staging catalogue') && store.includes('publicationTotal'),
+  store.includes('catalogueLoading') &&
+    dashData.includes('Loading staging catalogue') &&
+    store.includes('publicationTotal'),
 );
 check('catalogue loader stores summary total', catalogue.includes('catalogue/summary') && catalogue.includes('publicationTotal'));
 check('navigation exposes six workflow queues', ['triage/ai-findings', 'triage/verified-obligations', 'triage/all'].every((p) => app.includes(p)));
