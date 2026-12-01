@@ -93,4 +93,8 @@ See `docs/uat/RI-PHASE-C-ROUTE-INVENTORY.md`.
 
 ## Local Git
 
-Local commit created for structural Gate C evidence after acceptance probes (no push).
+- Structural Gate C: `22a90e1` (`feat(ri): Phase C structural template migration for Gate C`)
+- Prior CSS Gate C: `5ab4954`
+- Presentation access restore: `50d527d`
+- Frozen baselines: Phase A `2d25c70` · Phase B `b53c9d6`
+- **No push**
