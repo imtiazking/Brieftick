@@ -27,7 +27,21 @@ export const SIDE_NAV = [
     items: [
       { path: 'library', label: 'Publications', icon: 'files' },
       { path: 'changes', label: 'Regulatory Changes', icon: 'gitCompareArrows' },
-      { path: 'triage/all', label: 'Findings & Triage', icon: 'listFilter' },
+      {
+        id: 'findings-triage',
+        label: 'Findings & Triage',
+        icon: 'listFilter',
+        path: 'triage/all',
+        children: [
+          { path: 'triage/all', label: 'All Findings', icon: 'layers' },
+          { path: 'triage/ai-findings', label: 'AI Findings', icon: 'sparkles' },
+          { path: 'triage/verified-obligations', label: 'Verified Obligations', icon: 'clipboardCheck' },
+          { path: 'triage/non-obligations', label: 'Non-Obligations', icon: 'fileX' },
+          { path: 'triage/rejected', label: 'Rejected Findings', icon: 'circleX' },
+          { path: 'triage/exceptions', label: 'Exceptions', icon: 'circleAlert' },
+          { path: 'triage/not-applicable', label: 'Not Applicable', icon: 'ban' },
+        ],
+      },
       { path: 'obligations', label: 'Obligations', icon: 'clipboardList' },
       { path: 'assessments', label: 'Impact Assessments', icon: 'chartNoAxesCombined' },
     ],
@@ -135,6 +149,69 @@ function linkLabel(label, iconName) {
   return `${iconSpan(iconName || 'link', label)}<span class="ri-sidebar__label">${label}</span>`;
 }
 
+function nestChevron(open) {
+  return `<span class="ri-sidebar__nest-chevron" aria-hidden="true">${navIcon(open ? 'chevronDown' : 'chevronRight')}</span>`;
+}
+
+function routeMatchesItem(routeKey, it) {
+  const hashSeg = it.hash?.startsWith('#') ? it.hash.slice(1) : null;
+  const subPath = hashSeg ? `${it.path}/${hashSeg}` : it.path;
+  return (
+    routeKey === subPath ||
+    routeKey.startsWith(`${subPath}/`) ||
+    (hashSeg == null && (routeKey === it.path || routeKey.startsWith(`${it.path}/`)))
+  );
+}
+
+function nestChildActive(routeKey, nest) {
+  return (nest.children || []).some((child) => routeMatchesItem(routeKey, child));
+}
+
+function renderNestItem(nest, routeKey, collapsed) {
+  const childActive = nestChildActive(routeKey, nest);
+  // Auto-expand when a child route is active; otherwise honour persisted preference.
+  const nestOpen = childActive || !collapsed.has(nest.id);
+  const parentActive = childActive || routeKey === nest.path;
+  const children = (nest.children || [])
+    .map((it) => {
+      const href = sideNavHref(it);
+      const active = routeMatchesItem(routeKey, it);
+      return `<a class="ri-sidebar__sublink ri-sidebar__nestedlink${active ? ' is-active' : ''}" href="${href}" data-nav-link="${it.path}" title="${it.label}">${linkLabel(it.label, it.icon)}</a>`;
+    })
+    .join('');
+  return `<div class="ri-sidebar__nest" data-nav-nest="${nest.id}">
+    <div class="ri-sidebar__nest-row">
+      <a class="ri-sidebar__sublink ri-sidebar__nest-parent${parentActive ? ' is-active' : ''}" href="#/${nest.path}" data-nav-link="${nest.path}" title="${nest.label}">
+        ${linkLabel(nest.label, nest.icon)}
+      </a>
+      <button type="button" class="ri-sidebar__nest-toggle" data-nav-nest-collapse="${nest.id}" aria-expanded="${nestOpen}" aria-label="${nestOpen ? 'Collapse' : 'Expand'} ${nest.label}" title="${nestOpen ? 'Collapse' : 'Expand'} ${nest.label}">
+        ${nestChevron(nestOpen)}
+      </button>
+    </div>
+    <div class="ri-sidebar__nest-children" role="group" aria-label="${nest.label} queues" ${nestOpen ? '' : 'hidden'}>${children}</div>
+  </div>`;
+}
+
+function renderSectionItem(it, routeKey, collapsed) {
+  if (it.children?.length) {
+    return renderNestItem(it, routeKey, collapsed);
+  }
+  const href = sideNavHref(it);
+  const hashSeg = it.hash?.startsWith('#') ? it.hash.slice(1) : null;
+  const key = it.hash ? `${it.path}${it.hash}` : it.path;
+  const active = routeMatchesItem(routeKey, it);
+  return `<a class="ri-sidebar__sublink${active ? ' is-active' : ''}" href="${href}" data-nav-link="${key}" title="${it.label}">${linkLabel(it.label, it.icon)}</a>`;
+}
+
+function sectionHasActiveChild(section, routeKey) {
+  return (section.items || []).some((it) => {
+    if (it.children?.length) {
+      return nestChildActive(routeKey, it) || routeKey === it.path || routeKey.startsWith(`${it.path}/`);
+    }
+    return routeMatchesItem(routeKey, it);
+  });
+}
+
 export function renderSidebarNav(routeKey, collapsedGroups, productMode = readProductShellMode()) {
   const collapsed = collapsedGroups || readCollapsedSectionSet();
   let html = '';
@@ -146,23 +223,11 @@ export function renderSidebarNav(routeKey, collapsedGroups, productMode = readPr
       continue;
     }
     groupIndex += 1;
-    const open = !collapsed.has(section.id);
-    const childActive = section.items.some(
-      (it) => routeKey === it.path || routeKey.startsWith(`${it.path}/`) || routeKey.split('/')[0] === it.path,
-    );
-    const links = section.items
-      .map((it) => {
-        const href = sideNavHref(it);
-        const hashSeg = it.hash?.startsWith('#') ? it.hash.slice(1) : null;
-        const subPath = hashSeg ? `${it.path}/${hashSeg}` : it.path;
-        const active =
-          routeKey === subPath ||
-          routeKey.startsWith(`${subPath}/`) ||
-          (hashSeg == null && (routeKey === it.path || routeKey.startsWith(`${it.path}/`)));
-        const key = it.hash ? `${it.path}${it.hash}` : it.path;
-        return `<a class="ri-sidebar__sublink${active ? ' is-active' : ''}" href="${href}" data-nav-link="${key}" title="${it.label}">${linkLabel(it.label, it.icon)}</a>`;
-      })
-      .join('');
+    const childActive = sectionHasActiveChild(section, routeKey);
+    // Auto-open parent Regulatory Intelligence section when a triage nest child is active.
+    const forceSectionOpen = childActive;
+    const open = forceSectionOpen || !collapsed.has(section.id);
+    const links = section.items.map((it) => renderSectionItem(it, routeKey, collapsed)).join('');
     html += `
       <section class="ri-sidebar__group${groupIndex > 1 ? ' ri-sidebar__group--divider' : ''}" data-nav-section="${section.id}">
         <button type="button" class="ri-sidebar__group-btn${childActive ? ' is-active' : ''}" data-nav-collapse="${section.id}" aria-expanded="${open}" title="${section.label}">
@@ -187,6 +252,25 @@ export function bindSidebarNav(handlers = {}) {
       btn.setAttribute('aria-expanded', String(open));
       const caret = btn.querySelector('.ri-sidebar__caret');
       if (caret) caret.textContent = open ? '▾' : '▸';
+      persistSectionCollapse(id, open);
+      handlers.onToggle?.(id, open);
+    });
+  });
+
+  document.querySelectorAll('[data-nav-nest-collapse]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const id = btn.getAttribute('data-nav-nest-collapse');
+      const nest = btn.closest('[data-nav-nest]');
+      const panel = nest?.querySelector('.ri-sidebar__nest-children');
+      if (!panel || !id) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', `${open ? 'Collapse' : 'Expand'} ${nest?.querySelector('.ri-sidebar__nest-parent')?.getAttribute('title') || 'submenu'}`);
+      const chevron = btn.querySelector('.ri-sidebar__nest-chevron');
+      if (chevron) chevron.innerHTML = navIcon(open ? 'chevronDown' : 'chevronRight');
       persistSectionCollapse(id, open);
       handlers.onToggle?.(id, open);
     });

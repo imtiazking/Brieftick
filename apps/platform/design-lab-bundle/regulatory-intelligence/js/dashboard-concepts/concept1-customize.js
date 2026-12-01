@@ -284,7 +284,7 @@ function paintWorkspace({ force = false } = {}) {
   if (!root) return;
   const operational =
     root.getAttribute('data-c1-operational') === '1' ||
-    ((location.hash || '').replace(/^#/, '').split('?')[0] === '/dashboard');
+    (isConcept1DashboardRoute() && !(location.hash || '').includes('/dashboard-concepts/'));
   const m = operational ? buildOperationalDashboardModel() : buildDashboardExplorationModel();
   const layout = activeLayout();
   const host = root.querySelector('[data-c1-customize-root]');

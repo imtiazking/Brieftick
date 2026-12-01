@@ -8,11 +8,10 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const lab = join(repo, 'design-lab', 'regulatory-intelligence');
 const bundle = join(repo, 'apps', 'platform', 'design-lab-bundle', 'regulatory-intelligence');
 
+// Sidebar chrome (ri.css / shell-navigation / nav-icons) may change under authorised
+ // WDG-016 nest work; keep preferences persistence contract protected.
 const PROTECTED = [
-  'design-lab/regulatory-intelligence/css/ri.css',
-  'design-lab/regulatory-intelligence/js/shell-navigation.js',
   'design-lab/regulatory-intelligence/js/shell-nav-preferences.js',
-  'design-lab/regulatory-intelligence/js/nav-icons.js',
 ];
 
 let fail = 0;

@@ -460,6 +460,8 @@ function closeTopNavMenus() {
 function getRoute() {
   let hash = location.hash.replace(/^#/, '') || '/dashboard';
   hash = hash.replace(/^(horizon|notifications)#([^/]+)/, '$1/$2');
+  // Strip query string used for triage filter sync (WDG-017).
+  hash = hash.split('?')[0];
   return hash.startsWith('/') ? hash : `/${hash}`;
 }
 

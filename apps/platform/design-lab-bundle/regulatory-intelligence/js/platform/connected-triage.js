@@ -291,13 +291,46 @@ function rowHtml(item, segment) {
   </tr>`;
 }
 
+function readTriageFilterQuery() {
+  try {
+    const raw = (location.hash || '').replace(/^#/, '');
+    const q = raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : '';
+    const params = new URLSearchParams(q);
+    return {
+      verificationFilter: params.get('vf') || params.get('verificationFilter') || null,
+      approvalFilter: params.get('af') || params.get('approvalFilter') || null,
+    };
+  } catch {
+    return { verificationFilter: null, approvalFilter: null };
+  }
+}
+
+function writeTriageFilterQuery(screen) {
+  try {
+    const path = (location.hash || '#/dashboard').replace(/^#/, '').split('?')[0] || '/dashboard';
+    const params = new URLSearchParams();
+    const vf = screen.dataset.verificationFilter || 'ALL';
+    const af = screen.dataset.approvalFilter || 'ALL';
+    if (vf && vf !== 'ALL') params.set('vf', vf);
+    if (af && af !== 'ALL') params.set('af', af);
+    const qs = params.toString();
+    const next = qs ? `#${path.startsWith('/') ? path : `/${path}`}?${qs}` : `#${path.startsWith('/') ? path : `/${path}`}`;
+    if (location.hash !== next) {
+      history.replaceState(null, '', `${location.pathname}${location.search}${next}`);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Reusable active-filter chip pattern (WDG-017) — selected state tracks dataset, not click order. */
 function renderFilterChips(container, groups, activeKey, attrName) {
   if (!container) return;
   container.innerHTML = groups
-    .map(
-      ([key, label, count]) =>
-        `<button type="button" class="ri-btn ri-btn--ghost${activeKey === key ? ' ri-btn--active' : ''}" data-${attrName}="${esc(key)}">${esc(label)} (${count})</button>`,
-    )
+    .map(([key, label, count]) => {
+      const selected = activeKey === key;
+      return `<button type="button" class="ri-filter-chip${selected ? ' is-selected' : ''}" data-${attrName}="${esc(key)}" aria-pressed="${selected ? 'true' : 'false'}">${esc(label)} (${count})</button>`;
+    })
     .join(' ');
 }
 
@@ -416,6 +449,7 @@ export async function loadConnectedTriageScreen(screen, root, { force = false } 
           'triage-approval-filter',
         );
       }
+      writeTriageFilterQuery(screen);
     }
     if (!rows) return;
     if (!body.items?.length) {
@@ -459,8 +493,13 @@ export async function hydrateConnectedTriage(root = document) {
   if (screen) {
     if (!screen.dataset.triagePage) screen.dataset.triagePage = '1';
     if (!screen.dataset.triagePageSize) screen.dataset.triagePageSize = '50';
-    if (!screen.dataset.verificationFilter) screen.dataset.verificationFilter = 'ALL';
-    if (!screen.dataset.approvalFilter) screen.dataset.approvalFilter = 'ALL';
+    const fromQuery = readTriageFilterQuery();
+    if (!screen.dataset.verificationFilter) {
+      screen.dataset.verificationFilter = fromQuery.verificationFilter || 'ALL';
+    }
+    if (!screen.dataset.approvalFilter) {
+      screen.dataset.approvalFilter = fromQuery.approvalFilter || 'ALL';
+    }
     await loadConnectedTriageScreen(screen, root);
     return;
   }
@@ -549,12 +588,14 @@ function bindTriageFilters(screen) {
       screen.dataset.verificationFilter = vf.getAttribute('data-triage-verification-filter');
       screen.dataset.triagePage = '1';
       screen.dataset.loadKey = '';
+      writeTriageFilterQuery(screen);
       loadConnectedTriageScreen(screen, document);
     }
     if (af) {
       screen.dataset.approvalFilter = af.getAttribute('data-triage-approval-filter');
       screen.dataset.triagePage = '1';
       screen.dataset.loadKey = '';
+      writeTriageFilterQuery(screen);
       loadConnectedTriageScreen(screen, document);
     }
   });
