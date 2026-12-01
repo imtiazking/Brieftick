@@ -48,7 +48,7 @@ export function badge(text, kind = 'default') {
 export function renderCitation(pubId, citationLabel, sectionSlug) {
   if (!citationLabel) return '—';
   const href = publicationSourceHref(pubId, sectionSlug || null);
-  return `<a class="ri-cite-link" href="${href}" data-cite-href="${href}">${esc(citationLabel)}</a>`;
+  return `<a class="ri-cite-link ri-link-inline" href="${href}" data-cite-href="${href}">${esc(citationLabel)}</a>`;
 }
 
 export function aiRecommendation({ recommendation, confidence, reasoning, citation, pubId, sectionSlug }) {
@@ -250,7 +250,7 @@ export function attentionItem({ severity, title, context, owner, age, href, next
     <article class="ri-attention-item ri-attention-item--${esc(sev)}">
       <div class="ri-attention-item__head">
         <span class="ri-attention-item__severity">${badge(severity)}</span>
-        <h3 class="ri-attention-item__title"><a href="${esc(href || '#')}">${esc(title)}</a></h3>
+        <h3 class="ri-attention-item__title"><a class="ri-link-title" href="${esc(href || '#')}">${esc(title)}</a></h3>
       </div>
       ${context ? `<p class="ri-attention-item__context">${context}</p>` : ''}
       <dl class="ri-attention-item__meta">
@@ -378,5 +378,5 @@ export function formatDateTime(d) {
 
 export function linkRecord(type, id, label) {
   const t = type === 'Change' ? 'Regulatory Change' : type;
-  return `<a href="${routeForRecord(t, id)}">${esc(label || id)}</a>`;
+  return `<a class="ri-link-title" href="${routeForRecord(t, id)}">${esc(label || id)}</a>`;
 }

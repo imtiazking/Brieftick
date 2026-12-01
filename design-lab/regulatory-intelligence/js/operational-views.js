@@ -74,7 +74,7 @@ export function viewIntakeList() {
       const search = `${p.title} ${c.reference} ${c.topic}`;
       return `<tr data-intake-row data-regulator="${esc(p.regulator)}" data-topic="${esc(c.topic)}" data-status="${esc(c.triage)}" data-priority="${esc(c.aiPriority)}" data-type="${esc(c.publicationType)}" data-search="${esc(search)}">
       <td>${badge(p.regulator)}</td>
-      <td class="ri-table__title"><a class="ri-table__title-link" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(c.reference)}</span>${c.fixtureNote || ''}</td>
+      <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(c.reference)}</span>${c.fixtureNote || ''}</td>
       <td class="ri-mono">${esc(c.reference)}</td>
       <td>${esc(c.publicationType)}</td>
       <td>${c.published}</td>
@@ -94,7 +94,7 @@ export function viewIntakeList() {
     const inWorkflow = p.intakeAccepted ? '<span class="ri-muted">In RI workflow</span>' : '';
     return `<tr data-intake-row data-regulator="${esc(p.regulator)}" data-topic="${esc(p.topic)}" data-status="${esc(p.triageStatus)}" data-priority="${esc(p.aiPriority || p.priority)}" data-reviewer="${esc(p.assignedReviewerId || '')}" data-type="${esc(p.publicationType)}" data-search="${esc(`${p.title} ${p.reference} ${p.topic}`)}">
       <td>${badge(p.regulator)}</td>
-      <td class="ri-table__title"><a class="ri-table__title-link" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(p.reference)}</span> ${inWorkflow}</td>
+      <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="#/intake/${p.id}">${esc(p.title)}</a><span class="ri-mono ri-table__ref">${esc(p.reference)}</span> ${inWorkflow}</td>
       <td class="ri-mono">${esc(p.reference)}</td>
       <td>${esc(p.publicationType)}</td>
       <td>${formatDate(p.publishedDate)}</td>
@@ -288,7 +288,7 @@ export function viewWorkQueue() {
     const isMyWork = w.ownerId === s.currentDemoUserId;
     const rowClass = w.slaStatus === 'Overdue' ? 'ri-row--danger' : w.slaStatus === 'Due Soon' ? 'ri-row--warn' : '';
     return `<tr class="${rowClass}" data-work-row data-owner="${esc(w.ownerId || '')}" data-team="${esc(w.assignedTeamId || '')}" data-status="${esc(w.status)}" data-priority="${esc(w.priority)}" data-entity="${esc(w.entityType)}" data-category="${esc(w.category || '')}" data-scenario="${esc(w.scenario)}" data-sla="${esc(w.slaStatus)}" data-view-my="${isMyWork ? '1' : '0'}" data-view-team="${onMyTeam ? '1' : '0'}">
-    <td class="ri-table__title"><a class="ri-table__title-link" href="${workHref(w)}">${esc(w.title)}</a></td>
+    <td class="ri-table__title"><a class="ri-table__title-link ri-link-title" href="${workHref(w)}">${esc(w.title)}</a></td>
     <td>${esc(w.entityType)}</td>
     <td class="ri-mono"><a href="${workHref(w)}">${esc(w.id)}</a></td>
     <td>${esc(personName(s, w.ownerId))}</td>

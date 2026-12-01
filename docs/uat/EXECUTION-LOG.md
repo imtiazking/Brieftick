@@ -2,6 +2,19 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-01 — Phase C RI-wide operational design migration (Gate C — local review)
+
+| Item | Outcome |
+|---|---|
+| Scope | Apply approved DS-001–016 + Phase B templates across all authorised operational RI Design Lab pages |
+| Baselines | Phase A `2d25c70` · Phase B `b53c9d6` |
+| Mechanism | `html[data-ri-ops-ds="1"]` + `ri-ops-migration.css` / `ri-design-system.css`; shared `ri-link-title` / cite link classes |
+| Protected | Concept 1 `#/dashboard` never sets ops DS; MI untouched |
+| Tests | Local route probe (≥30 ops routes + dashboard + MI); glass inputs/panels; publication tabs; no white default inputs on sampled pages |
+| Deploy | **None** — no Vercel, no push |
+| Evidence | `docs/uat/RI-PHASE-C-ROUTE-INVENTORY.md`, `docs/uat/RI-PHASE-C-GATE-C-REPORT.md` |
+| Gate | **Approval Gate C** — consolidated local application review |
+
 ## 2026-11-29 — Concept 1 customisable dashboard + eight KPI journey (candidate, visual approval pending)
 
 | Item | Outcome |
@@ -1416,6 +1429,41 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Reuse | READY candidate for current `gitHead` still short-circuits before QA/deploy (`reuse_candidate_deployment`). |
 | Validation | `verify-staging-candidate-deployment.mjs` on existing **`dpl_HQLKaqX7barH6qR19dAp8smEKir4`** — official **`dpl_42muYo7EF68TiggQYoX7CQFkd72E`** unchanged; evidence `docs/uat/evidence/staging-deploy-polling-fix-2026-11-30/VERIFY-RESULT.json`. |
 
+## 2026-11-30 — Concept 1 header init (connected-pending / shell remount)
+
+| Item | Outcome |
+|---|---|
+| Root cause | `renderChrome()` rebuilt header and cleared `#ri-main` during bootstrap; bell/customise required concept DOM and tore down on transient gaps; `renderShell()` wrote demo `Alerts (n)` while bell absent. |
+| Fix | Route-scoped mount (`concept1-header-route.js`); `ri-chrome-rendered` + `ri-shell-rendered` remount; tenant-safe badge (0 until org ready); hosted `hosted-concept1-header-chrome.mjs`. |
+| Commit | `bd7cb59` |
+| Candidate | **`dpl_65NtYTptxoKF6cTSNBcYtKuAJPDv`** @ `bd7cb59` |
+| Official | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Evidence | `docs/uat/evidence/concept1-header-chrome-2026-11-30/` (`00-first-paint-header.png`, `HEADER-CHROME-UAT.json` initial load PASS) |
+
+## 2026-11-30 — Concept 1 WDG-001–009 widget library & compact grid (candidate only)
+
+| Item | Outcome |
+|---|---|
+| Commits | `2df5718` (feature), `11bf29b`, `699a2c9`, `92cfdef` (stabilisation) |
+| Candidate | **`dpl_QBFALg2674B95gWFeT9zYDWo6fLM`** @ **`92cfdef`** → [Concept 1](https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/index.html#/dashboard-concepts/1) |
+| Official | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Hosted UAT | `hosted-concept1-customize.mjs` **26/26 PASS × 3 consecutive**; evidence `docs/uat/evidence/dashboard-phase2-concept1-customize-2026-11-30/` (screenshots 01–13) |
+| Auth smoke | **19/19** @ candidate; design-lab browser smoke **13/13** |
+
+## 2026-11-30 — Concept 1 widget corrections (header loop, library, drag, remount) — candidate only
+
+| Item | Outcome |
+|---|---|
+| Root cause (perf) | Bell (`concept1-notifications-bell.js`) required bell→Alerts adjacency; customise chrome always ran `bell.after(host)`. Each move fired the other's `.ri-chrome__right` MutationObserver → per-frame remount loop (CPU profile: `insertAdjacentElement`/`after` dominant, ~98k V8 nodes, ~1 fps). Real clicks stalled; hosted harness masked it with double clicks + retries. |
+| Root cause (edit loss) | `renderChrome()` replaces `#ri-main`; customise observer stayed on the detached node, so connected re-renders painted view mode over the draft. |
+| Fixes | Idempotent header placement both modules; observer re-attaches on `ri-chrome-rendered`/`ri-shell-rendered`; restore repaints only when edit chrome missing; library search repaints category list only (value/focus kept); drop on widget = reading-order reorder + gap-fill pack (`reorderLayoutItem`), free-cell drop uses resolved row tracks; drag handle `span[role=button]` (button not draggable cross-browser); drawer `box-sizing: border-box` (was 2px past viewport). Design unchanged. |
+| Drawer overlap | Fixed drawer covered the 8th KPI card and right-column widget resize/remove controls (hosted abort on `w-cov` resize). Edit mode reserves drawer width on the concept root (290px expanded / 64px collapsed); view mode unchanged. |
+| Commits | `1270171`, `eb8f0d9`, `e33d840` |
+| Local | `local-concept1-widget-probe.mjs` **26/26**; idle profile 3.0s idle / 3.0s; `acceptance-design-lab-dashboard-phase2` PASS; browser smoke 14/14 |
+| Candidate 1 | `dpl_44kF3xvoDiJv1E9wK3qjn54tT1zA` @ `1270171` — auth smoke 19/19; hosted customise exposed edit-loss on shell remount → fixed in `eb8f0d9` |
+| Candidate 2 | `dpl_3fgkcC7MNJWcbq5WocLmZV2QpGdo` @ `eb8f0d9` — QA gate needed 2 retries (env: Windows EBUSY-class screenshot write in RI-BROWSER-SMOKE; RC-STANDALONE-LIFECYCLE-E2E all assertions PASS but process exceeded 180s); hosted customise reached reorder PASS then exposed drawer overlap → fixed in `e33d840` |
+| Official | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+
 ## 2026-11-30 — Concept 1 dashboard customisation stabilisation (candidate only)
 
 | Item | Outcome |
@@ -1459,3 +1507,35 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 | Browsers | Hosted probe **PASS** Chromium (Chrome/Edge engine), Firefox, WebKit (`design-lab-scrollbar-browsers.mjs`). |
 | Gates | Promote **56/56**; staging promote **19/19** ×2. |
 | Official | **`bf2511f`** / **`dpl_3BpCCT8nB4bUeqQPjxVFjtxR3Vsp`** @ `staging-app.forgeniq.com`. |
+
+## 2026-11-30 � Concept 1 true masonry layout (WDG-007 / WDG-008)
+
+- Decision: replaced slot/row compaction with content-height skyline masonry (`concept1-masonry.js`). Widgets keep column, width and minimum height; vertical position comes from measured rendered heights. Layout engine v3; v1/v2 preferences migrate by reading order (no preferences discarded).
+- Drag-and-drop: live preview repositions widgets (ghost card for library drags); drop inserts at pointer column and index. Reflow via a single coalesced ResizeObserver; writes only changed styles.
+- Local evidence: `docs/uat/evidence/concept1-widget-probe-2026-11-30/` � 47/47 rendered-boundary checks (max gap 14px, 0 overlaps, 0 clipping, 0 idle style writes), Scenarios A�E. Phase-2 acceptance and design-lab smoke PASS.
+- Commits: dbfc325 (engine), da00a53 (deploy fallback option: `FORGENIQ_CANDIDATE_FALLBACK_DEPLOYMENT`).
+- Deploy: first attempt blocked by QA gate timeout on COMMERCIAL-ENTITLEMENT-SYNC (unrelated; nothing deployed). Retry: candidate `dpl_81WYNweY44K9XkwWGkm6TGJSXmgK` on candidate-staging.forgeniq.com; browser smoke and authenticated smoke (19) PASS. Official staging unchanged on dpl_42muYo7EF68TiggQYoX7CQFkd72E.
+
+## 2026-11-30 � Concept 1 visual polish WDG-013 / WDG-014 / WDG-015
+
+- Decision: left sidebar container now stretches to the layout column and caps at the measured shell header height (`--ri-c1-chrome-h`) so glass + border reach the viewport bottom while sticky + internal scroll are preserved. Widget Library icons use semantic outline mappings (`concept1-widget-icons.js`) with portal-hosted tooltips when collapsed. Library toggle reuses `ri-sidebar__rail-toggle` chrome and mirrors chevron direction.
+- Local: `local-concept1-wdg013-015-probe.mjs` 10/10 PASS (gapBottom 0 at rest and scrolled; 35 unique icons; toggle 26�26 matches left; masonry unaffected; idle stable).
+- Commit: 81a82b2. Candidate deploy in progress with fallback `dpl_81WYNweY44K9XkwWGkm6TGJSXmgK`. Official staging not moved.
+
+## 2026-11-30 � Concept 1 visual polish WDG-013 / WDG-014 / WDG-015
+
+- Decision: left sidebar container now stretches to the layout column and caps at the measured shell header height (`--ri-c1-chrome-h`) so glass + border reach the viewport bottom while sticky + internal scroll are preserved. Widget Library icons use semantic outline mappings (`concept1-widget-icons.js`) with portal-hosted tooltips when collapsed. Library toggle reuses `ri-sidebar__rail-toggle` chrome and mirrors chevron direction.
+- Local: `local-concept1-wdg013-015-probe.mjs` 10/10 PASS (gapBottom 0 at rest and scrolled; 35 unique icons; toggle 26�26 matches left; masonry unaffected; idle stable).
+- Commit: 81a82b2. Candidate deploy in progress with fallback `dpl_81WYNweY44K9XkwWGkm6TGJSXmgK`. Official staging not moved.
+
+## 2026-12-01 � WDG-013 hosted sidebar fill correction
+
+- Root cause: local/hosted getBoundingClientRect already showed gapBottom=0, but translucent glass over the same ambient canvas as the main area made the empty region below nav items look like the sidebar had ended. Percentage min-height against a min-height-only parent was also fragile.
+- Fix: explicit `height/min/max: calc(100dvh - --ri-c1-chrome-h)` sticky band; opaque `#07090e` underlay beneath unchanged glass gradients; border `rgba(255,255,255,0.1)`.
+- Hosted verify (persona B): gapBottom 0 expanded/collapsed at rest and scrolled; borderVsMain 60�103 at y=1068. Commits 543802a, 191c8ce. Candidate `dpl_woJLN6oWHER4dvBAqBXkKeFyERuZ`. Fallback `dpl_Cbqc3DXjfEP1C9HMDeh5EYB4TXeb`. Official unchanged.
+
+## 2026-12-01 � WDG-013 max-scroll sticky clip
+
+- Reproduced on candidate: gap only at 100% document scroll (`gapBottom�78px`). Sticky sidebar bottom was clamped to `.ri-layout` bottom while the staging environment banner (`margin-top: 40px` + banner) sat below the layout in the document.
+- Fix: Concept 1 sidebar `position: fixed; top: chrome; bottom: 0` with `padding-left: var(--ri-sidebar-w)` on `.ri-layout` to reserve width. Glass unchanged.
+- Hosted persona B: scroll 0/25/50/75/100% all `gapBottom: 0`, `sideTop: 65`. Commit 03d80d2. Candidate `dpl_DKAybDQrKnfDStzpJ6xQ1aX19cZw`. Fallback `dpl_woJLN6oWHER4dvBAqBXkKeFyERuZ`. Official unchanged.

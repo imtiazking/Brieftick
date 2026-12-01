@@ -475,6 +475,13 @@ function renderShell() {
   const alerts = document.getElementById('chrome-notifications');
   const concept1HeaderBell = document.getElementById('c1-chrome-notifications');
   const onConcept1Chrome = isConcept1DashboardRoute();
+  // Phase C ops design system — never apply to approved Concept 1 dashboard.
+  try {
+    if (onConcept1Chrome) document.documentElement.removeAttribute('data-ri-ops-ds');
+    else document.documentElement.setAttribute('data-ri-ops-ds', '1');
+  } catch {
+    /* non-browser */
+  }
   if (alerts && !onConcept1Chrome && !concept1HeaderBell) {
     alerts.textContent = unread ? `Alerts (${unread})` : 'Alerts';
   } else if (alerts && onConcept1Chrome) {

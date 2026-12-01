@@ -513,7 +513,7 @@ function viewFeed() {
         <article class="ri-feed-card" data-feed-item>
           <header>
             <span class="ri-feed-card__reg">${esc(p.regulator)}</span>
-            <h2><a href="#/publication/${p.id}">${esc(p.title)}</a></h2>
+            <h2><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a></h2>
             <p class="ri-muted">${esc(p.display?.reference || '—')} · ${esc(p.publicationType || '—')} · Published ${formatDate(p.publishedDate)}</p>
           </header>
           <p class="ri-feed-card__summary">${esc(p.summary || p.display?.classification || '—')}</p>
@@ -560,7 +560,7 @@ function viewFeed() {
         <article class="ri-feed-card" data-feed-item data-priority="${esc(p.priority)}" data-regulator="${esc(p.regulator)}" data-search="${esc(`${p.title} ${p.reference} ${p.topic}`)}">
           <header>
             <span class="ri-feed-card__reg">${esc(p.regulator)}</span>
-            <h2><a href="#/publication/${p.id}">${esc(p.title)}</a></h2>
+            <h2><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a></h2>
             <p class="ri-muted">${esc(p.reference)} · ${esc(p.publicationType)} · Published ${formatDate(p.publishedDate)}</p>
           </header>
           <p class="ri-feed-card__summary">${esc(p.aiSummary)}</p>
@@ -583,9 +583,9 @@ function renderConnectedChangeRegisterRow(s, c, { includeProvenance = false, inc
     : '';
   const deadlineCell = includeDeadline ? `<td>${c.dueDate ? formatDate(c.dueDate) : '—'}</td>` : '';
   return `<tr>
-      <td><a href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
-      <td><a href="#/change/${c.id}">${esc(c.title)}</a></td>
-      <td><a href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
+      <td><a class="ri-link-title" href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
+      <td><a class="ri-link-title" href="#/change/${c.id}">${esc(c.title)}</a></td>
+      <td><a class="ri-link-title" href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
       <td>${esc(getConnectedAssigneeLabel(s, c.ownerId))}</td>
       ${deadlineCell}
       <td>${badge(c.materiality)}</td>
@@ -667,9 +667,9 @@ function viewChangesRegister() {
   if (!connected) {
     const rows = changes.map(
       (c) => `<tr>
-      <td><a href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
+      <td><a class="ri-link-title" href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
       <td>${esc(c.title)}</td>
-      <td><a href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
+      <td><a class="ri-link-title" href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
       <td>${esc(personName(s, c.ownerId) || '—')}</td>
       <td>${badge(c.materiality)}</td>
       <td>${badge(c.status)}</td>
@@ -862,7 +862,7 @@ function viewAssessments() {
   const list = connected ? getViewImpactAssessments() : scenarioFilter(s.assessments);
   const rows = list.map(
     (a) => `<tr data-href="#/assessment/${a.id}" class="ri-row-link">
-      <td><a href="#/assessment/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td>
+      <td><a class="ri-link-title" href="#/assessment/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td>
       <td>${esc(a.title)}</td>
       <td>${a.changeId ? `<a href="#/change/${esc(a.changeId)}">${esc(a.changeTitle || a.changeId.slice(0, 8))}</a>` : '—'}</td>
       <td>${esc(a.ownerLabel || a.owner || '—')}</td>
@@ -874,7 +874,7 @@ function viewAssessments() {
   const uatList = connected ? getViewAuthorisedUatImpacts() : [];
   const uatRows = uatList.map(
     (a) => `<tr data-href="#/assessment/${a.id}" class="ri-row-link">
-      <td><a href="#/assessment/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td>
+      <td><a class="ri-link-title" href="#/assessment/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td>
       <td>${esc(a.title)}</td>
       <td>${a.sourceRegulatoryObligationId ? `<a href="#/obligation/${esc(a.sourceRegulatoryObligationId)}">${esc(String(a.sourceRegulatoryObligationId).slice(0, 8))}</a>` : '—'}</td>
       <td>${badge(a.dataProvenance || 'uat_authorised')}</td>
@@ -987,7 +987,7 @@ function viewObligations() {
     const statement = o.title || o.statement || '';
     const snippet = statement.length > 60 ? `${statement.slice(0, 60)}…` : statement;
     return `<tr class="ri-row-link" data-ri-detail-row="obligation" data-ri-detail-id="${esc(o.id)}">
-      <td><a href="#/obligation/${o.id}">${esc(o.externalKey || o.id.slice(0, 8))}</a>${peekButton('obligation', o.id, o.externalKey || snippet)}</td>
+      <td><a class="ri-link-title" href="#/obligation/${o.id}">${esc(o.externalKey || o.id.slice(0, 8))}</a>${peekButton('obligation', o.id, o.externalKey || snippet)}</td>
       <td>${esc(snippet)}</td>
       <td>${o.publicationId ? `<a href="#/publication/${esc(o.publicationId)}">${esc(o.publicationTitle || o.publicationId.slice(0, 8))}</a>` : '—'}</td>
       <td>${esc(o.ownerLabel || o.owner || '—')}</td>
@@ -1001,7 +1001,7 @@ function viewObligations() {
     const statement = o.title || o.statement || '';
     const snippet = statement.length > 60 ? `${statement.slice(0, 60)}…` : statement;
     return `<tr class="ri-row-link" data-ri-detail-row="obligation" data-ri-detail-id="${esc(o.id)}">
-      <td><a href="#/obligation/${o.id}">${esc(o.externalKey || o.id.slice(0, 8))}</a>${peekButton('obligation', o.id, o.externalKey || snippet)}</td>
+      <td><a class="ri-link-title" href="#/obligation/${o.id}">${esc(o.externalKey || o.id.slice(0, 8))}</a>${peekButton('obligation', o.id, o.externalKey || snippet)}</td>
       <td>${esc(snippet)}</td>
       <td>${o.changeId ? `<a href="#/change/${esc(o.changeId)}">${esc(String(o.changeId).slice(0, 8))}</a>` : '—'}</td>
       <td>${badge(o.dataProvenance || 'uat_authorised')}</td>
@@ -1120,11 +1120,11 @@ function viewRisks() {
   const list = connected ? getViewRisks() : scenarioFilter(s.risks);
   const uatList = connected ? getViewAuthorisedUatRisks() : [];
   const rows = list.map(
-    (r) => `<tr><td><a href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${esc(r.category || '—')}</td>
+    (r) => `<tr><td><a class="ri-link-title" href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${esc(r.category || '—')}</td>
       <td>${esc(r.owner || r.ownerLabel || '—')}</td><td>${esc(r.inherentRisk || '—')}</td><td>${esc(r.residualRisk || '—')}</td><td>${badge(r.status)}</td></tr>`,
   );
   const uatRows = uatList.map(
-    (r) => `<tr><td><a href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${badge(r.dataProvenance || 'uat_authorised')}</td>
+    (r) => `<tr><td><a class="ri-link-title" href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${badge(r.dataProvenance || 'uat_authorised')}</td>
       <td>${esc(r.owner || r.ownerLabel || '—')}</td><td>${badge(r.status)}</td></tr>`,
   );
   const uatSection = connected
@@ -1197,11 +1197,11 @@ function viewControls() {
   const list = connected ? getViewControls() : scenarioFilter(s.controls);
   const uatList = connected ? getViewAuthorisedUatControls() : [];
   const rows = list.map(
-    (c) => `<tr><td><a href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${esc(c.owner || '—')}</td>
+    (c) => `<tr><td><a class="ri-link-title" href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${esc(c.owner || '—')}</td>
       <td>${esc(c.frequency || '—')}</td><td>${esc(c.effectiveness || '—')}</td><td>${esc(c.testingStatus || '—')}</td></tr>`,
   );
   const uatRows = uatList.map(
-    (c) => `<tr><td><a href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${badge(c.dataProvenance || 'uat_authorised')}</td>
+    (c) => `<tr><td><a class="ri-link-title" href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${badge(c.dataProvenance || 'uat_authorised')}</td>
       <td>${esc(c.owner || '—')}</td><td>${esc(c.testingStatus || '—')}</td></tr>`,
   );
   const uatSection = connected
@@ -1285,7 +1285,7 @@ function viewPolicies() {
   const writes = connected && isConnectedPolicyWritesEnabled(s);
   const list = connected ? getViewPolicies() : scenarioFilter(s.policies);
   const rows = list.map(
-    (p) => `<tr><td><a href="#/policy/${p.id}">${esc(p.externalKey || p.id.slice(0, 8))}</a></td><td>${esc(p.name)}</td><td>${esc(p.owner || '—')}</td>
+    (p) => `<tr><td><a class="ri-link-title" href="#/policy/${p.id}">${esc(p.externalKey || p.id.slice(0, 8))}</a></td><td>${esc(p.name)}</td><td>${esc(p.owner || '—')}</td>
       <td>v${esc(p.version || '—')}</td><td>${badge(p.status)}</td><td>${formatDate(p.nextReviewDate)}</td></tr>`,
   );
   const subtitle = connected
@@ -1333,12 +1333,12 @@ function viewActions() {
   const rows = list.map((a) => {
     const cls = a.overdue || a.status === 'Overdue' ? 'ri-row--danger' : a.status === 'Due Soon' ? 'ri-row--warn' : '';
     const desc = a.description || a.title || '';
-    return `<tr class="${cls}"><td><a href="#/action/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td><td>${esc(desc)}</td>
+    return `<tr class="${cls}"><td><a class="ri-link-title" href="#/action/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td><td>${esc(desc)}</td>
       <td>${esc(a.sourceType || '—')}</td><td>${esc(a.owner || '—')}</td><td>${badge(a.priority || '—')}</td>
       <td>${formatDate(a.dueDate)}</td><td>${badge(a.status)}</td></tr>`;
   });
   const uatRows = uatList.map(
-    (a) => `<tr><td><a href="#/action/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td><td>${esc(a.title || a.description || '')}</td><td>${badge(a.dataProvenance || 'uat_authorised')}</td>
+    (a) => `<tr><td><a class="ri-link-title" href="#/action/${a.id}">${esc(a.externalKey || a.id.slice(0, 8))}</a></td><td>${esc(a.title || a.description || '')}</td><td>${badge(a.dataProvenance || 'uat_authorised')}</td>
       <td>${esc(a.owner || '—')}</td><td>${formatDate(a.dueDate)}</td><td>${badge(a.status)}</td></tr>`,
   );
   const uatSection = connected
@@ -1433,11 +1433,11 @@ function viewEvidenceList() {
   const list = connected ? getViewEvidence() : scenarioFilter(s.evidence);
   const uatList = connected ? getViewAuthorisedUatEvidence() : [];
   const rows = list.map(
-    (e) => `<tr><td><a href="#/evidence/${e.id}">${esc(e.externalKey || e.id.slice(0, 8))}</a></td><td>${esc(e.title || e.fileName || '—')}</td>
+    (e) => `<tr><td><a class="ri-link-title" href="#/evidence/${e.id}">${esc(e.externalKey || e.id.slice(0, 8))}</a></td><td>${esc(e.title || e.fileName || '—')}</td>
       <td>${esc(e.evidenceType || '—')}</td><td>${formatDate(e.createdAt || e.uploadedDate)}</td><td>${connected ? badge(e.dataProvenance || 'operational') : badge(e.approvalStatus)}</td></tr>`,
   );
   const uatRows = uatList.map(
-    (e) => `<tr><td><a href="#/evidence/${e.id}">${esc(e.id.slice(0, 8))}</a></td><td>${esc(e.title || '—')}</td>
+    (e) => `<tr><td><a class="ri-link-title" href="#/evidence/${e.id}">${esc(e.id.slice(0, 8))}</a></td><td>${esc(e.title || '—')}</td>
       <td>${esc(e.evidenceType || '—')}</td><td>${badge(e.dataProvenance || 'uat_authorised')}</td><td>${formatDate(e.createdAt)}</td></tr>`,
   );
   const uatSection = connected
@@ -1614,12 +1614,12 @@ function viewLibrary() {
       if (!c) {
         return `<tr data-library-row data-search="${esc(search)}"><td colspan="9" class="ri-muted">Missing display mapping for ${esc(p.id)}</td></tr>`;
       }
-      return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a href="#/publication/${p.id}">${esc(p.title)}</a>${c.fixtureNote || ''}${peekButton('publication', p.id, p.title)}</td>
+      return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a>${c.fixtureNote || ''}${peekButton('publication', p.id, p.title)}</td>
       <td>${esc(c.reference)}</td><td>${esc(c.publicationType)}</td><td>${esc(c.topic)}</td>
       <td>${c.published}</td><td>${c.effective}</td>
       <td>${esc(c.version)}</td><td>${esc(c.status)}</td></tr>`;
     }
-    return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a href="#/publication/${p.id}">${esc(p.title)}</a>${peekButton('publication', p.id, p.title)}</td>
+    return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a>${peekButton('publication', p.id, p.title)}</td>
       <td>${esc(p.reference)}</td><td>${esc(p.publicationType)}</td><td>${esc(p.topic)}</td>
       <td>${formatDate(p.publishedDate)}</td><td>${formatDate(p.effectiveDate)}</td>
       <td>1.0</td><td>${p.workflowStatus === 'Complete' ? 'Current' : 'Changed'}</td></tr>`;
@@ -1665,7 +1665,7 @@ function viewCalendar() {
     </div>
     <p class="ri-muted" id="cal-window-count">${events.length} event(s) in the next ${defaultWindow} days (from ${formatDate(DEMO_TODAY)})</p>
     <ul class="ri-cal-list" id="cal-event-list">
-      ${events.map((e) => `<li data-cal-item data-cal-date="${esc(e.date)}"><span class="ri-cal-date">${formatDate(e.date)}</span> <span class="ri-cal-kind">${esc(e.kind)}</span> <a href="${linkHref(e)}">${esc(e.title)}</a></li>`).join('')}
+      ${events.map((e) => `<li data-cal-item data-cal-date="${esc(e.date)}"><span class="ri-cal-date">${formatDate(e.date)}</span> <span class="ri-cal-kind">${esc(e.kind)}</span> <a class="ri-link-title" href="${linkHref(e)}">${esc(e.title)}</a></li>`).join('')}
     </ul>`;
 }
 
