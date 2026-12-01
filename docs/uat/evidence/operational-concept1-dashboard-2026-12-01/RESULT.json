@@ -1,0 +1,16 @@
+{
+  "capturedAt": "2026-12-01T01:46:37.080Z",
+  "url": "https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/index.html#/dashboard",
+  "ok": true,
+  "checks": {
+    "hasConcept1": true,
+    "operational": true,
+    "exploreBanner": false,
+    "kpis": 8,
+    "demoScenario": false,
+    "headline": "345 publications in staging catalogue",
+    "freshness": "Data as of 01 Dec 2026 · Connected staging",
+    "railHidden": true,
+    "customizePresent": true
+  }
+}
