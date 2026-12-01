@@ -2,6 +2,20 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-01 — Phase C structural template migration (Gate C rework)
+
+| Item | Outcome |
+|---|---|
+| Trigger | Gate C rejected CSS-only remap; required Phase B structural layouts |
+| Scope | Structural migration of inventory routes to approved templates (`data-tpl` shells, dual-pane, cards, stages, settings, chat) |
+| Primitives | `design-lab/regulatory-intelligence/js/design-system/ops-layouts.js` |
+| Protected | Dashboard Concept 1, WDG-001–017, header/sidebar, MI, backends/auth/DB unchanged |
+| Tests | `node --check` on migrated modules; browser route probe for `data-tpl` / workspace / summary; dashboard `ops=null` |
+| Evidence | `docs/uat/evidence/phase-c-structural-2026-12-01/` (template vs ops screenshots); inventory + Gate C report updated |
+| Deploy | **None** — local only; no Vercel; no push |
+| Review URL | http://localhost:3000/design-lab/regulatory-intelligence/presentation.html |
+| Gate | Phase C remains subject to user structural acceptance |
+
 ## 2026-12-01 — Local Presentation mode access restore (Gate C review unblock)
 
 | Item | Outcome |

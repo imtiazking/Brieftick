@@ -3,9 +3,22 @@
  * Draft obligations are created only by the existing finding-review panel.
  */
 import { esc, pageHeader, badge } from '../components.js';
+import {
+  tplPageHead,
+  tplSummaryCards,
+  tplSearch,
+  tplWorkspace,
+  tplTableShell,
+  tplEmpty,
+  tplPagination,
+  tplBtn,
+} from '../design-system/ops-layouts.js';
 import { getState } from '../store.js';
-import { isConnectedBackendActive } from './connected-mode.js';
-import { isConnectedAiReviewEnabled } from './connected-mode.js';
+import {
+  isConnectedAiReviewEnabled,
+  isConnectedBackendActive,
+  isPresentationModeRequested,
+} from './connected-mode.js';
 import {
   bindConnectedAiFindingReview,
   bindFindingReassessment,
@@ -116,11 +129,16 @@ export function renderTriageScreen(segment) {
           .join('')}
       </ul>`;
   }
-  if (!isConnectedBackendActive(getState())) {
-    return `${pageHeader(screen.title, 'Connected staging data is required')}
-      <section class="ri-panel"><p>Sign in and connect this organisation. Demonstration counts are not shown on this screen.</p></section>`;
-  }
   const resolvedSegment = LEGACY_TRIAGE_SEGMENT[segment] || segment;
+  const presentation = isPresentationModeRequested() && !isConnectedBackendActive(getState());
+  if (!isConnectedBackendActive(getState()) && !presentation) {
+    return `${pageHeader(screen.title, 'Connected staging data is required')}
+      <section class="ri-panel"><p>Sign in and connect this organisation. Demonstration counts are not shown on this screen.</p>
+      <p class="ri-muted">For local design review, open Presentation mode first.</p></section>`;
+  }
+  if (presentation) {
+    return renderPresentationTriageScreen(screen, resolvedSegment);
+  }
   const filterBlock =
     resolvedSegment === 'verified-obligations' || resolvedSegment === 'ai-findings' || resolvedSegment === 'all'
       ? `<div class="ri-triage-filters" data-triage-filters hidden>
@@ -132,33 +150,141 @@ export function renderTriageScreen(segment) {
       : `<div class="ri-triage-filters" data-triage-filters hidden>
       <div class="ri-triage-filter-row" data-triage-verification-filters></div>
     </div>`;
-  return `${pageHeader({ title: screen.title, subtitle: screen.copy })}
-    <section class="ri-panel" data-triage-screen="${esc(screen.queue)}" data-triage-segment="${esc(resolvedSegment)}">
+  return `<div data-tpl="review-workspace">
+    ${tplPageHead({
+      kicker: 'Review Workspace',
+      title: screen.title,
+      desc: screen.copy,
+      demo: false,
+    })}
+    ${tplSummaryCards([
+      ['Queue', screen.title],
+      ['Verification', 'Regulatory ≠ UAT'],
+      ['Maker-checker', 'Preserved'],
+      ['Mode', 'Connected'],
+    ])}
+    <section class="ri-ds-panel" data-triage-screen="${esc(screen.queue)}" data-triage-segment="${esc(resolvedSegment)}">
       ${filterBlock}
       <p class="ri-muted" data-triage-status>Loading this organisation’s ${esc(screen.title)} queue…</p>
-      <nav class="ri-triage-pagination" data-triage-pagination hidden aria-label="Findings pagination">
-        <label class="ri-muted">Per page
-          <select data-triage-page-size-select>
-            <option value="25">25</option>
-            <option value="50" selected>50</option>
-            <option value="100">100</option>
-          </select>
-        </label>
-        <input type="search" class="ri-input" data-triage-search placeholder="Search this queue (server-side)…" autocomplete="off" />
-        <button type="button" class="ri-btn ri-btn--ghost" data-triage-prev>Previous</button>
-        <span data-triage-page-info class="ri-muted">Page 1</span>
-        <button type="button" class="ri-btn ri-btn--ghost" data-triage-next>Next</button>
-      </nav>
-      <div data-triage-rows></div>
-      <dialog class="ri-dialog" data-triage-detail-dialog>
+      ${tplWorkspace({
+        primaryHtml: `<div class="ri-ds-table-shell">
+          <div class="ri-ds-table-toolbar">
+            ${tplSearch({ id: 'triage-search-connected', placeholder: 'Search this queue (server-side)…', ariaLabel: 'Search findings', compact: true, attrs: 'data-triage-search autocomplete="off"' })}
+            <label class="ri-muted">Per page
+              <select class="ri-ds-select" data-triage-page-size-select>
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-prev>Previous</button>
+            <span data-triage-page-info class="ri-muted">Page 1</span>
+            <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-next>Next</button>
+          </div>
+          <div data-triage-rows></div>
+          <nav class="ri-triage-pagination" data-triage-pagination hidden aria-label="Findings pagination"></nav>
+        </div>`,
+        asideHtml: `<h3 class="ri-ds-panel__title">Review panel</h3>
+          <p class="ri-ds-prose">Select a finding to inspect source evidence, AI recommendation and verification actions. AI recommendations remain provisional. Regulatory and UAT verification stay separate.</p>
+          <div class="ri-ds-stage" style="margin-top:12px">
+            <span class="ri-ds-stage__step is-done">Extracted</span>
+            <span class="ri-ds-stage__step is-active">Human review</span>
+            <span class="ri-ds-stage__step">Verification</span>
+            <span class="ri-ds-stage__step">Approval</span>
+          </div>
+          <div data-triage-review-host></div>`,
+      })}
+      <dialog class="ri-dialog ri-ds-modal" data-triage-detail-dialog>
         <form method="dialog">
           <h3 data-triage-detail-title>Record</h3>
           <div data-triage-detail-body class="ri-read"></div>
-          <button type="submit" class="ri-btn">Close</button>
+          <button type="submit" class="ri-ds-btn ri-ds-btn--secondary">Close</button>
         </form>
       </dialog>
-      <div data-triage-review-host></div>
-    </section>`;
+    </section>
+  </div>`;
+}
+
+function renderPresentationTriageScreen(screen, resolvedSegment) {
+  const demoRows = [
+    {
+      id: 'F-DEMO-01',
+      title: 'Client money reconciliation timing',
+      regulator: 'FCA',
+      status: 'pending',
+    },
+    {
+      id: 'F-DEMO-02',
+      title: 'Operational resilience self-assessment',
+      regulator: 'PRA',
+      status: 'verified',
+    },
+    {
+      id: 'F-DEMO-03',
+      title: 'Outsourcing notification threshold',
+      regulator: 'FCA',
+      status: 'open',
+    },
+  ];
+  const tbody = demoRows
+    .map(
+      (f) => `<tr data-triage-row>
+        <td><a class="ri-ds-link ri-ds-link-cite" href="#/triage/${esc(resolvedSegment)}">${esc(f.id)}</a></td>
+        <td><a class="ri-ds-link ri-ds-link--compact" href="#/triage/${esc(resolvedSegment)}">${esc(f.title)}</a></td>
+        <td>${esc(f.regulator)}</td>
+        <td><span class="ri-ds-badge ri-ds-badge--${esc(f.status)}"><span class="ri-ds-badge__dot" aria-hidden="true"></span>${esc(f.status)}</span></td>
+        <td><button type="button" class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" disabled title="Connect for live review writes">Review</button></td>
+      </tr>`,
+    )
+    .join('');
+  return `<div data-tpl="review-workspace">
+    ${tplPageHead({
+      kicker: 'Review Workspace',
+      title: screen.title,
+      desc: `${screen.copy} Presentation layout only — labelled demonstration rows; connect for live tenant findings.`,
+      demo: true,
+    })}
+    ${tplSummaryCards([
+      ['Awaiting first review', '1'],
+      ['Regulatory verified', '0'],
+      ['UAT verified', '1'],
+      ['Needs review', '1'],
+    ])}
+    <div class="ri-triage-filters" data-triage-filters>
+      <p class="ri-muted">Human verification and formal approval are separate. Demonstration filter chips mirror the approved review workspace.</p>
+      <div class="ri-ds-filter-bar" role="group" aria-label="Triage verification filters">
+        <button type="button" class="ri-ds-filter-chip is-selected" aria-pressed="true">All (3)</button>
+        <button type="button" class="ri-ds-filter-chip" aria-pressed="false">Awaiting first review (1)</button>
+        <button type="button" class="ri-ds-filter-chip" aria-pressed="false">Verified (regulatory) (0)</button>
+        <button type="button" class="ri-ds-filter-chip" aria-pressed="false">Verified (UAT) (1)</button>
+        <button type="button" class="ri-ds-filter-chip" aria-pressed="false">Needs Review (1)</button>
+        <button type="button" class="ri-ds-filter-chip" aria-pressed="false">Rejected (0)</button>
+      </div>
+    </div>
+    ${tplWorkspace({
+      primaryHtml: tplTableShell({
+        toolbar: `${tplSearch({ id: 'triage-demo-search', placeholder: 'Search findings…', ariaLabel: 'Search findings', compact: true })}
+          ${tplBtn('Export summary', { variant: 'secondary', attrs: 'disabled title="Available when connected"' })}`,
+        thead: `<tr><th>ID</th><th>Title</th><th>Regulator</th><th>Status</th><th>Actions</th></tr>`,
+        tbody,
+        pagination: tplPagination({ meta: 'Showing 1–3 of 3 demonstration findings' }),
+      }),
+      asideHtml: `<h3 class="ri-ds-panel__title">Review panel</h3>
+        <p class="ri-ds-prose">Select a finding to inspect source evidence, AI recommendation and verification actions. AI recommendations remain provisional.</p>
+        <div class="ri-ds-stage" style="margin-top:12px">
+          <span class="ri-ds-stage__step is-done">Extracted</span>
+          <span class="ri-ds-stage__step is-active">Human review</span>
+          <span class="ri-ds-stage__step">Verification</span>
+          <span class="ri-ds-stage__step">Approval</span>
+        </div>
+        <div class="ri-ds-btn-row">
+          <button type="button" class="ri-ds-btn ri-ds-btn--primary" disabled title="Requires connected reviewer session">Verify (regulatory)</button>
+          <button type="button" class="ri-ds-btn ri-ds-btn--secondary" disabled>Verify (UAT)</button>
+          <button type="button" class="ri-ds-btn ri-ds-btn--danger" disabled>Reject</button>
+        </div>
+        <p class="ri-muted" style="margin-top:12px">Maker-checker controls and live review writes activate in connected mode. This panel is structural design only.</p>`,
+    })}
+  </div>`;
 }
 
 function verificationBadge(status, item) {

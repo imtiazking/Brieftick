@@ -23,6 +23,15 @@ import {
   intelligenceLabel,
 } from './components.js';
 import {
+  tplWorkflowPage,
+  tplTableShell,
+  tplPagination,
+  tplEmpty,
+  tplRegisterDetailAside,
+  tplBadge,
+  tplSearch,
+} from './design-system/ops-layouts.js';
+import {
   assuranceMetrics,
   filterAssuranceReviews,
   getAssuranceReview,
@@ -254,32 +263,56 @@ export function viewAssuranceDashboard() {
       })
     : '';
 
-  return `${pageHeader({
-    eyebrow: 'REGULATORY ASSURANCE',
+  const firstFinding = findings.find((f) => f.status !== 'Closed');
+  const aside = firstFinding
+    ? tplRegisterDetailAside({
+        title: firstFinding.title,
+        idLabel: { href: `#/finding/${firstFinding.id}`, text: `${firstFinding.id} · ${firstFinding.severity || '—'}` },
+        metaHtml: `${tplBadge(String(firstFinding.severity || 'med').toLowerCase(), firstFinding.severity || '—')}${tplBadge(String(firstFinding.status || 'open').toLowerCase().replace(/\s+/g, '-'), firstFinding.status || '—')}`,
+        bodyHtml: `<p>Due ${formatDate(firstFinding.dueDate)}. Open the finding for owner, validation and linked assurance review.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/finding/${firstFinding.id}">Open finding</a>
+          <a class="ri-ds-btn ri-ds-btn--secondary" href="#/reports/board">Board report</a>`,
+      })
+    : `<h3 class="ri-ds-panel__title">Assurance detail</h3><p class="ri-muted">Select a change or finding row to inspect assurance status.</p>
+      <a class="ri-ds-btn ri-ds-btn--secondary" href="#/reports/board">Board report</a>`;
+  return `${tplWorkflowPage({
     title: 'Regulatory Assurance',
-    subtitle: 'Implementation health and independent opinions — management overview (DEMO)',
-    actions: `<a class="ri-btn ri-btn--ghost" href="#/reports/board">Board report</a>`,
-  })}
-    ${opinionLead}
-    <div class="ri-priority-metrics">
-      <div class="ri-metric"><span class="ri-metric__label">Significant changes</span><span class="ri-metric__value"><strong>${m.significantChanges}</strong></span></div>
-      <div class="ri-metric"><span class="ri-metric__label">Reviews due</span><span class="ri-metric__value"><strong>${m.reviewsDue}</strong></span></div>
-      <div class="ri-metric"><span class="ri-metric__label">Open findings</span><span class="ri-metric__value"><strong>${m.openFindings}</strong></span></div>
-      <div class="ri-metric"><span class="ri-metric__label">High findings</span><span class="ri-metric__value"><strong>${m.highFindings}</strong></span></div>
-    </div>
-    <section class="ri-panel"><h3>Significant regulatory changes — assurance</h3>
-      ${dataTable(['Change', 'Implementation', 'Health', 'Assurance rating', 'Residual concern', 'Review'], changeRows)}
-    </section>
-    <section class="ri-panel"><h3>Open assurance findings</h3>
-      ${dataTable(['ID', 'Severity', 'Title', 'Status', 'Due', 'Owner'], findingRows, 'No open findings')}
-    </section>
-    <section class="ri-panel"><h3>Management attestations</h3>
-      ${dataTable(['ID', 'Period', 'Status', 'Qualification'], attRows)}
-    </section>
-    <section class="ri-panel"><h3>Assurance reviews</h3>
-      <ul>${reviews.slice(0, 8).map((r) => `<li><a href="#/assurance/${esc(r.id)}">${esc(r.id)}</a> — ${esc(r.assuranceType)} · ${badge(r.reviewStatus)} · ${ratingLabel(r.assuranceRating)}</li>`).join('')}</ul>
-    </section>
-    <p><a href="#/reports/board">Board / Executive report</a> · <a href="#/reports/period-changes">What changed since last committee?</a></p>`;
+    desc: 'Implementation health and independent opinions — management overview with workflow stages and linked evidence.',
+    demo: true,
+    stages: [
+      { label: 'Implement', done: true },
+      { label: 'Assure', active: true },
+      { label: 'Attest', done: false },
+      { label: 'Report', done: false },
+    ],
+    summaryItems: [
+      ['Significant changes', String(m.significantChanges)],
+      ['Reviews due', String(m.reviewsDue)],
+      ['Open findings', String(m.openFindings)],
+      ['High findings', String(m.highFindings)],
+    ],
+    primaryHtml: `${opinionLead}
+      <section class="ri-ds-panel" style="margin-top:14px"><h3 class="ri-ds-panel__title">Significant regulatory changes — assurance</h3>
+        ${dataTable(['Change', 'Implementation', 'Health', 'Assurance rating', 'Residual concern', 'Review'], changeRows)}
+      </section>
+      <section class="ri-ds-panel" style="margin-top:14px"><h3 class="ri-ds-panel__title">Open assurance findings</h3>
+        ${dataTable(['ID', 'Severity', 'Title', 'Status', 'Due', 'Owner'], findingRows, 'No open findings')}
+      </section>
+      <section class="ri-ds-panel" style="margin-top:14px"><h3 class="ri-ds-panel__title">Management attestations</h3>
+        ${dataTable(['ID', 'Period', 'Status', 'Qualification'], attRows)}
+      </section>
+      <section class="ri-ds-panel" style="margin-top:14px"><h3 class="ri-ds-panel__title">Assurance reviews</h3>
+        <ul>${reviews
+          .slice(0, 8)
+          .map(
+            (r) =>
+              `<li><a class="ri-ds-link" href="#/assurance/${esc(r.id)}">${esc(r.id)}</a> — ${esc(r.assuranceType)} · ${badge(r.reviewStatus)} · ${ratingLabel(r.assuranceRating)}</li>`,
+          )
+          .join('')}</ul>
+      </section>
+      <p><a class="ri-ds-link" href="#/reports/board">Board / Executive report</a> · <a class="ri-ds-link" href="#/reports/period-changes">What changed since last committee?</a></p>`,
+    asideHtml: aside,
+  })}`;
 }
 
 export function viewAssuranceReview(id) {

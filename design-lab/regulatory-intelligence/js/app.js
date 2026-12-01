@@ -2464,26 +2464,48 @@ function bindViewHandlers() {
   });
 
   const librarySearch = document.getElementById('library-search');
-  if (librarySearch) {
-    const applyLibrarySearch = () => {
-      const q = librarySearch.value.trim().toLowerCase();
+  const libraryCardHost = document.querySelector('[data-tpl="intelligence-library"]');
+  if (librarySearch || libraryCardHost) {
+    let libraryRegFilter = 'ALL';
+    const applyLibraryFilters = () => {
+      const q = (librarySearch?.value || '').trim().toLowerCase();
+      const typeFilter = document.querySelector('[data-library-type-filter]')?.value || '';
       const rows = document.querySelectorAll('[data-library-row]');
       let visible = 0;
       rows.forEach((row) => {
         const text = (row.dataset.search || '').toLowerCase();
-        const match = !q || text.includes(q);
+        const matchQ = !q || text.includes(q);
+        const matchReg =
+          libraryRegFilter === 'ALL' ||
+          (libraryRegFilter === 'GUIDANCE'
+            ? /guidance/i.test(text)
+            : text.includes(libraryRegFilter.toLowerCase()));
+        const matchType = !typeFilter || text.includes(typeFilter.toLowerCase());
+        const match = matchQ && matchReg && matchType;
         row.hidden = !match;
         if (match) visible += 1;
       });
       const countEl = document.getElementById('library-search-count');
       if (countEl && rows.length) {
-        countEl.textContent = q
-          ? `${visible} of ${rows.length} publication(s) match “${librarySearch.value.trim()}”`
+        countEl.textContent = q || libraryRegFilter !== 'ALL' || typeFilter
+          ? `${visible} of ${rows.length} publication(s) match filters`
           : `${rows.length} publication(s) in catalogue`;
       }
     };
-    librarySearch.addEventListener('input', applyLibrarySearch);
-    applyLibrarySearch();
+    librarySearch?.addEventListener('input', applyLibraryFilters);
+    document.querySelector('[data-library-type-filter]')?.addEventListener('change', applyLibraryFilters);
+    document.querySelectorAll('[data-library-reg-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        libraryRegFilter = chip.getAttribute('data-library-reg-filter') || 'ALL';
+        document.querySelectorAll('[data-library-reg-filter]').forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('is-selected', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyLibraryFilters();
+      });
+    });
+    applyLibraryFilters();
   }
 
   const createChangePubSearch = document.querySelector('[data-create-change-publication-search]');

@@ -60,6 +60,7 @@ import {
   isConnectedEvidenceWritesEnabled,
   isConnectedActionWritesEnabled,
   isConnectedModeIntent,
+  isPresentationModeRequested,
 } from './platform/connected-mode.js';
 import {
   assertConnectedCatalogueReady,
@@ -216,6 +217,33 @@ import {
   metric,
   emptyState,
 } from './components.js';
+import {
+  tplPageHead,
+  tplSummaryCards,
+  tplSearch,
+  tplToolbar,
+  tplFilterChips,
+  tplBadge,
+  tplBtn,
+  tplSelectNative,
+  tplPagination,
+  tplPubCard,
+  tplPubGrid,
+  tplTableShell,
+  tplWorkspace,
+  tplRegisterDetailAside,
+  tplEmpty,
+  tplSegment,
+  tplPanel,
+  tplStage,
+  tplSettingsGrid,
+  tplEnterpriseRegisterPage,
+  tplAdministrationPage,
+  tplIntelligenceOverviewPage,
+  tplWorkflowPage,
+  tplReviewPage,
+} from './design-system/ops-layouts.js';
+import { dsIcons } from './design-system/icons.js';
 import {
   connectedLibraryRowCells,
   connectedWorkModeBanner,
@@ -534,48 +562,48 @@ function viewFeed() {
   const likely = pubs.filter((p) => (p.applicabilityRecommendation || '').includes('Applicable')).length;
   const high = pubs.filter((p) => p.priority === 'High').length;
 
-  return `
-    ${pageHeader('Regulatory Feed', 'New regulatory developments requiring triage and review. <strong>DEMO / MOCK DATA</strong>')}
-    <div class="ri-toolbar ri-ds-toolbar">
-      <label class="ri-search ri-ds-search" for="feed-search"><span class="sr-only">Search</span>
-        <span class="ri-ds-search__icon" aria-hidden="true"><svg class="ri-ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        <input type="search" class="ri-ds-search__input" id="feed-search" placeholder="Search title, reference, topic, regulator…" data-filter-target="feed-list" />
-      </label>
-      <select id="feed-filter-priority" data-filter-feed="priority" class="ri-select ri-ds-select">
-        <option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
-      </select>
-      <select id="feed-filter-reg" data-filter-feed="regulator" class="ri-select ri-ds-select">
-        <option value="">All regulators</option><option>FCA</option><option>PRA</option>
-      </select>
-    </div>
-    <div class="ri-metrics-row">
-      <span>New Today: <strong>${newToday}</strong></span>
-      <span>Unreviewed: <strong>${unreviewed}</strong></span>
-      <span>Likely Applicable: <strong>${likely}</strong></span>
-      <span>High Priority: <strong>${high}</strong></span>
-    </div>
-    <div class="ri-feed-list" id="feed-list">
-      ${pubs
-        .map(
-          (p) => `
-        <article class="ri-feed-card" data-feed-item data-priority="${esc(p.priority)}" data-regulator="${esc(p.regulator)}" data-search="${esc(`${p.title} ${p.reference} ${p.topic}`)}">
-          <header>
-            <span class="ri-feed-card__reg">${esc(p.regulator)}</span>
-            <h2><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a></h2>
-            <p class="ri-muted">${esc(p.reference)} · ${esc(p.publicationType)} · Published ${formatDate(p.publishedDate)}</p>
-          </header>
-          <p class="ri-feed-card__summary">${esc(p.aiSummary)}</p>
-          <div class="ri-feed-card__tags">${badge(p.priority)} ${badge(p.applicabilityRecommendation)} ${badge(p.workflowStatus)}</div>
-          <div class="ri-feed-card__actions">
-            <a class="ri-btn ri-btn--sm" href="#/publication/${p.id}">Open</a>
-            <a class="ri-btn ri-btn--sm ri-btn--ghost" href="#/applicability/${p.id}">Review applicability</a>
-            <a class="ri-btn ri-btn--sm ri-btn--ghost" href="#/assessment/IA-0042">Start assessment</a>
-            <button type="button" class="ri-btn ri-btn--sm ri-btn--ghost" data-proto-toast="Mock source viewer">View source</button>
-          </div>
-        </article>`
-        )
-        .join('')}
-    </div>`;
+  const cards = pubs
+    .map((p) =>
+      tplPubCard({
+        id: p.id,
+        regulator: p.regulator,
+        type: p.publicationType,
+        title: p.title,
+        summary: p.aiSummary || '',
+        statusHtml: `${tplBadge(String(p.priority || 'med').toLowerCase(), p.priority)}${tplBadge('progress', p.applicabilityRecommendation || '—')}${tplBadge('open', p.workflowStatus || '—')}`,
+        published: formatDate(p.publishedDate),
+        href: `#/publication/${p.id}`,
+        searchText: `${p.title} ${p.reference} ${p.topic}`,
+        metaExtra: `<span class="ri-ds-link-meta" style="margin:0">${esc(p.reference)}</span>`,
+        actions: `<a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/publication/${p.id}">Open</a>
+          <a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/applicability/${p.id}">Review applicability</a>
+          <a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/assessment/IA-0042">Start assessment</a>`,
+      }).replace(
+        'data-library-card data-library-row',
+        `data-feed-item data-priority="${esc(p.priority)}" data-regulator="${esc(p.regulator)}" data-library-card`,
+      ),
+    )
+    .join('');
+  return `<div data-tpl="intelligence-library">
+    ${tplPageHead({
+      kicker: 'Intelligence Library',
+      title: 'Regulatory Feed',
+      desc: 'New regulatory developments requiring triage and review.',
+      demo: true,
+    })}
+    ${tplToolbar(`
+      ${tplSearch({ id: 'feed-search', placeholder: 'Search title, reference, topic, regulator…', ariaLabel: 'Search', attrs: 'data-filter-target="feed-list"' })}
+      ${tplSelectNative({ id: 'feed-filter-priority', label: 'Priority', options: [{ value: '', label: 'All priorities' }, 'High', 'Medium', 'Low'], attrs: 'data-filter-feed="priority"' })}
+      ${tplSelectNative({ id: 'feed-filter-reg', label: 'Regulator', options: [{ value: '', label: 'All regulators' }, 'FCA', 'PRA'], attrs: 'data-filter-feed="regulator"' })}
+    `)}
+    ${tplSummaryCards([
+      ['New today', String(newToday)],
+      ['Unreviewed', String(unreviewed)],
+      ['Likely applicable', String(likely)],
+      ['High priority', String(high)],
+    ])}
+    <div class="ri-ds-pub-grid" id="feed-list" style="margin-top:14px">${cards}</div>
+  </div>`;
 }
 
 function renderConnectedChangeRegisterRow(s, c, { includeProvenance = false, includeDeadline = false } = {}) {
@@ -667,19 +695,54 @@ function viewChangesRegister() {
 
   if (!connected) {
     const rows = changes.map(
-      (c) => `<tr>
-      <td><a class="ri-link-title" href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
-      <td>${esc(c.title)}</td>
-      <td><a class="ri-link-title" href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
+      (c) => `<tr class="${c.id === changes[0]?.id ? 'is-selected' : ''}">
+      <td><a class="ri-ds-link ri-ds-link-cite ri-link-title" href="#/change/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td>
+      <td><a class="ri-ds-link ri-ds-link--compact ri-link-title" href="#/change/${c.id}">${esc(c.title)}</a></td>
+      <td><a class="ri-ds-link ri-ds-link--inline" href="#/publication/${c.publicationId}">${esc(c.publicationTitle || c.publicationId)}</a></td>
       <td>${esc(personName(s, c.ownerId) || '—')}</td>
-      <td>${badge(c.materiality)}</td>
-      <td>${badge(c.status)}</td>
-      <td>${badge(c.applicabilityDecision || c.applicabilityRecommendation || 'Pending')}</td>
+      <td>${tplBadge(String(c.materiality || 'med').toLowerCase(), c.materiality)}</td>
+      <td>${tplBadge(String(c.status || 'open').toLowerCase().replace(/\s+/g, '-'), c.status)}</td>
+      <td>${tplBadge('pending', c.applicabilityDecision || c.applicabilityRecommendation || 'Pending')}</td>
+      <td><a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/change/${c.id}">Open</a></td>
     </tr>`,
     );
-    return `${pageHeader('Regulatory Changes', subtitle)}
-    ${createPanel}
-    ${rows.length ? dataTable(['Ref / ID', 'Title', 'Publication', 'Owner', 'Materiality', 'Status', 'Applicability'], rows) : emptyState('No tenant regulatory changes recorded for this organisation')}`;
+    const first = changes[0];
+    const aside = first
+      ? tplRegisterDetailAside({
+          title: first.title,
+          idLabel: { href: `#/change/${first.id}`, text: `${first.externalKey || first.id} · ${personName(s, first.ownerId) || 'Unassigned'}` },
+          metaHtml: `${tplBadge(String(first.materiality || 'med').toLowerCase(), first.materiality)}${tplBadge('progress', first.status)}`,
+          bodyHtml: `<p>Publication ${esc(first.publicationTitle || first.publicationId || '—')}. Open the change record for applicability, assessments and assurance lineage.</p>`,
+          actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/change/${first.id}">Open change</a>
+            <a class="ri-ds-btn ri-ds-btn--secondary" href="#/publication/${first.publicationId}">Source publication</a>`,
+        })
+      : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No change selected' })}`;
+    return `<div data-tpl="enterprise-register">
+      ${tplPageHead({
+        kicker: 'Enterprise Register',
+        title: 'Regulatory Changes',
+        desc: 'Sortable register with summary indicators, filters, status badges and record detail.',
+        demo: true,
+      })}
+      ${createPanel}
+      ${tplSummaryCards([
+        ['Total', String(changes.length)],
+        ['High materiality', String(changes.filter((c) => c.materiality === 'High').length)],
+        ['In assessment', String(changes.filter((c) => /assessment|progress/i.test(c.status || '')).length)],
+        ['Awaiting review', String(changes.filter((c) => /await|review/i.test(c.status || '')).length)],
+      ])}
+      ${tplWorkspace({
+        primaryHtml: rows.length
+          ? tplTableShell({
+              toolbar: `${tplSearch({ id: 'changes-search', placeholder: 'Search changes…', ariaLabel: 'Search changes', compact: true })}`,
+              thead: `<tr><th>ID</th><th>Title</th><th>Publication</th><th>Owner</th><th>Materiality</th><th>Status</th><th>Applicability</th><th>Actions</th></tr>`,
+              tbody: rows.join(''),
+              pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} changes` }),
+            })
+          : tplEmpty({ title: 'No tenant regulatory changes recorded for this organisation' }),
+        asideHtml: aside,
+      })}
+    </div>`;
   }
 
   const operationalRows = changes.map((c) => renderConnectedChangeRegisterRow(s, c));
@@ -891,13 +954,57 @@ function viewAssessments() {
             : '<p class="ri-muted">No authorised UAT impact assessments in this tenant.</p>'
         }</section>`
     : '';
-  return `${pageHeader('Impact Assessments', connected ? 'Tenant impact assessments · connected' : 'DEMO register')}
+  const first = list[0];
+  const stageSteps = [
+    { label: 'Intake', done: true },
+    { label: 'Scoping', done: Boolean(first), active: first && /scop/i.test(first.status || '') },
+    { label: 'Maker review', active: first && /review|submit/i.test(first.status || '') },
+    { label: 'Approved', done: first && /approv/i.test(first.status || '') },
+  ];
+  const aside = first
+    ? `<h3 class="ri-ds-panel__title">Assessment workspace</h3>
+      <a class="ri-ds-link ri-ds-link--title ri-link-title" href="#/assessment/${first.id}">${esc(first.title)}</a>
+      <p class="ri-ds-link-meta">${esc(first.externalKey || first.id.slice(0, 8))} · ${esc(first.ownerLabel || first.owner || '—')} · Due ${formatDate(first.dueDate)}</p>
+      ${tplStage(stageSteps)}
+      <p class="ri-ds-prose" style="margin-top:10px">Linked change: ${
+        first.changeId
+          ? `<a class="ri-ds-link ri-ds-link--inline" href="#/change/${esc(first.changeId)}">${esc(first.changeTitle || first.changeId.slice(0, 8))}</a>`
+          : '—'
+      }</p>
+      <div class="ri-ds-btn-row" style="margin-top:14px">
+        <a class="ri-ds-btn ri-ds-btn--primary" href="#/assessment/${first.id}">Open assessment</a>
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/assessment/${first.id}">Evidence &amp; lineage</a>
+      </div>`
+    : `<h3 class="ri-ds-panel__title">Assessment workspace</h3>${tplEmpty({ title: 'No assessment selected' })}`;
+  const table = rows.length
+    ? tplTableShell({
+        toolbar: `${tplSearch({ id: 'ia-search', placeholder: 'Search assessments…', ariaLabel: 'Search assessments', compact: true })}
+          ${tplSelectNative({ id: 'ia-owner-filter', label: 'Owner', options: [{ value: '', label: 'All owners' }], attrs: 'data-ia-owner-filter' })}`,
+        thead: `<tr><th>ID</th><th>Title</th><th>Change</th><th>Owner</th><th>Materiality</th><th>Status</th><th>Due</th></tr>`,
+        tbody: rows.join(''),
+        pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} assessments` }),
+      })
+    : tplEmpty({ title: 'No operational impact assessments for this organisation' });
+  return `<div data-tpl="workflow-workspace">
+    ${tplPageHead({
+      kicker: 'Workflow Workspace',
+      title: 'Impact Assessments',
+      desc: connected
+        ? 'Workflow overview with owners, deadlines, linked records and review controls · connected tenant data.'
+        : 'Workflow overview with owners, deadlines, structured forms, linked records, evidence and review controls.',
+      demo: !connected,
+    })}
     ${connected ? connectedCatalogueBanner(s) : ''}
     ${connected ? connectedWorkModeBanner(s) : ''}
-    <section class="ri-panel"><h2>Operational impact assessments</h2>
-    ${rows.length ? dataTable(['ID', 'Title', 'Change', 'Owner', 'Materiality', 'Status', 'Due'], rows) : emptyState('No operational impact assessments for this organisation')}
-    </section>
-    ${uatSection}`;
+    ${tplSummaryCards([
+      ['Active', String(list.length)],
+      ['In review', String(list.filter((a) => /review|submit/i.test(a.status || '')).length)],
+      ['Approved', String(list.filter((a) => /approv/i.test(a.status || '')).length)],
+      ['UAT / audit', String(uatList.length)],
+    ])}
+    ${tplWorkspace({ primaryHtml: table, asideHtml: aside })}
+    ${uatSection}
+  </div>`;
 }
 
 function viewAssessment(id) {
@@ -1019,27 +1126,64 @@ function viewObligations() {
             : '<p class="ri-muted">No authorised UAT obligations in this tenant.</p>'
         }</section>`
     : '';
-  return `<div class="ri-terminal" data-ri-terminal="obligations">
-    ${pageHeader('Obligations', connected ? 'Tenant obligations · connected' : 'DEMO register')}
+  const first = obls[0];
+  const firstTitle = first ? first.title || first.statement || first.externalKey || first.id : 'Select an obligation';
+  const firstMeta = first
+    ? `${tplBadge(String(first.status || 'open').toLowerCase(), first.status || '—')}${tplBadge(String(first.priority || 'med').toLowerCase(), first.priority || '—')}`
+    : '';
+  const aside = first
+    ? tplRegisterDetailAside({
+        title: firstTitle.length > 90 ? `${firstTitle.slice(0, 90)}…` : firstTitle,
+        idLabel: {
+          href: `#/obligation/${first.id}`,
+          text: `${first.externalKey || first.id.slice(0, 8)} · Owner ${first.ownerLabel || first.owner || '—'}`,
+        },
+        metaHtml: firstMeta,
+        bodyHtml: `<p>Due / effective ${formatDate(first.effectiveDate)}. Open the full record for lineage, linked risks/controls and maker-checker controls.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/obligation/${first.id}">Open record</a>
+          ${peekButton('obligation', first.id, first.externalKey || firstTitle)}`,
+      })
+    : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No obligation selected', hint: 'Choose a row to inspect detail.' })}`;
+  const summary = connected
+    ? tplSummaryCards([
+        ['Operational', String(obls.length)],
+        ['UAT / audit', String(uatObls.length)],
+        ['High priority', String(obls.filter((o) => o.priority === 'High').length)],
+        ['Owners', String(new Set(obls.map((o) => o.ownerLabel || o.owner).filter(Boolean)).size)],
+      ])
+    : tplSummaryCards([
+        [UI_LABEL_OPEN_OBLIGATIONS, String(portfolio.counts.ACTIVE)],
+        ['Draft', String(portfolio.counts.DRAFT)],
+        ['In review', String(portfolio.counts.REVIEW)],
+        ['Overdue', String(portfolio.flags.overdueActive)],
+      ]);
+  const table = rows.length
+    ? tplTableShell({
+        toolbar: `${tplSearch({ id: 'obligations-search', placeholder: 'Search obligations…', ariaLabel: 'Search obligations', compact: true, attrs: 'data-filter-target="obligations-tbody"' })}
+          ${tplSelectNative({ id: 'ob-status-filter', label: 'Status', options: [{ value: '', label: 'All statuses' }, 'Open', 'Draft', 'In Review', 'Complete'], attrs: 'data-ob-status-filter' })}
+          ${tplSelectNative({ id: 'ob-priority-filter', label: 'Priority', options: [{ value: '', label: 'All priorities' }, 'High', 'Medium', 'Low'], attrs: 'data-ob-priority-filter' })}`,
+        thead: `<tr><th>ID</th><th>Title</th><th>Source</th><th>Owner</th><th>Priority</th><th>Effective</th><th>Coverage</th><th>Status</th></tr>`,
+        tbody: rows.join(''),
+        pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} obligations`, page: 1 }),
+      }).replace('<tbody>', '<tbody id="obligations-tbody">')
+    : tplEmpty({
+        title: connected ? 'No operational obligations for this organisation' : 'No obligations for this organisation',
+      });
+  return `<div class="ri-terminal" data-ri-terminal="obligations" data-tpl="enterprise-register">
+    ${tplPageHead({
+      kicker: 'Enterprise Register',
+      title: 'Obligations',
+      desc: connected
+        ? 'Sortable register with summary indicators, filters, record detail and linked workflows · connected tenant data.'
+        : 'Sortable register with summary indicators, premium search, filters, status badges and record detail.',
+      demo: !connected,
+    })}
     ${connected ? connectedCatalogueBanner(s) : ''}
     ${connected ? connectedWorkModeBanner(s) : ''}
-    ${
-      connected
-        ? ''
-        : `<div class="ri-metrics-row">
-      <span>Total <strong>${portfolio.counts.TOTAL}</strong></span>
-      <span>${UI_LABEL_OPEN_OBLIGATIONS} <strong>${portfolio.counts.ACTIVE}</strong></span>
-      <span>Draft <strong>${portfolio.counts.DRAFT}</strong></span>
-      <span>In review <strong>${portfolio.counts.REVIEW}</strong></span>
-      <span>Overdue (active) <strong>${portfolio.flags.overdueActive}</strong></span>
-      <span>High <strong>${obls.filter((o) => o.priority === 'High').length}</strong></span>
-    </div>`
-    }
-    <section class="ri-panel"><h2>${connected ? 'Operational obligations' : 'Obligations'}</h2>
-    ${rows.length ? dataTable(['ID', 'Statement', 'Source', 'Owner', 'Priority', 'Effective', 'Coverage', 'Status'], rows) : emptyState(connected ? 'No operational obligations for this organisation' : 'No obligations for this organisation')}
-    </section>
+    ${summary}
+    ${tplWorkspace({ primaryHtml: table, asideHtml: aside })}
     ${uatSection}
-    </div>`;
+  </div>`;
 }
 
 function viewObligation(id) {
@@ -1115,21 +1259,58 @@ function viewObligation(id) {
     ${renderTraceSection('Obligation', id)}`;
 }
 
+function enterpriseRegisterShell({
+  title,
+  desc,
+  demo = false,
+  banners = '',
+  summaryItems = [],
+  searchId = 'register-search',
+  searchPlaceholder = 'Search…',
+  thead,
+  rowsHtml,
+  emptyTitle,
+  detail,
+  extra = '',
+}) {
+  const table = rowsHtml
+    ? tplTableShell({
+        toolbar: tplSearch({
+          id: searchId,
+          placeholder: searchPlaceholder,
+          ariaLabel: searchPlaceholder,
+          compact: true,
+        }),
+        thead,
+        tbody: rowsHtml,
+        pagination: tplPagination({ meta: `Showing register rows` }),
+      })
+    : tplEmpty({ title: emptyTitle });
+  return `<div data-tpl="enterprise-register">
+    ${tplPageHead({ kicker: 'Enterprise Register', title, desc, demo })}
+    ${banners}
+    ${tplSummaryCards(summaryItems)}
+    ${tplWorkspace({ primaryHtml: table, asideHtml: detail })}
+    ${extra}
+  </div>`;
+}
+
 function viewRisks() {
   const s = getState();
   const connected = isConnectedBackendActive(s);
   const list = connected ? getViewRisks() : scenarioFilter(s.risks);
   const uatList = connected ? getViewAuthorisedUatRisks() : [];
   const rows = list.map(
-    (r) => `<tr><td><a class="ri-link-title" href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${esc(r.category || '—')}</td>
-      <td>${esc(r.owner || r.ownerLabel || '—')}</td><td>${esc(r.inherentRisk || '—')}</td><td>${esc(r.residualRisk || '—')}</td><td>${badge(r.status)}</td></tr>`,
+    (r) => `<tr><td><a class="ri-ds-link ri-ds-link-cite ri-link-title" href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td><a class="ri-ds-link ri-ds-link--compact ri-link-title" href="#/risk/${r.id}">${esc(r.title)}</a></td><td>${esc(r.category || '—')}</td>
+      <td>${esc(r.owner || r.ownerLabel || '—')}</td><td>${esc(r.inherentRisk || '—')}</td><td>${esc(r.residualRisk || '—')}</td><td>${tplBadge(String(r.status || 'open').toLowerCase(), r.status)}</td>
+      <td><a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/risk/${r.id}">Open</a></td></tr>`,
   );
   const uatRows = uatList.map(
     (r) => `<tr><td><a class="ri-link-title" href="#/risk/${r.id}">${esc(r.externalKey || r.id.slice(0, 8))}</a></td><td>${esc(r.title)}</td><td>${badge(r.dataProvenance || 'uat_authorised')}</td>
       <td>${esc(r.owner || r.ownerLabel || '—')}</td><td>${badge(r.status)}</td></tr>`,
   );
   const uatSection = connected
-    ? `<section class="ri-panel"><h2>Authorised UAT risks</h2>
+    ? `<section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Authorised UAT risks</h3>
         <p class="ri-muted">Excluded from operational dashboard metrics; open a row to view full detail and audit.</p>
         ${
           uatRows.length
@@ -1137,14 +1318,42 @@ function viewRisks() {
             : '<p class="ri-muted">No authorised UAT risks in this tenant.</p>'
         }</section>`
     : '';
-  return `${pageHeader('Risks', connected ? 'Tenant regulatory risks · connected' : 'Regulatory-linked register · DEMO')}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    ${connected ? connectedWorkModeBanner(s) : ''}
-    ${connected ? renderConnectedRiskCreateBanner() : ''}
-    <section class="ri-panel"><h2>Operational risk register</h2>
-    ${rows.length ? dataTable(['ID', 'Title', 'Category', 'Owner', 'Inherent', 'Residual', 'Status'], rows) : connected ? connectedRegisterEmpty('risks') : dataTable(['ID', 'Title', 'Category', 'Owner', 'Inherent', 'Residual', 'Status'], rows)}
-    </section>
-    ${uatSection}`;
+  const first = list[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.title,
+        idLabel: {
+          href: `#/risk/${first.id}`,
+          text: `${first.externalKey || first.id.slice(0, 8)} · ${first.owner || first.ownerLabel || '—'}`,
+        },
+        metaHtml: tplBadge(String(first.status || 'open').toLowerCase(), first.status),
+        bodyHtml: `<p>Category ${esc(first.category || '—')}. Inherent ${esc(first.inherentRisk || '—')} · Residual ${esc(first.residualRisk || '—')}.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/risk/${first.id}">Open risk</a>`,
+      })
+    : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No risk selected' })}`;
+  return enterpriseRegisterShell({
+    title: 'Risks',
+    desc: connected
+      ? 'Tenant regulatory risks · connected'
+      : 'Regulatory-linked register with summary indicators, filters and record detail.',
+    demo: !connected,
+    banners: `${connected ? connectedCatalogueBanner(s) : ''}${connected ? connectedWorkModeBanner(s) : ''}${
+      connected ? renderConnectedRiskCreateBanner() : ''
+    }`,
+    summaryItems: [
+      ['Operational', String(list.length)],
+      ['UAT / audit', String(uatList.length)],
+      ['Open', String(list.filter((r) => /open|active/i.test(r.status || '')).length)],
+      ['Owners', String(new Set(list.map((r) => r.owner || r.ownerLabel).filter(Boolean)).size)],
+    ],
+    searchId: 'risks-search',
+    searchPlaceholder: 'Search risks…',
+    thead: `<tr><th>ID</th><th>Title</th><th>Category</th><th>Owner</th><th>Inherent</th><th>Residual</th><th>Status</th><th>Actions</th></tr>`,
+    rowsHtml: rows.join(''),
+    emptyTitle: connected ? 'No operational risks for this organisation' : 'No risks for this scenario',
+    detail,
+    extra: uatSection,
+  });
 }
 
 function viewRisk(id) {
@@ -1198,15 +1407,16 @@ function viewControls() {
   const list = connected ? getViewControls() : scenarioFilter(s.controls);
   const uatList = connected ? getViewAuthorisedUatControls() : [];
   const rows = list.map(
-    (c) => `<tr><td><a class="ri-link-title" href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${esc(c.owner || '—')}</td>
-      <td>${esc(c.frequency || '—')}</td><td>${esc(c.effectiveness || '—')}</td><td>${esc(c.testingStatus || '—')}</td></tr>`,
+    (c) => `<tr><td><a class="ri-ds-link ri-ds-link-cite ri-link-title" href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td><a class="ri-ds-link ri-ds-link--compact ri-link-title" href="#/control/${c.id}">${esc(c.name)}</a></td><td>${esc(c.owner || '—')}</td>
+      <td>${esc(c.frequency || '—')}</td><td>${esc(c.effectiveness || '—')}</td><td>${esc(c.testingStatus || '—')}</td>
+      <td><a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/control/${c.id}">Open</a></td></tr>`,
   );
   const uatRows = uatList.map(
     (c) => `<tr><td><a class="ri-link-title" href="#/control/${c.id}">${esc(c.externalKey || c.id.slice(0, 8))}</a></td><td>${esc(c.name)}</td><td>${badge(c.dataProvenance || 'uat_authorised')}</td>
       <td>${esc(c.owner || '—')}</td><td>${esc(c.testingStatus || '—')}</td></tr>`,
   );
   const uatSection = connected
-    ? `<section class="ri-panel"><h2>Authorised UAT controls</h2>
+    ? `<section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Authorised UAT controls</h3>
         <p class="ri-muted">Excluded from operational dashboard counts when using <code>dataScope=operational</code>.</p>
         ${
           uatRows.length
@@ -1214,14 +1424,37 @@ function viewControls() {
             : '<p class="ri-muted">No authorised UAT controls in this tenant.</p>'
         }</section>`
     : '';
-  return `${pageHeader('Controls', connected ? 'Tenant controls · connected' : 'Control library · DEMO')}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    ${connected ? connectedWorkModeBanner(s) : ''}
-    ${connected ? renderConnectedControlCreateBanner() : ''}
-    <section class="ri-panel"><h2>Operational control register</h2>
-    ${rows.length ? dataTable(['ID', 'Name', 'Owner', 'Frequency', 'Effectiveness', 'Testing'], rows) : connected ? connectedRegisterEmpty('controls') : dataTable(['ID', 'Name', 'Owner', 'Frequency', 'Effectiveness', 'Links'], rows)}
-    </section>
-    ${uatSection}`;
+  const first = list[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.name,
+        idLabel: { href: `#/control/${first.id}`, text: `${first.externalKey || first.id.slice(0, 8)} · ${first.owner || '—'}` },
+        metaHtml: tplBadge('progress', first.testingStatus || first.effectiveness || 'Control'),
+        bodyHtml: `<p>Frequency ${esc(first.frequency || '—')}. Effectiveness ${esc(first.effectiveness || '—')}.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/control/${first.id}">Open control</a>`,
+      })
+    : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No control selected' })}`;
+  return enterpriseRegisterShell({
+    title: 'Controls',
+    desc: connected ? 'Tenant controls · connected' : 'Control library with summary indicators, filters and record detail.',
+    demo: !connected,
+    banners: `${connected ? connectedCatalogueBanner(s) : ''}${connected ? connectedWorkModeBanner(s) : ''}${
+      connected ? renderConnectedControlCreateBanner() : ''
+    }`,
+    summaryItems: [
+      ['Operational', String(list.length)],
+      ['UAT / audit', String(uatList.length)],
+      ['Owners', String(new Set(list.map((c) => c.owner).filter(Boolean)).size)],
+      ['Testing', String(list.filter((c) => c.testingStatus).length)],
+    ],
+    searchId: 'controls-search',
+    searchPlaceholder: 'Search controls…',
+    thead: `<tr><th>ID</th><th>Name</th><th>Owner</th><th>Frequency</th><th>Effectiveness</th><th>Testing</th><th>Actions</th></tr>`,
+    rowsHtml: rows.join(''),
+    emptyTitle: connected ? 'No operational controls for this organisation' : 'No controls for this scenario',
+    detail,
+    extra: uatSection,
+  });
 }
 
 function viewControl(id) {
@@ -1293,12 +1526,42 @@ function viewPolicies() {
     ? writes
       ? 'Tenant policies · connected read/write when enabled'
       : 'Tenant policies · connected read-only'
-    : 'DEMO';
-  return `${pageHeader('Policies', subtitle)}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    ${connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''}
-    ${writes ? renderConnectedPolicyCreatePanel() : ''}
-    ${rows.length ? dataTable(['ID', 'Name', 'Owner', 'Version', 'Status', 'Next review'], rows) : connected ? connectedRegisterEmpty('policies') : dataTable(['ID', 'Name', 'Owner', 'Version', 'Status', 'Alerts'], rows)}`;
+    : 'Policy register with summary indicators, filters and record detail.';
+  const first = list[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.name,
+        idLabel: { href: `#/policy/${first.id}`, text: `${first.externalKey || first.id.slice(0, 8)} · ${first.owner || '—'}` },
+        metaHtml: tplBadge(String(first.status || 'open').toLowerCase(), first.status),
+        bodyHtml: `<p>Version ${esc(first.version || '—')}. Next review ${formatDate(first.nextReviewDate)}.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/policy/${first.id}">Open policy</a>`,
+      })
+    : `<h3 class="ri-ds-panel__title">Record detail</h3>${tplEmpty({ title: 'No policy selected' })}`;
+  const dsRows = list.map(
+    (p) => `<tr><td><a class="ri-ds-link ri-ds-link-cite ri-link-title" href="#/policy/${p.id}">${esc(p.externalKey || p.id.slice(0, 8))}</a></td><td><a class="ri-ds-link ri-ds-link--compact ri-link-title" href="#/policy/${p.id}">${esc(p.name)}</a></td><td>${esc(p.owner || '—')}</td>
+      <td>v${esc(p.version || '—')}</td><td>${tplBadge(String(p.status || 'open').toLowerCase(), p.status)}</td><td>${formatDate(p.nextReviewDate)}</td>
+      <td><a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/policy/${p.id}">Open</a></td></tr>`,
+  );
+  return `${enterpriseRegisterShell({
+    title: 'Policies',
+    desc: subtitle,
+    demo: !connected,
+    banners: `${connected ? connectedCatalogueBanner(s) : ''}${
+      connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''
+    }${writes ? renderConnectedPolicyCreatePanel() : ''}`,
+    summaryItems: [
+      ['Policies', String(list.length)],
+      ['Active', String(list.filter((p) => /active|current|approved/i.test(p.status || '')).length)],
+      ['Owners', String(new Set(list.map((p) => p.owner).filter(Boolean)).size)],
+      ['Due review', String(list.filter((p) => p.nextReviewDate).length)],
+    ],
+    searchId: 'policies-search',
+    searchPlaceholder: 'Search policies…',
+    thead: `<tr><th>ID</th><th>Name</th><th>Owner</th><th>Version</th><th>Status</th><th>Next review</th><th>Actions</th></tr>`,
+    rowsHtml: dsRows.join(''),
+    emptyTitle: connected ? 'No policies for this organisation' : 'No policies for this scenario',
+    detail,
+  })}`;
 }
 
 function viewPolicy(id) {
@@ -1351,19 +1614,39 @@ function viewActions() {
             : '<p class="ri-muted">No authorised UAT actions in this tenant yet.</p>'
         }</section>`
     : '';
-  const subtitle = connected
-    ? writes
-      ? 'Tenant remediation actions · connected read/write when enabled'
-      : 'Tenant remediation actions · connected read-only'
-    : 'DEMO';
-  return `${pageHeader('Issues & Actions', subtitle)}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    ${connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''}
-    ${writes ? renderConnectedActionCreateBanner() : ''}
-    <section class="ri-panel"><h2>Operational action register</h2>
-    ${rows.length ? dataTable(['ID', 'Description', 'Source', 'Owner', 'Priority', 'Due', 'Status'], rows) : connected ? connectedRegisterEmpty('actions') : dataTable(['ID', 'Description', 'Source', 'Owner', 'Priority', 'Due', 'Status'], rows)}
-    </section>
-    ${uatSection}`;
+  const first = list[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.description || first.title || first.externalKey || first.id,
+        idLabel: { href: `#/action/${first.id}`, text: `${first.externalKey || first.id.slice(0, 8)} · ${first.owner || 'Unassigned'}` },
+        metaHtml: `${tplBadge(String(first.priority || 'med').toLowerCase(), first.priority || '—')}${tplBadge(String(first.status || 'open').toLowerCase().replace(/\s+/g, '-'), first.status || '—')}`,
+        bodyHtml: `<p>Due ${formatDate(first.dueDate)}. Source ${esc(first.sourceType || '—')}. Open the action for assignment, evidence and workflow controls.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/action/${first.id}">Open action</a>`,
+      })
+    : '';
+  return tplEnterpriseRegisterPage({
+    title: 'Issues & Actions',
+    desc: connected
+      ? writes
+        ? 'Remediation register with summary indicators, filters, record detail and workflow actions · connected read/write.'
+        : 'Remediation register with summary indicators, filters and record detail · connected read-only.'
+      : 'Remediation register with summary indicators, filters, record detail and action workflows.',
+    demo: !connected,
+    banners: `${connected ? connectedCatalogueBanner(s) : ''}${connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''}${writes ? renderConnectedActionCreateBanner() : ''}`,
+    summaryItems: [
+      ['Total', String(list.length)],
+      ['Overdue', String(list.filter((a) => a.overdue || a.status === 'Overdue').length)],
+      ['High priority', String(list.filter((a) => a.priority === 'High').length)],
+      ['UAT / audit', String(uatList.length)],
+    ],
+    toolbar: tplSearch({ id: 'issues-search', placeholder: 'Search issues…', ariaLabel: 'Search issues', compact: true }),
+    thead: `<tr><th>ID</th><th>Description</th><th>Source</th><th>Owner</th><th>Priority</th><th>Due</th><th>Status</th></tr>`,
+    tbody: rows.join(''),
+    emptyTitle: connected ? 'No operational actions for this organisation' : 'No actions for this scenario',
+    detailHtml: detail,
+    paginationMeta: `Showing 1–${rows.length} of ${rows.length} actions`,
+    extra: uatSection,
+  });
 }
 
 function viewAction(id) {
@@ -1450,19 +1733,41 @@ function viewEvidenceList() {
             : '<p class="ri-muted">No authorised UAT evidence in this tenant yet.</p>'
         }</section>`
     : '';
-  const subtitle = connected
-    ? writes
-      ? 'Tenant evidence · connected read/write when enabled'
-      : 'Tenant evidence · connected read-only'
-    : 'DEMO';
-  return `${pageHeader('Evidence', subtitle)}
-    ${connected ? connectedCatalogueBanner(s) : ''}
-    ${connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''}
-    ${writes ? renderConnectedEvidenceCreatePanel() : ''}
-    <section class="ri-panel"><h2>Operational evidence register</h2>
-    ${rows.length ? dataTable(['ID', 'Title', 'Type', 'Date', 'Provenance'], rows) : connected ? connectedRegisterEmpty('evidence items') : dataTable(['ID', 'File', 'Type', 'Date', 'Status'], rows)}
-    </section>
-    ${uatSection}`;
+  const first = list[0];
+  const detail = first
+    ? tplRegisterDetailAside({
+        title: first.title || first.fileName || first.externalKey || first.id,
+        idLabel: { href: `#/evidence/${first.id}`, text: `${first.externalKey || first.id.slice(0, 8)} · ${first.evidenceType || 'Evidence'}` },
+        metaHtml: connected
+          ? tplBadge('approved', first.dataProvenance || 'operational')
+          : tplBadge(String(first.approvalStatus || 'pending').toLowerCase().replace(/\s+/g, '-'), first.approvalStatus || 'Pending'),
+        bodyHtml: `<p>Recorded ${formatDate(first.createdAt || first.uploadedDate)}. Open the evidence record for lineage, versions and approval actions.</p>`,
+        actionsHtml: `<a class="ri-ds-btn ri-ds-btn--primary" href="#/evidence/${first.id}">Open evidence</a>`,
+      })
+    : '';
+  return tplEnterpriseRegisterPage({
+    title: 'Evidence',
+    desc: connected
+      ? writes
+        ? 'Evidence register with filters, provenance badges and record detail · connected read/write.'
+        : 'Evidence register with filters, provenance badges and record detail · connected read-only.'
+      : 'Evidence register with filters, approval status and record detail.',
+    demo: !connected,
+    banners: `${connected ? connectedCatalogueBanner(s) : ''}${connected ? (writes ? connectedWorkModeBanner(s) : connectedReadOnlyGovernanceBanner()) : ''}${writes ? renderConnectedEvidenceCreatePanel() : ''}`,
+    summaryItems: [
+      ['Total', String(list.length)],
+      ['Types', String(new Set(list.map((e) => e.evidenceType).filter(Boolean)).size)],
+      ['UAT / audit', String(uatList.length)],
+      ['With links', String(list.filter((e) => e.controlId || e.actionId || e.obligationId).length)],
+    ],
+    toolbar: tplSearch({ id: 'evidence-search', placeholder: 'Search evidence…', ariaLabel: 'Search evidence', compact: true }),
+    thead: `<tr><th>ID</th><th>Title</th><th>Type</th><th>Date</th><th>Provenance</th></tr>`,
+    tbody: rows.join(''),
+    emptyTitle: connected ? 'No operational evidence for this organisation' : 'No evidence for this scenario',
+    detailHtml: detail,
+    paginationMeta: `Showing 1–${rows.length} of ${rows.length} evidence items`,
+    extra: uatSection,
+  });
 }
 
 function viewEvidenceDetail(id) {
@@ -1532,25 +1837,109 @@ function horizonTopicCounts(publications) {
 function viewWatchlists() {
   const s = getState();
   if (!isConnectedBackendActive(s)) {
-    return `${pageHeader('Watchlists', 'DEMO')}${emptyState('Connect to staging to manage watchlists.')}`;
+    const demoRows = [
+      ['FCA Consumer Duty', 'Theme', 'Active', 'Weekly'],
+      ['PRA operational resilience', 'Regulator', 'Active', 'Daily'],
+      ['Outsourcing / TPR', 'Topic', 'Paused', 'Monthly'],
+    ]
+      .map(
+        ([name, kind, status, cadence]) =>
+          `<tr><td><a class="ri-ds-link ri-ds-link--title ri-link-title" href="#/library">${esc(name)}</a></td><td>${esc(kind)}</td><td>${tplBadge(status === 'Active' ? 'approved' : 'pending', status)}</td><td>${esc(cadence)}</td></tr>`,
+      )
+      .join('');
+    return tplEnterpriseRegisterPage({
+      title: 'Watchlists',
+      desc: 'Premium watchlist register with filters, status badges and linked catalogue navigation.',
+      demo: true,
+      summaryItems: [
+        ['Watchlists', '3'],
+        ['Active', '2'],
+        ['Paused', '1'],
+        ['Cadences', '3'],
+      ],
+      toolbar: tplSearch({ id: 'watchlists-search', placeholder: 'Search watchlists…', ariaLabel: 'Search watchlists', compact: true }),
+      thead: `<tr><th>Name</th><th>Type</th><th>Status</th><th>Cadence</th></tr>`,
+      tbody: demoRows,
+      detailHtml: tplRegisterDetailAside({
+        title: 'FCA Consumer Duty',
+        idLabel: { href: '#/library', text: 'Theme watchlist · DEMO' },
+        metaHtml: tplBadge('approved', 'Active'),
+        bodyHtml: '<p>Demonstration watchlist for local structural review. Connected mode loads tenant watchlists from staging.</p>',
+        actionsHtml: '<a class="ri-ds-btn ri-ds-btn--primary" href="#/library">Open library</a>',
+      }),
+      paginationMeta: 'Showing 1–3 of 3 demonstration watchlists',
+    });
   }
   const ready = assertConnectedCatalogueReady(s);
   if (!ready.ok) return ready.html;
-  return `${pageHeader('Watchlists', 'Horizon Scanning · connected')}
-    ${connectedCatalogueBanner(s)}
-    ${renderConnectedWatchlistsShell()}`;
+  return tplEnterpriseRegisterPage({
+    title: 'Watchlists',
+    desc: 'Tenant watchlists with filters and linked catalogue records · connected.',
+    demo: false,
+    banners: connectedCatalogueBanner(s),
+    summaryItems: [
+      ['Mode', 'Connected'],
+      ['Catalogue', 'Ready'],
+      ['Scope', 'Tenant'],
+      ['Writes', 'Per policy'],
+    ],
+    primaryHtml: renderConnectedWatchlistsShell(),
+    detailHtml: `<h3 class="ri-ds-panel__title">Watchlist detail</h3><p class="ri-muted">Select a connected watchlist row to inspect criteria and linked publications.</p>`,
+  });
 }
 
 function viewConsultationTracker() {
   const s = getState();
   if (!isConnectedBackendActive(s)) {
-    return `${pageHeader('Consultation Tracker', 'DEMO')}${emptyState('Connect to staging for consultation tracking.')}`;
+    const demoRows = [
+      ['CP26/38 Financial crime controls', 'FCA', 'Open', '2026-12-18'],
+      ['CP26/12 Operational resilience', 'PRA', 'Responded', '2026-11-02'],
+      ['GC26/4 Fair value assessments', 'FCA', 'Closed', '2026-09-30'],
+    ]
+      .map(
+        ([title, reg, status, due]) =>
+          `<tr><td><a class="ri-ds-link ri-ds-link--title ri-link-title" href="#/library">${esc(title)}</a></td><td>${esc(reg)}</td><td>${tplBadge(status === 'Open' ? 'progress' : status === 'Responded' ? 'approved' : 'default', status)}</td><td>${esc(due)}</td></tr>`,
+      )
+      .join('');
+    return tplEnterpriseRegisterPage({
+      title: 'Consultation Tracker',
+      desc: 'Consultation register with deadlines, response status and linked publication navigation.',
+      demo: true,
+      summaryItems: [
+        ['Consultations', '3'],
+        ['Open', '1'],
+        ['Responded', '1'],
+        ['Closed', '1'],
+      ],
+      toolbar: tplSearch({ id: 'consultations-search', placeholder: 'Search consultations…', ariaLabel: 'Search consultations', compact: true }),
+      thead: `<tr><th>Consultation</th><th>Regulator</th><th>Status</th><th>Deadline</th></tr>`,
+      tbody: demoRows,
+      detailHtml: tplRegisterDetailAside({
+        title: 'CP26/38 Financial crime controls',
+        idLabel: { href: '#/library', text: 'FCA · Open · DEMO' },
+        metaHtml: tplBadge('progress', 'Open'),
+        bodyHtml: '<p>Demonstration consultation tracker row for local structural review. Connected mode loads tenant consultations from staging.</p>',
+        actionsHtml: '<a class="ri-ds-btn ri-ds-btn--primary" href="#/library">Open library</a>',
+      }),
+      paginationMeta: 'Showing 1–3 of 3 demonstration consultations',
+    });
   }
   const ready = assertConnectedCatalogueReady(s);
   if (!ready.ok) return ready.html;
-  return `${pageHeader('Consultation Tracker', 'Horizon Scanning · connected')}
-    ${connectedCatalogueBanner(s)}
-    ${renderConnectedConsultationsShell()}`;
+  return tplEnterpriseRegisterPage({
+    title: 'Consultation Tracker',
+    desc: 'Tenant consultation tracker with deadlines and response status · connected.',
+    demo: false,
+    banners: connectedCatalogueBanner(s),
+    summaryItems: [
+      ['Mode', 'Connected'],
+      ['Catalogue', 'Ready'],
+      ['Scope', 'Tenant'],
+      ['Source', 'Staging'],
+    ],
+    primaryHtml: renderConnectedConsultationsShell(),
+    detailHtml: `<h3 class="ri-ds-panel__title">Consultation detail</h3><p class="ri-muted">Select a connected consultation to inspect deadlines, ownership and response status.</p>`,
+  });
 }
 
 function viewHorizon() {
@@ -1562,92 +1951,173 @@ function viewHorizon() {
     const upcoming = getViewPublications().filter((p) => pubMatchesHorizonWindow(p, defaultWindow));
     const topics = horizonTopicCounts(getViewPublications());
     const topicsHtml = topics.length
-      ? `<section class="ri-panel"><h2>Emerging themes (deterministic)</h2>
+      ? `<section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Emerging themes (deterministic)</h3>
           <p class="ri-muted">Topic labels from catalogue records — not AI trend analysis.</p>
           <ul class="ri-list-compact">${topics.map(([t, n]) => `<li>${esc(t)} · ${n} publication(s)</li>`).join('')}</ul></section>`
       : '';
-    return `${pageHeader('Horizon Overview', 'Horizon Scanning · connected read-only')}
-      ${connectedCatalogueBanner(s)}
-      <p class="ri-muted">Shows publication consultation and effective dates from the staging catalogue. FORGENIQ Outlook narrative and demo confidence scores are not shown in Connected mode.</p>
-      ${topicsHtml}
-      <p class="ri-muted" id="horizon-window-count">${upcoming.length} publication(s) with dates in the next ${defaultWindow} days</p>
-      <ul class="ri-list-compact" id="horizon-event-list">
-        ${
-          upcoming.length
-            ? upcoming
-                .map((p) => {
-                  const dates = horizonEventDates(p).filter((d) => isWithinForwardDateWindow(d, defaultWindow));
-                  return `<li data-horizon-item data-horizon-dates="${esc(dates.join(','))}"><a href="#/publication/${p.id}">${esc(p.regulator)} — ${esc(p.title)}</a> · Consultation ${formatDate(p.consultationDeadline)} · Effective ${formatDate(p.effectiveDate)}</li>`;
-                })
-                .join('')
-            : '<li class="ri-muted">No catalogue publications with forward dates in this window.</li>'
-        }
-      </ul>
-      <p><a href="#/library">Publications Library</a></p>`;
+    const listHtml = upcoming.length
+      ? upcoming
+          .map((p) => {
+            const dates = horizonEventDates(p).filter((d) => isWithinForwardDateWindow(d, defaultWindow));
+            return `<li data-horizon-item data-horizon-dates="${esc(dates.join(','))}"><a class="ri-ds-link ri-ds-link--title" href="#/publication/${p.id}">${esc(p.regulator)} — ${esc(p.title)}</a> · Consultation ${formatDate(p.consultationDeadline)} · Effective ${formatDate(p.effectiveDate)}</li>`;
+          })
+          .join('')
+      : '<li class="ri-muted">No catalogue publications with forward dates in this window.</li>';
+    return tplIntelligenceOverviewPage({
+      title: 'Horizon Overview',
+      desc: 'Forward-looking catalogue window with themes and publication dates · connected read-only.',
+      demo: false,
+      banners: connectedCatalogueBanner(s),
+      summaryItems: [
+        ['Window', `${defaultWindow}d`],
+        ['Upcoming', String(upcoming.length)],
+        ['Themes', String(topics.length)],
+        ['Mode', 'Connected'],
+      ],
+      bodyHtml: `${topicsHtml}<p class="ri-muted" id="horizon-window-count">${upcoming.length} publication(s) with dates in the next ${defaultWindow} days</p>
+        <ul class="ri-list-compact" id="horizon-event-list">${listHtml}</ul>
+        <p><a class="ri-ds-link ri-ds-link--nav" href="#/library">Publications Library</a></p>`,
+      asideHtml: `<h3 class="ri-ds-panel__title">Horizon guidance</h3><p class="ri-muted">Shows publication consultation and effective dates from the staging catalogue. FORGENIQ Outlook narrative and demo confidence scores are not shown in Connected mode.</p>`,
+    });
   }
   const defaultWindow = 90;
   const upcoming = scenarioFilter(s.publications).filter((p) => pubMatchesHorizonWindow(p, defaultWindow));
-  return `${pageHeader('Horizon Scanning', 'Forward-looking regulatory view · DEMO')}
-    <div class="ri-panel"><h3>FORGENIQ Outlook</h3><p>${esc(s.horizonOutlook.summary)}</p>
-    <p class="ri-muted">Confidence ${s.horizonOutlook.confidence}% · Window from ${formatDate(DEMO_TODAY)}</p></div>
-    <div class="ri-toolbar">
-      <select class="ri-select" id="horizon-window"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="365">12 months</option></select>
-      <button type="button" class="ri-btn ri-btn--sm is-active" data-horizon-view="month">Month</button>
-      <button type="button" class="ri-btn ri-btn--sm" data-horizon-view="quarter">Quarter</button>
-      <button type="button" class="ri-btn ri-btn--sm" data-horizon-view="year">Year</button>
-    </div>
-    <p class="ri-muted" id="horizon-window-count">${upcoming.length} publication(s) with dates in the next ${defaultWindow} days</p>
-    <ul class="ri-list-compact" id="horizon-event-list">
-      ${upcoming.map((p) => {
-        const dates = horizonEventDates(p).filter((d) => isWithinForwardDateWindow(d, defaultWindow));
-        return `<li data-horizon-item data-horizon-dates="${esc(dates.join(','))}"><a href="#/publication/${p.id}">${esc(p.regulator)} — ${esc(p.title)}</a> · Consultation ${formatDate(p.consultationDeadline)} · Effective ${formatDate(p.effectiveDate)}</li>`;
-      }).join('')}
-    </ul>`;
+  return tplIntelligenceOverviewPage({
+    title: 'Horizon Scanning',
+    desc: 'Forward-looking regulatory view with premium window controls and publication timelines.',
+    demo: true,
+    summaryItems: [
+      ['Window', `${defaultWindow}d`],
+      ['Upcoming', String(upcoming.length)],
+      ['Confidence', `${s.horizonOutlook?.confidence ?? '—'}%`],
+      ['From', formatDate(DEMO_TODAY)],
+    ],
+    toolbar: `${tplSelectNative({
+      id: 'horizon-window',
+      label: 'Window',
+      options: [
+        { value: '30', label: '30 days' },
+        { value: '90', label: '90 days' },
+        { value: '180', label: '6 months' },
+        { value: '365', label: '12 months' },
+      ],
+      value: '90',
+    })}
+      ${tplBtn('Month', { variant: 'secondary', attrs: 'data-horizon-view="month" class="ri-ds-btn ri-ds-btn--secondary is-active"' })}
+      ${tplBtn('Quarter', { variant: 'secondary', attrs: 'data-horizon-view="quarter"' })}
+      ${tplBtn('Year', { variant: 'secondary', attrs: 'data-horizon-view="year"' })}`,
+    bodyHtml: `<div class="ri-ds-panel" style="margin:0;border:0;background:transparent;padding:0"><h3 class="ri-ds-panel__title">FORGENIQ Outlook</h3><p>${esc(s.horizonOutlook.summary)}</p>
+      <p class="ri-muted">Confidence ${s.horizonOutlook.confidence}% · Window from ${formatDate(DEMO_TODAY)}</p></div>
+      <p class="ri-muted" id="horizon-window-count">${upcoming.length} publication(s) with dates in the next ${defaultWindow} days</p>
+      <ul class="ri-list-compact" id="horizon-event-list">
+        ${upcoming
+          .map((p) => {
+            const dates = horizonEventDates(p).filter((d) => isWithinForwardDateWindow(d, defaultWindow));
+            return `<li data-horizon-item data-horizon-dates="${esc(dates.join(','))}"><a class="ri-ds-link ri-ds-link--title" href="#/publication/${p.id}">${esc(p.regulator)} — ${esc(p.title)}</a> · Consultation ${formatDate(p.consultationDeadline)} · Effective ${formatDate(p.effectiveDate)}</li>`;
+          })
+          .join('')}
+      </ul>`,
+    asideHtml: `<h3 class="ri-ds-panel__title">Navigate</h3>
+      <div class="ri-ds-btn-row" style="flex-direction:column;align-items:stretch">
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/calendar">Regulatory Calendar</a>
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/library">Publications</a>
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/feed">Regulatory Feed</a>
+      </div>`,
+  });
 }
 
 function viewLibrary() {
   const s = getState();
   const connected = isConnectedBackendActive(s);
-  const rows = getViewPublications().map((p) => {
-    const search = libraryPublicationSearchText(p);
-    if (connected) {
-      const c = connectedLibraryRowCells(p);
-      if (!c) {
-        return `<tr data-library-row data-search="${esc(search)}"><td colspan="9" class="ri-muted">Missing display mapping for ${esc(p.id)}</td></tr>`;
+  const pubs = getViewPublications();
+  const demo = isPresentationModeRequested() || !connected;
+  const fcaCount = pubs.filter((p) => String(p.regulator || '').toUpperCase() === 'FCA').length;
+  const praCount = pubs.filter((p) => String(p.regulator || '').toUpperCase() === 'PRA').length;
+  const guidanceCount = pubs.filter((p) => /guidance/i.test(p.publicationType || p.display?.publicationType || '')).length;
+  const cards = pubs
+    .map((p) => {
+      const search = libraryPublicationSearchText(p);
+      if (connected) {
+        const c = connectedLibraryRowCells(p);
+        if (!c) {
+          return `<article class="ri-ds-pub-card" data-library-row data-library-card data-search="${esc(search)}"><p class="ri-muted">Missing display mapping for ${esc(p.id)}</p></article>`;
+        }
+        return tplPubCard({
+          id: p.id,
+          regulator: p.regulator,
+          type: c.publicationType,
+          title: p.title,
+          summary: p.summary || p.display?.classification || c.topic || '',
+          statusHtml: tplBadge(c.status === 'Current' ? 'verified' : 'progress', c.status),
+          published: typeof c.published === 'string' ? c.published.replace(/<[^>]+>/g, '') : String(c.published || ''),
+          href: `#/publication/${p.id}`,
+          searchText: search,
+          metaExtra: `<span class="ri-ds-link-meta" style="margin:0">${esc(c.reference)} · v${esc(c.version)}</span>${c.fixtureNote || ''}`,
+          actions: `${peekButton('publication', p.id, p.title)}<a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/publication/${p.id}">Open</a>`,
+        });
       }
-      return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a>${c.fixtureNote || ''}${peekButton('publication', p.id, p.title)}</td>
-      <td>${esc(c.reference)}</td><td>${esc(c.publicationType)}</td><td>${esc(c.topic)}</td>
-      <td>${c.published}</td><td>${c.effective}</td>
-      <td>${esc(c.version)}</td><td>${esc(c.status)}</td></tr>`;
-    }
-    return `<tr data-library-row data-search="${esc(search)}" data-ri-detail-row="publication" data-ri-detail-id="${esc(p.id)}"><td>${esc(p.regulator)}</td><td><a class="ri-link-title" href="#/publication/${p.id}">${esc(p.title)}</a>${peekButton('publication', p.id, p.title)}</td>
-      <td>${esc(p.reference)}</td><td>${esc(p.publicationType)}</td><td>${esc(p.topic)}</td>
-      <td>${formatDate(p.publishedDate)}</td><td>${formatDate(p.effectiveDate)}</td>
-      <td>1.0</td><td>${p.workflowStatus === 'Complete' ? 'Current' : 'Changed'}</td></tr>`;
-  });
-  return `<div class="ri-terminal" data-ri-terminal="publications">
-    ${pageHeader('Regulatory Library', connected ? 'Global catalogue · connected read-only' : 'Source of truth · DEMO')}
+      const status = p.workflowStatus === 'Complete' ? 'Current' : p.workflowStatus || 'Changed';
+      return tplPubCard({
+        id: p.id,
+        regulator: p.regulator,
+        type: p.publicationType,
+        title: p.title,
+        summary: p.aiSummary || p.summary || p.topic || '',
+        statusHtml: tplBadge(status === 'Current' ? 'verified' : 'open', status),
+        published: formatDate(p.publishedDate),
+        href: `#/publication/${p.id}`,
+        searchText: search,
+        metaExtra: `<span class="ri-ds-link-meta" style="margin:0">${esc(p.reference || '—')}</span>`,
+        actions: `${peekButton('publication', p.id, p.title)}<a class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" href="#/publication/${p.id}">Open</a>`,
+      });
+    })
+    .join('');
+  return `<div class="ri-terminal" data-ri-terminal="publications" data-tpl="intelligence-library">
+    ${tplPageHead({
+      kicker: 'Intelligence Library',
+      title: 'Publications',
+      desc: connected
+        ? 'Regulatory publication library with premium search, regulator filters and record detail. Catalogue · connected read-only.'
+        : 'Regulatory publication library with premium search, regulator filters, metadata and record actions.',
+      demo,
+    })}
     ${connected ? connectedCatalogueBanner(s) : ''}
-    <div class="ri-terminal-prompt ri-ds-toolbar">
-      <label class="ri-ds-search ri-ds-search--full" for="library-search">
-        <span class="ri-ds-search__icon" aria-hidden="true"><svg class="ri-ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        <input type="search" class="ri-search-full ri-ds-search__input" placeholder="Search title, reference, regulator, topic…" id="library-search" aria-label="Search publications" aria-controls="library-table-body" />
-      </label>
-    </div>
-    <p class="ri-muted" id="library-search-count" aria-live="polite"></p>
-    ${libraryDataTable(['Regulator', 'Publication', 'Reference', 'Type', 'Topic', 'Published', 'Effective', 'Version', 'Status'], rows, connected ? 'No publications in staging catalogue' : 'No publications for this scenario')}
-    </div>`;
-}
-
-function libraryDataTable(headers, rows, empty) {
-  if (!rows.length) return emptyState(empty);
-  return `
-    <div class="ri-table-wrap ri-ds-table-wrap ri-ds-glass">
-      <table class="ri-table ri-ds-table">
-        <thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
-        <tbody id="library-table-body">${rows.join('')}</tbody>
-      </table>
-    </div>`;
+    ${tplToolbar(`
+      ${tplSearch({ id: 'library-search', placeholder: 'Search publications…', ariaLabel: 'Search publications', attrs: 'aria-controls="library-card-grid"', full: true })}
+      ${tplSelectNative({
+        id: 'library-filter-type',
+        label: 'Publication type',
+        options: [
+          { value: '', label: 'All types' },
+          { value: 'guidance', label: 'Guidance' },
+          { value: 'policy', label: 'Policy Statement' },
+          { value: 'handbook', label: 'Handbook' },
+        ],
+        attrs: 'data-library-type-filter',
+      })}
+      ${tplBtn(`${dsIcons.filter} Advanced`, { variant: 'secondary', attrs: 'type="button" disabled title="Advanced filters retained for connected workflows"' })}
+    `)}
+    ${tplFilterChips(
+      [
+        { id: 'ALL', label: 'All', count: pubs.length },
+        { id: 'FCA', label: 'FCA', count: fcaCount },
+        { id: 'PRA', label: 'PRA', count: praCount },
+        { id: 'GUIDANCE', label: 'Guidance', count: guidanceCount },
+      ],
+      'ALL',
+      'data-library-reg-filter',
+    )}
+    <p class="ri-muted" id="library-search-count" aria-live="polite">${pubs.length} publication(s) in catalogue</p>
+    ${
+      pubs.length
+        ? `${tplPubGrid(`<div id="library-card-grid">${cards}</div>`)}
+           ${tplPagination({ meta: `Showing 1–${pubs.length} of ${pubs.length} publications`, page: 1 })}`
+        : tplEmpty({
+            title: connected ? 'No publications in staging catalogue' : 'No publications for this scenario',
+            hint: 'Adjust filters or scenario selection.',
+          })
+    }
+  </div>`;
 }
 
 function viewCalendar() {
@@ -1662,39 +2132,90 @@ function viewCalendar() {
   const events = [...filterCalendarEvents(s.calendarEvents)]
     .filter((e) => isWithinForwardDateWindow(e.date, defaultWindow))
     .sort((a, b) => a.date.localeCompare(b.date));
-  return `${pageHeader('Regulatory Calendar', 'DEMO')}
-    <div class="ri-toolbar ri-ds-toolbar">
-      <select class="ri-select ri-ds-select" id="cal-window"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="365">12 months</option></select>
-      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary is-active">Month</button>
-      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary">Quarter</button>
-      <button type="button" class="ri-btn ri-btn--sm ri-ds-btn ri-ds-btn--secondary">Year</button>
-    </div>
-    <p class="ri-muted" id="cal-window-count">${events.length} event(s) in the next ${defaultWindow} days (from ${formatDate(DEMO_TODAY)})</p>
-    <ul class="ri-cal-list" id="cal-event-list">
-      ${events.map((e) => `<li data-cal-item data-cal-date="${esc(e.date)}"><span class="ri-cal-date">${formatDate(e.date)}</span> <span class="ri-cal-kind">${esc(e.kind)}</span> <a class="ri-link-title" href="${linkHref(e)}">${esc(e.title)}</a></li>`).join('')}
-    </ul>`;
+  const listHtml = events
+    .map(
+      (e) => `<div class="ri-ds-link-row" data-cal-item data-cal-date="${esc(e.date)}">
+        <a class="ri-ds-link ri-ds-link--compact ri-link-title" href="${linkHref(e)}">${esc(e.title)}</a>
+        <span class="ri-ds-link-meta">${formatDate(e.date)} · ${esc(e.kind)}</span>
+      </div>`,
+    )
+    .join('');
+  return `<div data-tpl="calendar-workspace">
+    ${tplPageHead({
+      kicker: 'Calendar Workspace',
+      title: 'Regulatory Calendar',
+      desc: 'Month and list views, premium date controls, regulator filters and deadline indicators.',
+      demo: true,
+    })}
+    ${tplToolbar(`
+      ${tplSegment(
+        [
+          { id: 'month', label: 'Month' },
+          { id: 'list', label: 'List' },
+        ],
+        'list',
+        'data-cal-view-mode',
+      )}
+      ${tplSelectNative({
+        id: 'cal-window',
+        label: 'Window',
+        value: '90',
+        options: [
+          { value: '30', label: '30 days' },
+          { value: '90', label: '90 days' },
+          { value: '180', label: '6 months' },
+          { value: '365', label: '12 months' },
+        ],
+      })}
+      ${tplSelectNative({
+        id: 'cal-reg',
+        label: 'Regulator',
+        options: [
+          { value: '', label: 'All regulators' },
+          { value: 'FCA', label: 'FCA' },
+          { value: 'PRA', label: 'PRA' },
+        ],
+      })}
+      ${tplBtn(dsIcons.chevronLeft, { variant: 'secondary', attrs: 'aria-label="Previous period" disabled' })}
+      ${tplBtn(dsIcons.chevronRight, { variant: 'secondary', attrs: 'aria-label="Next period" disabled' })}
+    `)}
+    ${tplPanel({
+      title: `Forward window · ${events.length} event(s) from ${formatDate(DEMO_TODAY)}`,
+      body: events.length
+        ? `<div class="ri-ds-link-list" id="cal-event-list">${listHtml}</div>`
+        : tplEmpty({ title: 'No events in this window', hint: 'Widen the calendar window or change scenario.' }),
+    })}
+  </div>`;
 }
 
 function viewReports() {
   const s = getState();
   if (isConnectedBackendActive(s)) {
     const pdfUrl = boardPdfExportUrl(s);
-    return `${pageHeader('Reports & Audit', 'Connected tenant reporting')}
-      ${connectedCatalogueBanner(s)}
-      ${connectedReadOnlyGovernanceBanner(s)}
-      ${renderConnectedReportingPeriodSelector()}
-      <h3>Production report exports</h3>
-      <ul class="ri-report-list">
-        <li><a href="#/reports/executive"><strong>Executive Summary</strong></a> — tenant metrics JSON via API</li>
-        <li><a href="#/reports/board"><strong>Board / Executive Report</strong></a> — connected summary</li>
-        <li><a href="${esc(pdfUrl)}" download><strong>Board report PDF</strong></a> — generated from tenant data (not a mock toast)</li>
-        <li><a href="#/reports/governance"><strong>Governance &amp; assurance</strong></a> — persisted counts</li>
-        <li><a href="#/assurance"><strong>Regulatory Assurance dashboard</strong></a></li>
-        <li><a href="#/ai-governance"><strong>AI Governance register</strong></a></li>
-        <li><a href="#/audit"><strong>Audit trail</strong></a> — workflow events</li>
-      </ul>
-      <p class="ri-muted">Pipeline, exposure, implementation, period-change and assurance matrix sub-reports remain Design Lab demonstrations — export buttons are disabled in connected mode.</p>
-      <a class="ri-btn ri-btn--ghost" href="#/audit">Open Audit Trail</a>`;
+    return tplAdministrationPage({
+      title: 'Reports & Audit',
+      desc: 'Structured reporting panels and production exports · connected tenant.',
+      demo: false,
+      banners: `${connectedCatalogueBanner(s)}${connectedReadOnlyGovernanceBanner(s)}${renderConnectedReportingPeriodSelector()}`,
+      panelsHtml: `
+        <section class="ri-ds-panel">
+          <h3 class="ri-ds-panel__title">Production report exports</h3>
+          <ul class="ri-report-list">
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/executive"><strong>Executive Summary</strong></a> — tenant metrics JSON via API</li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/board"><strong>Board / Executive Report</strong></a> — connected summary</li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="${esc(pdfUrl)}" download><strong>Board report PDF</strong></a> — generated from tenant data</li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/governance"><strong>Governance &amp; assurance</strong></a></li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/assurance"><strong>Regulatory Assurance dashboard</strong></a></li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/ai-governance"><strong>AI Governance register</strong></a></li>
+            <li><a class="ri-ds-link ri-ds-link--title" href="#/audit"><strong>Audit trail</strong></a></li>
+          </ul>
+        </section>
+        <section class="ri-ds-panel">
+          <h3 class="ri-ds-panel__title">Notes</h3>
+          <p class="ri-muted">Pipeline, exposure, implementation, period-change and assurance matrix sub-reports remain Design Lab demonstrations — export buttons are disabled in connected mode.</p>
+          <a class="ri-ds-btn ri-ds-btn--secondary" href="#/audit">Open Audit Trail</a>
+        </section>`,
+    });
   }
   const reports = [
     'New Regulatory Changes',
@@ -1708,46 +2229,58 @@ function viewReports() {
     'Policy Coverage',
     'Upcoming Deadlines',
   ];
-  return `${pageHeader('Reports & Audit', 'Mock exports · DEMO')}
-    <ul class="ri-report-list">
-      ${reports.map((r) => `<li><strong>${esc(r)}</strong>
-        <button type="button" class="ri-btn ri-btn--sm ri-btn--ghost" data-export="pdf">PDF</button>
-        <button type="button" class="ri-btn ri-btn--sm ri-btn--ghost" data-export="xlsx">Excel</button>
-        <button type="button" class="ri-btn ri-btn--sm ri-btn--ghost" data-export="csv">CSV</button>
-      </li>`).join('')}
-    </ul>
-    <p class="ri-muted">Export buttons show prototype toast only.</p>
-    <h3>Management reports (live views)</h3>
-    <ul class="ri-report-list">
-      <li><a href="#/reports/pipeline"><strong>Regulatory Change Pipeline</strong></a></li>
-      <li><a href="#/reports/exposure"><strong>Regulatory Exposure</strong></a></li>
-      <li><a href="#/reports/implementation"><strong>Implementation Status</strong></a></li>
-      <li><a href="#/reports/dates"><strong>Upcoming Regulatory Dates</strong></a></li>
-      <li><a href="#/reports/ai-oversight"><strong>AI Recommendation Oversight</strong></a></li>
-      <li><a href="#/reports/executive"><strong>Executive Summary</strong></a></li>
-      <li><a href="#/reports/board"><strong>Board / Executive Report</strong></a></li>
-      <li><a href="#/reports/period-changes"><strong>What changed since last committee?</strong></a></li>
-      <li><a href="#/assurance"><strong>Regulatory Assurance dashboard</strong></a></li>
-      <li><a href="#/reports/obligation-assurance"><strong>Obligation Assurance</strong></a></li>
-      <li><a href="#/reports/control-assurance"><strong>Control Assurance</strong></a></li>
-      <li><a href="#/reports/evidence-assurance"><strong>Evidence Assurance</strong></a></li>
-      <li><a href="#/reports/findings"><strong>Assurance Findings</strong></a></li>
-      <li><a href="#/reports/governance"><strong>Governance &amp; assurance</strong></a></li>
-      <li><a href="#/reports/ai-oversight"><strong>AI Oversight</strong></a></li>
-      <li><a href="#/ai-governance"><strong>AI Governance register</strong></a></li>
-    </ul>
-    <a class="ri-btn ri-btn--ghost" href="#/audit">Open Audit Trail</a>`;
+  return tplAdministrationPage({
+    title: 'Reports & Audit',
+    desc: 'Structured reporting panels with mock exports and management report navigation.',
+    demo: true,
+    panelsHtml: `
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Mock exports</h3>
+        <ul class="ri-report-list">
+          ${reports
+            .map(
+              (r) => `<li><strong>${esc(r)}</strong>
+            <button type="button" class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" data-export="pdf">PDF</button>
+            <button type="button" class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" data-export="xlsx">Excel</button>
+            <button type="button" class="ri-ds-btn ri-ds-btn--tertiary" style="min-height:28px;padding:4px 8px;font-size:12px" data-export="csv">CSV</button>
+          </li>`,
+            )
+            .join('')}
+        </ul>
+        <p class="ri-muted">Export buttons show prototype toast only.</p>
+      </section>
+      <section class="ri-ds-panel">
+        <h3 class="ri-ds-panel__title">Management reports</h3>
+        <ul class="ri-report-list">
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/pipeline"><strong>Regulatory Change Pipeline</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/exposure"><strong>Regulatory Exposure</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/implementation"><strong>Implementation Status</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/dates"><strong>Upcoming Regulatory Dates</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/executive"><strong>Executive Summary</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/reports/board"><strong>Board / Executive Report</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/assurance"><strong>Regulatory Assurance dashboard</strong></a></li>
+          <li><a class="ri-ds-link ri-ds-link--title" href="#/ai-governance"><strong>AI Governance register</strong></a></li>
+        </ul>
+        <a class="ri-ds-btn ri-ds-btn--secondary" href="#/audit">Open Audit Trail</a>
+      </section>`,
+  });
 }
 
 function viewAudit() {
   const s = getState();
   const connected = isConnectedBackendActive(s);
   if (connected) {
-    return `${pageHeader('Audit Trail', 'Production workflow events · connected')}
-      ${connectedCatalogueBanner(s)}
-      ${connectedReadOnlyGovernanceBanner(s)}
-      ${renderConnectedAuditLoadPanel()}
-      <p class="ri-muted">Demo audit narrative is hidden. Events load from <code>GET /api/ri-lab/workflow-events</code>.</p>`;
+    return tplAdministrationPage({
+      title: 'Audit Trail',
+      desc: 'Production workflow events · connected.',
+      demo: false,
+      banners: `${connectedCatalogueBanner(s)}${connectedReadOnlyGovernanceBanner(s)}`,
+      panelsHtml: `<section class="ri-ds-panel" style="grid-column:1/-1">
+        <h3 class="ri-ds-panel__title">Workflow events</h3>
+        ${renderConnectedAuditLoadPanel()}
+        <p class="ri-muted">Demo audit narrative is hidden. Events load from <code>GET /api/ri-lab/workflow-events</code>.</p>
+      </section>`,
+    });
   }
   const rows = filterAuditEvents(getState().auditEvents).map(
     (e) => `<tr>
@@ -1756,9 +2289,25 @@ function viewAudit() {
       <td>${esc(e.action)}</td>
       <td>${esc(e.recordType)} ${esc(e.recordId)}</td>
       <td>${e.previousValue ? esc(e.previousValue) : '—'} → ${e.newValue ? esc(e.newValue) : '—'}</td>
-    </tr>`
+    </tr>`,
   );
-  return `${pageHeader('Audit Trail', 'Governed workflow history for regulatory decisions and assignments (mock environment)')} ${dataTable(['Time', 'User', 'Action', 'Record', 'Change'], rows, 'No audit events yet')}`;
+  return tplEnterpriseRegisterPage({
+    title: 'Audit Trail',
+    desc: 'Governed workflow history for regulatory decisions and assignments.',
+    demo: true,
+    summaryItems: [
+      ['Events', String(rows.length)],
+      ['Mode', 'Presentation'],
+      ['Scope', 'Scenario'],
+      ['Writes', 'Demo'],
+    ],
+    toolbar: tplSearch({ id: 'audit-search', placeholder: 'Search audit…', ariaLabel: 'Search audit', compact: true }),
+    thead: `<tr><th>Time</th><th>User</th><th>Action</th><th>Record</th><th>Change</th></tr>`,
+    tbody: rows.join(''),
+    emptyTitle: 'No audit events yet',
+    detailHtml: `<h3 class="ri-ds-panel__title">Audit detail</h3><p class="ri-muted">Select a workflow event to inspect previous and new values. Presentation mode uses demonstration audit rows only.</p>`,
+    paginationMeta: `Showing 1–${rows.length} of ${rows.length} events`,
+  });
 }
 
 function viewAdmin() {
@@ -1766,53 +2315,65 @@ function viewAdmin() {
   if (isConnectedBackendActive(s)) {
     const session = s.platformConfig?.backendSession;
     const perms = session?.permissions || [];
-    return `${pageHeader('Administration', 'Authenticated FORGENIQ tenant · connected read-only')}
-      ${connectedCatalogueBanner(s)}
-      ${connectedReadOnlyOperationsBanner()}
-      <section class="ri-panel"><h3>Session</h3>
-        <dl class="ri-dl">
-          <dt>User</dt><dd class="ri-mono">${esc(session?.userId || s.connectivity?.clerkUserId || '—')}</dd>
-          <dt>Organisation</dt><dd>${esc(session?.organisationName || '—')} <span class="ri-mono">${esc(session?.organisationId || s.connectivity?.activeOrganisationId || '')}</span></dd>
-          <dt>Role</dt><dd>${esc(session?.role || '—')}</dd>
-          <dt>Writes</dt><dd>Disabled (read-only integration)</dd>
-        </dl>
-      </section>
-      <section class="ri-panel"><h3>Permissions (read)</h3>
-        <p class="ri-muted">${perms.length ? esc(perms.join(', ')) : '—'}</p>
-      </section>
-      <section class="ri-panel"><h3>Operations</h3>
-        <ul class="ri-list">
-          <li><a href="#/admin/sources">Regulatory sources &amp; connectors</a></li>
-          <li><a href="#/ingestion">Ingestion Monitor</a></li>
-          <li><a href="#/notifications">Attention Centre</a></li>
-          <li><a href="#/admin/classification-policy">Regulatory classification policy</a></li>
-          <li><a href="#/admin/health">Platform health</a></li>
-          <li><a href="#/admin/readiness">Readiness dashboard</a></li>
-          <li><a href="#/audit">Audit trail (workflow events)</a></li>
-        </ul>
-        <p class="ri-muted">User invitations, role changes, organisation profile edits and demo reset are unavailable in connected read-only mode.</p>
-      </section>`;
+    return tplAdministrationPage({
+      title: 'Administration',
+      desc: 'Authenticated FORGENIQ tenant · connected read-only.',
+      demo: false,
+      banners: `${connectedCatalogueBanner(s)}${connectedReadOnlyOperationsBanner()}`,
+      panelsHtml: `
+        <section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Session</h3>
+          <dl class="ri-dl">
+            <dt>User</dt><dd class="ri-mono">${esc(session?.userId || s.connectivity?.clerkUserId || '—')}</dd>
+            <dt>Organisation</dt><dd>${esc(session?.organisationName || '—')} <span class="ri-mono">${esc(session?.organisationId || s.connectivity?.activeOrganisationId || '')}</span></dd>
+            <dt>Role</dt><dd>${esc(session?.role || '—')}</dd>
+            <dt>Writes</dt><dd>Disabled (read-only integration)</dd>
+          </dl>
+        </section>
+        <section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Permissions (read)</h3>
+          <p class="ri-muted">${perms.length ? esc(perms.join(', ')) : '—'}</p>
+        </section>
+        <section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Operations</h3>
+          <ul class="ri-list">
+            <li><a class="ri-ds-link" href="#/admin/sources">Regulatory sources &amp; connectors</a></li>
+            <li><a class="ri-ds-link" href="#/ingestion">Ingestion Monitor</a></li>
+            <li><a class="ri-ds-link" href="#/notifications">Attention Centre</a></li>
+            <li><a class="ri-ds-link" href="#/admin/classification-policy">Regulatory classification policy</a></li>
+            <li><a class="ri-ds-link" href="#/admin/health">Platform health</a></li>
+            <li><a class="ri-ds-link" href="#/admin/readiness">Readiness dashboard</a></li>
+            <li><a class="ri-ds-link" href="#/audit">Audit trail (workflow events)</a></li>
+          </ul>
+          <p class="ri-muted">User invitations, role changes, organisation profile edits and demo reset are unavailable in connected read-only mode.</p>
+        </section>`,
+    });
   }
   const org = s.org;
   const demo = getDemoUser();
-  return `${pageHeader('Administration', 'Design Lab settings for demonstrations')}
-    <section class="ri-panel"><h3>Demo persona</h3>
-      <p class="ri-muted">Controls <strong>My Work</strong>, <strong>My Team</strong>, and dashboard work summary. Not a live authentication model.</p>
-      <p><strong>${esc(demo?.name)}</strong> — ${esc(demo?.title)}</p>
-      <label>Switch demo persona
-        <select id="demo-user-select">
-          ${(s.people || []).map((p) => `<option value="${esc(p.id)}"${p.id === s.currentDemoUserId ? ' selected' : ''}>${esc(p.name)} — ${esc(p.title)}</option>`).join('')}
-        </select>
-      </label>
-      <button type="button" class="ri-btn ri-btn--sm ri-btn--primary" id="save-demo-user">Apply</button>
-    </section>
-    <section class="ri-panel"><h3>Organisation profile</h3>
-      <p>${esc(org.name)} — ${org.entities.join(', ')}</p>
-      <p><a href="#/admin/organisation">View full organisation profile (AI reasoning)</a></p></section>
-    <section class="ri-panel"><h3>People & teams (mock)</h3>
-      <ul>${(s.people || []).map((u) => `<li>${esc(u.name)} — ${esc(u.title)}</li>`).join('')}</ul></section>
-    <p class="ri-muted"><a href="#/demo">Demo Journeys</a> · <a href="#/admin/platform">Platform architecture</a> · <a href="#/admin/health">Platform health</a> · <a href="#/admin/readiness">Readiness dashboard</a> · <a href="#/admin/ai">AI status</a> · <a href="#/admin/sources">Regulatory sources &amp; connectors</a> · <a href="#/ingestion">Ingestion Monitor</a></p>
-    <button type="button" class="ri-btn ri-btn--danger" id="admin-reset">Reset demo environment</button>`;
+  return tplAdministrationPage({
+    title: 'Administration',
+    desc: 'Design Lab settings for demonstrations with premium selection controls and management panels.',
+    demo: true,
+    toolbar: `${tplSelectNative({
+      id: 'demo-user-select',
+      label: 'Demo persona',
+      options: (s.people || []).map((p) => ({ value: p.id, label: `${p.name} — ${p.title}` })),
+      value: s.currentDemoUserId || '',
+    })}
+      ${tplBtn('Apply', { variant: 'primary', attrs: 'id="save-demo-user"' })}`,
+    panelsHtml: `
+      <section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Demo persona</h3>
+        <p class="ri-muted">Controls <strong>My Work</strong>, <strong>My Team</strong>, and dashboard work summary. Not a live authentication model.</p>
+        <p><strong>${esc(demo?.name)}</strong> — ${esc(demo?.title)}</p>
+      </section>
+      <section class="ri-ds-panel"><h3 class="ri-ds-panel__title">Organisation profile</h3>
+        <p>${esc(org.name)} — ${esc((org.entities || []).join(', '))}</p>
+        <p><a class="ri-ds-link" href="#/admin/organisation">View full organisation profile (AI reasoning)</a></p>
+      </section>
+      <section class="ri-ds-panel" style="grid-column:1/-1"><h3 class="ri-ds-panel__title">People &amp; teams (mock)</h3>
+        <ul>${(s.people || []).map((u) => `<li>${esc(u.name)} — ${esc(u.title)}</li>`).join('')}</ul>
+        <p class="ri-muted" style="margin-top:12px"><a class="ri-ds-link" href="#/demo">Demo Journeys</a> · <a class="ri-ds-link" href="#/admin/platform">Platform architecture</a> · <a class="ri-ds-link" href="#/admin/health">Platform health</a> · <a class="ri-ds-link" href="#/admin/readiness">Readiness</a> · <a class="ri-ds-link" href="#/admin/sources">Sources</a> · <a class="ri-ds-link" href="#/ingestion">Ingestion</a></p>
+        <button type="button" class="ri-ds-btn ri-ds-btn--danger" id="admin-reset" style="margin-top:12px">Reset demo environment</button>
+      </section>`,
+  });
 }
 
 function notFound(type, id) {
