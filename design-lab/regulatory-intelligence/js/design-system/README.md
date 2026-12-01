@@ -31,6 +31,8 @@ Covers DS-001 through DS-015. Demonstration content only. Not linked from operat
 
 CSS is prefixed with `.ri-ds` / `.ri-ds-*` so it cannot leak into Market Intelligence or unintentionally restyle the approved dashboard.
 
+Liquid Glass tokens are mirrored from approved Concept 1 (`dashboard-concepts.css`: `--c1-glass-*`, widget panels, Widget Library search). Showcase ambient matches the operational dashboard canvas; operational pages are unchanged.
+
 ## Status
 
 | Surface | Status |
