@@ -153,7 +153,9 @@ const result = await runAs('B', async ({ page }) => {
   await page.locator('[data-triage-filters]').screenshot({ path: join(outDir, '03-filters-default-all.png') }).catch(() => {});
 
   await page.click('[data-triage-verification-filter="VERIFIED"]');
-  await page.waitForTimeout(2000);
+  await page.waitForSelector('[data-triage-verification-filter="VERIFIED"].is-selected', {
+    timeout: 30_000,
+  });
   payload.checks.filtersVerified = await page.evaluate(() => {
     const chips = [...document.querySelectorAll('[data-triage-verification-filter]')].map((b) => ({
       key: b.getAttribute('data-triage-verification-filter'),
@@ -169,7 +171,9 @@ const result = await runAs('B', async ({ page }) => {
   await page.locator('[data-triage-filters]').screenshot({ path: join(outDir, '04-filters-verified-regulatory.png') }).catch(() => {});
 
   await page.click('[data-triage-verification-filter="VERIFIED_UAT"]');
-  await page.waitForTimeout(2000);
+  await page.waitForSelector('[data-triage-verification-filter="VERIFIED_UAT"].is-selected', {
+    timeout: 30_000,
+  });
   payload.checks.filtersUat = await page.evaluate(() => {
     const chips = [...document.querySelectorAll('[data-triage-verification-filter]')].map((b) => ({
       key: b.getAttribute('data-triage-verification-filter'),

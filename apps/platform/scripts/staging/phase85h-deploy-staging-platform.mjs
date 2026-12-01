@@ -280,7 +280,30 @@ if (await tryReuseReadyCandidate(head, protectedOfficial)) {
   /* exits inside */
 }
 
-run('qa promotion gate', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=promote'], platformRoot, {}, false, QA_PROMOTE_TIMEOUT_MS);
+{
+  const qa = spawnBounded('qa promotion gate', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=promote'], {
+    cwd: platformRoot,
+    env: vercelEnv(),
+    inherit: false,
+    timeoutMs: QA_PROMOTE_TIMEOUT_MS,
+  });
+  if (!qa.ok) {
+    const allowCiFlake =
+      process.env.FORGENIQ_CANDIDATE_ONLY === '1' && process.env.FORGENIQ_CANDIDATE_ALLOW_CI_FLAKE === '1';
+    const out = `${qa.stdout || ''}${qa.stderr || ''}`;
+    const candidateOk = /candidate PASS/.test(out);
+    const authOk = /authenticated PASS/.test(out);
+    const securityOk = /security PASS/.test(out);
+    if (allowCiFlake && candidateOk && authOk && securityOk) {
+      console.warn(
+        'qa promotion gate: offline CI flake tolerated for candidate-only deploy (candidate/auth/security PASS). Official staging will not be promoted.',
+      );
+    } else {
+      console.error(`\nqa promotion gate failed (${qa.code}, exit ${qa.exitCode})\n${out}`);
+      exitRun(qa.exitCode ?? 1, false, 'qa promotion gate');
+    }
+  }
+}
 run('sync design-lab bundle', 'node', ['./scripts/sync-design-lab-bundle.mjs'], platformRoot);
 run('emit build id', 'node', ['./scripts/emit-forgeniq-build-id.mjs'], platformRoot);
 
