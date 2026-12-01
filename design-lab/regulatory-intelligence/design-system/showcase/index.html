@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="split">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FORGENIQ RI — Design System Showcase (Phase A)</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/split-theme.css">
+  <link rel="stylesheet" href="/design-lab/regulatory-intelligence/css/ri-design-system.css">
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body.ri-ds-body { background: #020204; color: #e8ecf5; }
+  </style>
+</head>
+<body class="ri-ds-body">
+  <div class="split-atmosphere" aria-hidden="true">
+    <div class="split-atmosphere__dual"><span></span><span></span></div>
+    <div class="split-atmosphere__fog"></div>
+  </div>
+  <div id="ri-ds-root" class="ri-ds"></div>
+  <script type="module">
+    import { mountShowcase } from '/design-lab/regulatory-intelligence/js/design-system/showcase-app.js';
+    mountShowcase();
+  </script>
+</body>
+</html>
