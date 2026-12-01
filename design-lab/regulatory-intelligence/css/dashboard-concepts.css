@@ -38,26 +38,27 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
 }
 .ri-layout:has(#ri-main [data-dash-concept="1"]) {
   background: transparent;
+  /* Reserve the fixed sidebar's width in normal flow (fixed removes the aside from flex). */
+  padding-left: var(--ri-sidebar-w, var(--ri-sidebar-w-expanded));
+  box-sizing: border-box;
 }
 .ri-layout:has(#ri-main [data-dash-concept="1"]) .ri-sidebar {
   /*
-   * Explicit viewport band (not content height, not percentage-of-min-height parent).
-   * Solid underlay beneath the existing glass so the empty region below nav items still
-   * reads as the sidebar column — translucent glass alone matched the page ambient and
-   * looked like a gap even when the box already reached the viewport bottom.
+   * Fixed to the viewport beneath the shell header. Sticky was clipped by .ri-layout's
+   * bottom once the page was scrolled to the end (footer/banner space below the layout),
+   * which left a visible gap at the viewport bottom. Fixed keeps top+bottom anchored
+   * independently of document scroll. Glass layers unchanged.
    */
   box-sizing: border-box;
-  align-self: flex-start;
-  position: sticky;
+  position: fixed;
   top: var(--ri-c1-chrome-h, var(--ri-chrome-h));
-  height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  min-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  min-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  max-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  max-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  /* Opaque chrome underlay (#07090e matches the non-concept sidebar) so empty space
-     below nav items remains a continuous panel; glass layers stay unchanged above it. */
+  left: 0;
+  bottom: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  width: var(--ri-sidebar-w, var(--ri-sidebar-w-expanded));
+  align-self: auto;
   background-color: #07090e;
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),

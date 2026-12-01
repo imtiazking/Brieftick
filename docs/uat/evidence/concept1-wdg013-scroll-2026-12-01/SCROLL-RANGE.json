@@ -1,0 +1,355 @@
+{
+  "maxScroll": 1119,
+  "samples": {
+    "0": {
+      "scrollY": 0,
+      "scrollHeight": 2170,
+      "viewport": 1080,
+      "chromeBottom": 65,
+      "sidebar": {
+        "top": 65,
+        "bottom": 1080,
+        "height": 1015,
+        "gapBottom": 0,
+        "position": "sticky"
+      },
+      "layout": {
+        "top": 65,
+        "bottom": 2091.53125,
+        "height": 2026.53125,
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "overflowX": "clip"
+      },
+      "body": {
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "height": 2160.53125
+      },
+      "afterLayout": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "split-atmosphere",
+          "bottom": 1080
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-app",
+          "cls": "ri-app-root",
+          "bottom": 2091.53125
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-boot-fallback",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "P",
+          "id": "ri-environment-banner",
+          "cls": "ri-demo-banner ri-environment-banner--staging",
+          "bottom": 2160.53125
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "DIV",
+          "id": "clerk-components",
+          "cls": "",
+          "bottom": 2169.53125
+        }
+      ]
+    },
+    "25": {
+      "scrollY": 280,
+      "scrollHeight": 2169,
+      "viewport": 1080,
+      "chromeBottom": 65,
+      "sidebar": {
+        "top": 65,
+        "bottom": 1080,
+        "height": 1015,
+        "gapBottom": 0,
+        "position": "sticky"
+      },
+      "layout": {
+        "top": -215,
+        "bottom": 1811.34375,
+        "height": 2026.34375,
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "overflowX": "clip"
+      },
+      "body": {
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "height": 2160.34375
+      },
+      "afterLayout": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "split-atmosphere",
+          "bottom": 1080
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-app",
+          "cls": "ri-app-root",
+          "bottom": 1811.34375
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-boot-fallback",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "P",
+          "id": "ri-environment-banner",
+          "cls": "ri-demo-banner ri-environment-banner--staging",
+          "bottom": 1880.34375
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "DIV",
+          "id": "clerk-components",
+          "cls": "",
+          "bottom": 1889.34375
+        }
+      ]
+    },
+    "50": {
+      "scrollY": 560,
+      "scrollHeight": 2170,
+      "viewport": 1080,
+      "chromeBottom": 65,
+      "sidebar": {
+        "top": 65,
+        "bottom": 1080,
+        "height": 1015,
+        "gapBottom": 0,
+        "position": "sticky"
+      },
+      "layout": {
+        "top": -495,
+        "bottom": 1531.53125,
+        "height": 2026.53125,
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "overflowX": "clip"
+      },
+      "body": {
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "height": 2160.53125
+      },
+      "afterLayout": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "split-atmosphere",
+          "bottom": 1080
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-app",
+          "cls": "ri-app-root",
+          "bottom": 1531.53125
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-boot-fallback",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "P",
+          "id": "ri-environment-banner",
+          "cls": "ri-demo-banner ri-environment-banner--staging",
+          "bottom": 1600.53125
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "DIV",
+          "id": "clerk-components",
+          "cls": "",
+          "bottom": 1609.53125
+        }
+      ]
+    },
+    "75": {
+      "scrollY": 839,
+      "scrollHeight": 2170,
+      "viewport": 1080,
+      "chromeBottom": 65,
+      "sidebar": {
+        "top": 65,
+        "bottom": 1080,
+        "height": 1015,
+        "gapBottom": 0,
+        "position": "sticky"
+      },
+      "layout": {
+        "top": -774,
+        "bottom": 1252.53125,
+        "height": 2026.53125,
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "overflowX": "clip"
+      },
+      "body": {
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "height": 2160.53125
+      },
+      "afterLayout": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "split-atmosphere",
+          "bottom": 1080
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-app",
+          "cls": "ri-app-root",
+          "bottom": 1252.53125
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-boot-fallback",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "P",
+          "id": "ri-environment-banner",
+          "cls": "ri-demo-banner ri-environment-banner--staging",
+          "bottom": 1321.53125
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "DIV",
+          "id": "clerk-components",
+          "cls": "",
+          "bottom": 1330.53125
+        }
+      ]
+    },
+    "100": {
+      "scrollY": 1090,
+      "scrollHeight": 2170,
+      "viewport": 1080,
+      "chromeBottom": 65,
+      "sidebar": {
+        "top": -13.46875,
+        "bottom": 1001.53125,
+        "height": 1015,
+        "gapBottom": 78.46875,
+        "position": "sticky"
+      },
+      "layout": {
+        "top": -1025,
+        "bottom": 1001.53125,
+        "height": 2026.53125,
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "overflowX": "clip"
+      },
+      "body": {
+        "paddingBottom": "0px",
+        "marginBottom": "0px",
+        "height": 2160.53125
+      },
+      "afterLayout": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "split-atmosphere",
+          "bottom": 1080
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-app",
+          "cls": "ri-app-root",
+          "bottom": 1001.53125
+        },
+        {
+          "tag": "DIV",
+          "id": "ri-boot-fallback",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "P",
+          "id": "ri-environment-banner",
+          "cls": "ri-demo-banner ri-environment-banner--staging",
+          "bottom": 1070.53125
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "SCRIPT",
+          "id": "",
+          "cls": "",
+          "bottom": 0
+        },
+        {
+          "tag": "DIV",
+          "id": "clerk-components",
+          "cls": "",
+          "bottom": 1079.53125
+        }
+      ]
+    }
+  }
+}
