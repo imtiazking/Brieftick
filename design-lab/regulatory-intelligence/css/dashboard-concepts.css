@@ -56,13 +56,15 @@ body.ri-body:has([data-dash-concept="1"]) .ri-shell-header {
   min-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
   max-height: calc(100vh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
   max-height: calc(100dvh - var(--ri-c1-chrome-h, var(--ri-chrome-h)));
-  background-color: #0b1420;
+  /* Opaque chrome underlay (#07090e matches the non-concept sidebar) so empty space
+     below nav items remains a continuous panel; glass layers stay unchanged above it. */
+  background-color: #07090e;
   background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 12%),
     linear-gradient(rgba(8, 13, 22, 0.62), rgba(8, 13, 22, 0.62));
   backdrop-filter: blur(28px) saturate(150%);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   isolation: auto;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
 }

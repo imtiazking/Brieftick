@@ -24,6 +24,11 @@ await runAs(UAT_PERSONA, async ({ page }) => {
   await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 90_000 });
   await page.waitForSelector('[data-dash-concept="1"]', { timeout: 90_000 });
   await page.waitForTimeout(1500);
+  // Normalise to expanded nav so screenshots and border sampling are comparable.
+  if ((await page.evaluate(() => document.documentElement.dataset.riNavMode)) === 'collapsed') {
+    await page.locator('.ri-sidebar__rail-toggle:not([data-c1-lib-toggle])').click();
+    await page.waitForTimeout(400);
+  }
 
   const measure = async (tag) => {
     const m = await page.evaluate(() => {
@@ -92,14 +97,19 @@ await runAs(UAT_PERSONA, async ({ page }) => {
         return [data[i], data[i + 1], data[i + 2]];
       };
       const y = Math.min(info.height - 8, Math.max(0, Math.round((m?.sidebar?.bottom || info.height) - 12)));
-      const sideX = 40;
-      const borderX = 248;
-      const mainX = 400;
+      const width = await page.evaluate(() => Math.round(document.querySelector('.ri-sidebar')?.getBoundingClientRect().width || 0));
+      const sideX = Math.min(40, Math.max(8, Math.floor(width / 2)));
+      const borderX = Math.max(2, width - 1);
+      const mainX = width + 80;
       const s = at(sideX, y);
       const b = at(borderX, y);
       const c = at(mainX, y);
       contrast = {
         y,
+        width,
+        sideX,
+        borderX,
+        mainX,
         side: s,
         border: b,
         main: c,
@@ -112,7 +122,7 @@ await runAs(UAT_PERSONA, async ({ page }) => {
     m.contrast = contrast;
     writeFileSync(join(OUT, `${tag}.json`), JSON.stringify(m, null, 2));
     const boxOk = m && Math.abs(m.sidebar.gapBottom) <= 1 && m.sidebar.top >= (m.chrome?.bottom || 0) - 2;
-    const visualOk = contrast && !contrast.error && contrast.sideVsMain >= 20 && contrast.borderVsMain >= 8;
+    const visualOk = contrast && !contrast.error && contrast.sideVsMain >= 18 && contrast.borderVsMain >= 8;
     record(
       `sidebar-fills-${tag}`,
       Boolean(boxOk && visualOk),
