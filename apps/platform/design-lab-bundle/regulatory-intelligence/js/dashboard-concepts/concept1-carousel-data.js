@@ -25,7 +25,6 @@ import {
   consultationDeadlineBucketsFromTracker,
   evidenceCoverageRows,
   obligationControlCoverageRows,
-  organisationScopeFootnote,
   policyStatusRows,
 } from './concept1-connected-widgets.js';
 import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
@@ -34,7 +33,7 @@ import {
   publicationTrendChartFootnote,
   publicationTypeChartFootnote,
 } from './concept1-publication-analytics.js';
-import { businessDemoFootnote, withOrganisationNote, REGISTER_FOOTNOTES } from './concept1-business-copy.js';
+import { businessDemoFootnote, connectedWidgetFootnote, displayRegisterStatus } from './concept1-business-copy.js';
 
 function countBy(items, keyFn) {
   const map = new Map();
@@ -84,10 +83,10 @@ function aggregateSeverity(items, field = 'severity') {
 }
 
 function statusRows(items, field = 'status') {
-  return countBy(items, (r) => r[field] || 'Unknown');
+  return countBy(items, (r) => displayRegisterStatus(r[field] || r.statusCode || 'Unknown'));
 }
 
-const demoFoot = businessDemoFootnote;
+const demoFoot = connectedWidgetFootnote;
 
 function operationalUnavailableSlides(m, panelTitle) {
   if (m.connected || !(m.suppressDemo || m.operational)) return null;
@@ -115,20 +114,15 @@ export function buildIntelCarouselSlides(m) {
   const monthly = concept1MonthlySeries();
   const rec = m.kpiReconciliation || buildKpiReconciliationEvidence(m);
   const pubRec = rec.publications || {};
-  const orgLine = m.connected ? organisationScopeFootnote(st) : '';
-  const trendFootnote = m.connected
-    ? publicationTrendChartFootnote(pubRec, { sparse: monthly.sparse, orgLine })
-    : monthly.sparse
-      ? demoFoot(m)
-      : demoFoot(m);
+  const catalogueTotal = pubRec.kpiValue ?? m.catalogueCount ?? pubs.length;
+  const trendFootnote = m.connected ? publicationTrendChartFootnote(pubRec) : demoFoot(m);
 
   const regulators = countBy(pubs, (p) => p.regulator || p.display?.regulator || p.metadata?.regulator);
-  const typePack = buildPublicationTypeDoughnutSegments(pubs, { topN: 5 });
+  const typePack = buildPublicationTypeDoughnutSegments(pubs, { topN: 5, catalogueTotal });
+  const regulatorTopEight = regulators.length >= 8;
 
   const stats = m.stats || computeDashboardStats();
   const cat = m.connected ? getConnectedCatalogue(st) : null;
-  const scopeFn = () => organisationScopeFootnote(st);
-
   const consult = m.connected
     ? consultationDeadlineBucketsFromTracker(cat?.consultations || [], 12)
     : {
@@ -193,16 +187,18 @@ export function buildIntelCarouselSlides(m) {
     },
     {
       id: 'pub-by-regulator',
-      title: 'Publications by regulator',
-      sub: 'Publications grouped by regulator',
+      title: regulatorTopEight ? 'Top 8 regulators' : 'Publications by regulator',
+      sub: regulatorTopEight
+        ? 'Eight regulators with the most catalogue publications'
+        : 'Publications grouped by regulator',
       body:
         regulators.length > 0
           ? renderConcept1HBoxChart(regulators, {
-              ariaLabel: 'Publications by regulator',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.publications) : demoFoot(m),
+              ariaLabel: regulatorTopEight ? 'Top 8 regulators' : 'Publications by regulator',
+              footnote: m.connected ? '' : demoFoot(m),
             })
           : renderConcept1Unavailable({
-              title: 'Publications by regulator',
+              title: regulatorTopEight ? 'Top 8 regulators' : 'Publications by regulator',
               message: 'No regulator labels on publications in the current catalogue view.',
               demo: !m.connected,
             }),
@@ -216,9 +212,7 @@ export function buildIntelCarouselSlides(m) {
           ? renderConcept1ObligationDoughnut(typePack.segments, {
               ariaLabel: 'Publications by type',
               percentDenominator: typePack.catalogueTotal,
-              footnote: m.connected
-                ? publicationTypeChartFootnote(pubRec, orgLine)
-                : demoFoot(m),
+              footnote: m.connected ? publicationTypeChartFootnote(pubRec) : demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Publications by type',
@@ -235,16 +229,14 @@ export function buildIntelCarouselSlides(m) {
       body: obligationTrend
         ? renderConcept1LineSeries(obligationTrend, {
             ariaLabel: 'Obligation effective dates by month',
-            footnote: m.connected
-              ? 'Monthly counts from obligation effective and due dates (last six months).'
-              : demoFoot(m),
+            footnote: demoFoot(m),
           })
         : m.connected && (cat?.tenantWorkCounts?.obligations ?? 0) === 0 && !obligationTrend
           ? renderConcept1ZeroState({
               title: 'Obligation trend',
               message: obligationTrendGap,
               rows: [{ label: 'Operational obligations', value: 0 }],
-              footnote: 'Operational obligations register.',
+              footnote: '',
             })
           : renderConcept1Unavailable({
               title: 'Obligation trend',
@@ -264,9 +256,7 @@ export function buildIntelCarouselSlides(m) {
       body: consultHasData
         ? renderConcept1VBoxChart(consultMonths, {
             ariaLabel: 'Consultation deadlines by month',
-            footnote: m.connected
-              ? `Consultation closing dates (one row per publication). ${scopeFn()}`
-              : demoFoot(m),
+            footnote: demoFoot(m),
           })
         : m.connected && (consult.trackerTotal ?? 0) === 0
           ? renderConcept1ZeroState({
@@ -274,7 +264,7 @@ export function buildIntelCarouselSlides(m) {
               message:
                 '0 consultation-type publications in Consultation Tracker for this organisation (not inferred from general catalogue rows).',
               rows: consultMonths,
-              footnote: `Consultation deadlines over the next 12 months. ${scopeFn()}`,
+              footnote: '',
             })
           : m.connected && !consultHasData
             ? renderConcept1ZeroState({
@@ -284,7 +274,7 @@ export function buildIntelCarouselSlides(m) {
                   { label: 'Consultations (tracker)', value: consult.trackerTotal ?? 0 },
                   { label: 'With closing date', value: consult.withClosingDate ?? 0 },
                 ],
-                footnote: withOrganisationNote(st, 'Consultation deadlines only — separate from the regulatory calendar.'),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Consultation deadlines',
@@ -299,7 +289,7 @@ export function buildIntelCarouselSlides(m) {
       sub: 'Impact assessment workflow status',
       body: renderConcept1HBoxChart(iaRows, {
         ariaLabel: 'Impact assessment status',
-        footnote: m.connected ? withOrganisationNote(st, 'Impact assessment summary for your organisation.') : demoFoot(m),
+        footnote: demoFoot(m),
       }),
     },
   ];
@@ -311,11 +301,7 @@ export function buildGrcCarouselSlides(m) {
   if (blocked) return blocked;
   const obligModel = buildConnectedObligationStatusModel(m);
   const obligSegments = m.connected ? obligModel.segments : buildConcept1ObligationSegments(m);
-  const obligFootnote = m.connected
-    ? obligModel.zero
-      ? 'No operational obligations in the current register.'
-      : `Status breakdown for ${obligModel.count} operational obligation(s). ${organisationScopeFootnote(getState())}`
-    : demoFoot(m);
+  const obligFootnote = demoFoot(m);
 
   const st = getState();
   const cat = getConnectedCatalogue(st);
@@ -351,7 +337,7 @@ export function buildGrcCarouselSlides(m) {
         risks.length > 0
           ? renderConcept1HBoxChart(aggregateSeverity(risks), {
               ariaLabel: 'Risk severity distribution',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.risks) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Risk distribution',
@@ -367,9 +353,11 @@ export function buildGrcCarouselSlides(m) {
       sub: 'Assessment results from control register',
       body:
         controls.length > 0
-          ? renderConcept1HBoxChart(countBy(controls, (c) => c.effectiveness || c.testingStatus || 'Unrated'), {
+          ? renderConcept1HBoxChart(
+              countBy(controls, (c) => displayRegisterStatus(c.effectiveness || c.testingStatus || 'Unrated')),
+              {
               ariaLabel: 'Control effectiveness',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.controls) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Control effectiveness',
@@ -385,7 +373,7 @@ export function buildGrcCarouselSlides(m) {
         assurance.length > 0
           ? renderConcept1HBoxChart(statusRows(assurance, 'outcome'), {
               ariaLabel: 'Assurance results',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.assurance) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : m.connected
             ? renderConcept1ZeroState({
@@ -401,7 +389,7 @@ export function buildGrcCarouselSlides(m) {
                   },
                   { label: 'Findings', value: cat?.tenantGovernanceCounts?.findings ?? 0 },
                 ],
-                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.assurance),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Assurance results',
@@ -435,7 +423,7 @@ export function buildGrcCarouselSlides(m) {
         findings.length > 0
           ? renderConcept1HBoxChart(statusRows(findings), {
               ariaLabel: 'Findings and triage status',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.findings) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : m.connected
             ? renderConcept1HBoxChart(
@@ -444,7 +432,7 @@ export function buildGrcCarouselSlides(m) {
                   { label: 'Not triaged (catalogue)', value: m.stats?.notTriaged ?? 0 },
                   { label: 'Triage persisted', value: m.stats?.triagePersisted ?? 0 },
                 ],
-                { ariaLabel: 'Findings and triage summary counts', footnote: withOrganisationNote(st, 'Summary counts — detailed finding status is not loaded.') },
+                { ariaLabel: 'Findings and triage summary counts', footnote: demoFoot(m) },
               )
             : renderConcept1Unavailable({
                 title: 'Findings & triage',
@@ -461,9 +449,6 @@ export function buildCoverageCarouselSlides(m) {
   if (blocked) return blocked;
   const st = getState();
   const exposureRows = buildConcept1ExposureRows(m);
-  const exposureNote = m.connected
-    ? withOrganisationNote(st, 'Register activity indicators — not a composite exposure score.')
-    : 'Illustrative linkage counts — not a composite exposure score.';
   const cat = getConnectedCatalogue(st);
   const obls = m.connected ? cat.obligations || [] : scenarioFilter(st.obligations || []);
   const risks = m.connected ? (getConnectedCatalogue(st).risks || []) : scenarioFilter(st.risks || []);
@@ -507,9 +492,9 @@ export function buildCoverageCarouselSlides(m) {
   const slides = [
     {
       id: 'regulatory-exposure',
-      title: 'Regulatory exposure',
-      sub: 'Operational register indicators (not a composite index)',
-      body: renderConcept1ExposureBars(exposureRows, { footnote: exposureNote }),
+      title: 'Regulatory activity indicators',
+      sub: 'Register activity counts — not a composite exposure score',
+      body: renderConcept1ExposureBars(exposureRows, { footnote: demoFoot(m) }),
     },
     {
       id: 'obligation-control-coverage',
@@ -518,16 +503,14 @@ export function buildCoverageCarouselSlides(m) {
       body: oblControl
         ? renderConcept1HBoxChart(oblControl, {
             ariaLabel: 'Obligation to control coverage',
-              footnote: m.connected
-              ? withOrganisationNote(st, 'Percentages are based on operational obligations.')
-              : demoFoot(m),
+              footnote: demoFoot(m),
           })
         : m.connected && oblCov.noObligationsToAssess
           ? renderConcept1ZeroState({
               title: 'Obligation-to-control coverage',
               message: 'No obligations to assess.',
               rows: oblCov.rows.filter((r) => !String(r.label).includes('%')),
-              footnote: withOrganisationNote(st, 'Control and risk mappings to obligations.'),
+              footnote: '',
             })
         : m.connected
           ? renderConcept1ZeroState({
@@ -535,7 +518,7 @@ export function buildCoverageCarouselSlides(m) {
               message:
                 'No operational obligations; controls and risks may still reference other obligations.',
               rows: oblCov.rows,
-              footnote: withOrganisationNote(st, 'Links between obligations, controls and risks.'),
+              footnote: '',
             })
           : renderConcept1Unavailable({
               title: 'Obligation-to-control coverage',
@@ -577,22 +560,18 @@ export function buildCoverageCarouselSlides(m) {
               title: 'Evidence coverage',
               message: `${evidenceCov.evidenceInventory} evidence item(s) on file — obligation linkage needs operational obligations (none loaded).`,
               rows: evidenceCov.rows,
-              footnote: withOrganisationNote(st, 'Evidence inventory — not the same as obligation coverage.'),
+              footnote: '',
             })
           : renderConcept1HBoxChart(evidenceCov.rows, {
               ariaLabel: evidenceCov.inventoryOnly ? 'Evidence inventory' : 'Evidence and obligation linkage',
-              footnote: m.connected
-                ? evidenceCov.inventoryOnly
-                  ? organisationScopeFootnote(st)
-                  : withOrganisationNote(st, 'Evidence linked to obligations where recorded.')
-                : demoFoot(m),
+              footnote: demoFoot(m),
             })
         : m.connected
           ? renderConcept1ZeroState({
               title: 'Evidence coverage',
               message: 'No evidence items in your register.',
               rows: evidenceCoverageRows(cat, obls).rows,
-              footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.evidence),
+              footnote: '',
             })
           : renderConcept1Unavailable({
               title: 'Evidence coverage',
@@ -615,7 +594,7 @@ export function buildCoverageCarouselSlides(m) {
                     ? 'No policies in your register.'
                     : 'Policies are present but review status is not recorded.',
                 rows: [{ label: 'Policies', value: cat?.tenantGovernanceCounts?.policies ?? 0 }],
-                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.policies),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Policy review status',

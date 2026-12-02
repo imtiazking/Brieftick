@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-02T21:42:45.083Z",
+  "pass": true,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "bell-passes-state",
+      "ok": true
+    },
+    {
+      "id": "no-message-regex-in-bell",
+      "ok": true
+    },
+    {
+      "id": "operational-watchlist-title-shown",
+      "ok": true
+    },
+    {
+      "id": "provenance-uat-hidden",
+      "ok": true
+    }
+  ]
+}

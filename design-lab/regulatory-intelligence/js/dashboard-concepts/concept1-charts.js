@@ -1,4 +1,5 @@
 import { esc } from './data.js';
+import { renderWidgetCaption } from './concept1-widget-caption.js';
 
 function polar(cx, cy, r, angleDeg) {
   const rad = (angleDeg * Math.PI) / 180;
@@ -74,7 +75,7 @@ export function renderConcept1ComboChart(series, { barLegend, lineLegend, footno
       <li><span class="ri-dash-c1-legend__bar"></span>${esc(barLegend)}</li>
       <li><span class="ri-dash-c1-legend__line"></span>${esc(lineLegend)}</li>
     </ul>
-    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+    ${renderWidgetCaption(footnote)}
   </div>`;
 }
 
@@ -122,7 +123,7 @@ export function renderConcept1ObligationDoughnut(
       </div>
     </div>
     <ul class="ri-dash-c1-doughnut-legend">${legend}</ul>
-    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+    ${renderWidgetCaption(footnote)}
   </div>`;
 }
 
@@ -139,15 +140,15 @@ export function renderConcept1ExposureBars(rows, { footnote }) {
       </div>`,
     )
     .join('');
-  return `<div class="ri-dash-c1-exposure">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+  return `<div class="ri-dash-c1-exposure">${items}${renderWidgetCaption(footnote)}</div>`;
 }
 
 export function renderConcept1Unavailable({ title, message, demo }) {
-  const tag = demo ? 'Demonstration unavailable' : 'Data not available';
+  const tag = demo ? 'Illustrative preview' : null;
   return `<div class="ri-dash-c1-chart-unavail" role="status">
     <p class="ri-dash-c1-chart-unavail__title">${esc(title || 'Metric unavailable')}</p>
     <p class="ri-dash-c1-muted">${esc(message)}</p>
-    <p class="ri-dash-c1-demo-tag">${esc(tag)}</p>
+    ${tag ? renderWidgetCaption(tag) : ''}
   </div>`;
 }
 
@@ -161,7 +162,6 @@ export function renderConcept1ZeroState({ title, message, rows, footnote, ariaLa
     <p class="ri-dash-c1-chart-unavail__title">${esc(title || 'No records')}</p>
     <p class="ri-dash-c1-muted">${esc(message)}</p>
     ${chart}
-    <p class="ri-dash-c1-demo-tag">0 records (accurate empty state)</p>
   </div>`;
 }
 
@@ -185,7 +185,7 @@ export function renderConcept1HBoxChart(rows, { footnote, ariaLabel }) {
       </div>`,
     )
     .join('');
-  return `<div class="ri-dash-c1-hbar" role="img" aria-label="${esc(ariaLabel || 'Horizontal bar chart')}">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+  return `<div class="ri-dash-c1-hbar" role="img" aria-label="${esc(ariaLabel || 'Horizontal bar chart')}">${items}${renderWidgetCaption(footnote)}</div>`;
 }
 
 export function renderConcept1VBoxChart(months, { footnote, ariaLabel }) {
@@ -213,7 +213,7 @@ export function renderConcept1VBoxChart(months, { footnote, ariaLabel }) {
       <line class="ri-dash-c1-svg__baseline" x1="${pad.l}" y1="${pad.t + plotH}" x2="${W - pad.r}" y2="${pad.t + plotH}"/>
       ${bars}
     </svg>
-    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+    ${renderWidgetCaption(footnote)}
   </div>`;
 }
 
@@ -249,7 +249,7 @@ export function renderConcept1LineSeries(points, { footnote, ariaLabel }) {
       ${dots}
       ${labels}
     </svg>
-    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+    ${renderWidgetCaption(footnote)}
   </div>`;
 }
 
@@ -265,7 +265,7 @@ export function renderConcept1ToneHBoxChart(rows, { footnote, ariaLabel }) {
       </div>`;
     })
     .join('');
-  return `<div class="ri-dash-c1-hbar ri-dash-c1-hbar--tone" role="img" aria-label="${esc(ariaLabel || 'Status chart')}">${items}${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}</div>`;
+  return `<div class="ri-dash-c1-hbar ri-dash-c1-hbar--tone" role="img" aria-label="${esc(ariaLabel || 'Status chart')}">${items}${renderWidgetCaption(footnote)}</div>`;
 }
 
 export function renderConcept1RankedList(items, { footnote, ariaLabel }) {
@@ -291,7 +291,7 @@ export function renderConcept1RankedList(items, { footnote, ariaLabel }) {
       </li>`;
     })
     .join('');
-  return `<ol class="ri-dash-c1-ranked" role="img" aria-label="${esc(ariaLabel || 'Ranked list')}">${rows}</ol>${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}`;
+  return `<ol class="ri-dash-c1-ranked" role="img" aria-label="${esc(ariaLabel || 'Ranked list')}">${rows}</ol>${renderWidgetCaption(footnote)}`;
 }
 
 export function renderConcept1RiskHeatmap(cells, { footnote, ariaLabel }) {
@@ -316,6 +316,6 @@ export function renderConcept1RiskHeatmap(cells, { footnote, ariaLabel }) {
     <div class="ri-dash-c1-heat__head">${header}</div>
     ${rows.join('')}
     <p class="ri-dash-c1-heat__legend"><span>Likelihood ↑</span><span>Impact →</span></p>
-    ${footnote ? `<p class="ri-dash-c1-demo-tag">${esc(footnote)}</p>` : ''}
+    ${renderWidgetCaption(footnote)}
   </div>`;
 }

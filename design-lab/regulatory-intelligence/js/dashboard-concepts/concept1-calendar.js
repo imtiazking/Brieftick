@@ -113,9 +113,7 @@ export function renderConcept1MonthCalendar(m) {
               'Tenant calendar data loads after an authorised connected session. No fabricated deadline events.'
           : `Demonstration layout only — ${m.calendar?.reason || 'calendar unavailable on this dashboard in connected mode'}. No fabricated deadline events.`,
       )}</p>`
-    : m.connected
-      ? `<p class="ri-dash-c1-cal__foot ri-dash-c1-demo-tag">Same tenant data as <a href="#/calendar">Regulatory Calendar</a> (90-day operational window).</p>`
-      : '';
+    : '';
 
   const empty = m.calendar?.available && !events.length
     ? `<p class="ri-dash-c1-demo-tag">${esc(m.calendar.emptyReason || 'No events in the current calendar window.')}</p>`

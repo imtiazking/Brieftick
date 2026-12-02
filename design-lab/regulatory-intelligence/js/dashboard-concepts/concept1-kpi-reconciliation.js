@@ -40,7 +40,7 @@ export function buildKpiReconciliationEvidence(m) {
   const pubEvidence = pubsWithDateInLastSixMonths();
   const catalogueTotal = m.catalogueCount ?? stats.catalogueCount ?? pubs.length;
   const publicationDateInvestigation = analysePublicationPublishedDates(pubs);
-  const typeDoughnut = buildPublicationTypeDoughnutSegments(pubs, { topN: 5 });
+  const typeDoughnut = buildPublicationTypeDoughnutSegments(pubs, { topN: 5, catalogueTotal });
   return {
     publications: {
       kpiValue: catalogueTotal,

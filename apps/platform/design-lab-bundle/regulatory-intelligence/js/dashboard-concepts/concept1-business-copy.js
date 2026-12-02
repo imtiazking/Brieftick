@@ -1,7 +1,6 @@
 /**
  * Customer-facing dashboard copy (widgets, footnotes, zero states).
  */
-import { organisationScopeFootnote } from './concept1-connected-widgets.js';
 
 export function businessDemoFootnote(m) {
   if (m.connected) return '';
@@ -9,24 +8,63 @@ export function businessDemoFootnote(m) {
   return 'Illustrative preview for layout review.';
 }
 
-export function withOrganisationNote(state, sentence) {
-  const org = organisationScopeFootnote(state);
-  const text = String(sentence || '').trim();
-  if (!org) return text;
-  if (!text) return org;
-  return `${text} ${org}`;
+/** Organisation is shown in the header — do not repeat in widget captions. */
+export function withOrganisationNote(_state, sentence) {
+  return String(sentence || '').trim();
+}
+
+const STATUS_LABELS = new Map([
+  ['NOT_TESTED', 'Not tested'],
+  ['NOT_TESTED_YET', 'Not tested yet'],
+  ['ACTIVE_OBLIGATION', 'Active obligation'],
+  ['PENDING_REVIEW', 'Pending review'],
+  ['IN_PROGRESS', 'In progress'],
+  ['IMPLEMENTED', 'Implemented'],
+  ['CLOSED', 'Closed'],
+  ['EFFECTIVE', 'Effective'],
+  ['INEFFECTIVE', 'Ineffective'],
+]);
+
+export function displayRegisterStatus(code) {
+  const raw = String(code || '').trim();
+  if (!raw) return 'Unknown';
+  if (STATUS_LABELS.has(raw)) return STATUS_LABELS.get(raw);
+  if (/^[A-Z][A-Z0-9_]+$/.test(raw)) {
+    return raw
+      .toLowerCase()
+      .split('_')
+      .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ''))
+      .join(' ');
+  }
+  return raw;
+}
+
+export function complianceDeadlineFootnote({ actionsDueSoon = 0 } = {}) {
+  if (actionsDueSoon <= 0) return '';
+  return {
+    lines: [
+      {
+        text: `${actionsDueSoon} remediation action(s) due within 7 days are included in Next 7 days.`,
+        tone: 'amber',
+      },
+    ],
+  };
+}
+
+export function connectedWidgetFootnote(m) {
+  return m.connected ? '' : businessDemoFootnote(m);
 }
 
 export const REGISTER_FOOTNOTES = {
-  risks: 'From your risk register.',
-  controls: 'From your controls register.',
-  assurance: 'From assurance reviews.',
-  findings: 'From your findings register.',
-  obligations: 'From your obligations register.',
-  changes: 'From your regulatory change register.',
-  evidence: 'From your evidence register.',
-  policies: 'From your policy register.',
-  consultations: 'From your consultation tracker.',
-  watchlist: 'From your watchlist matches.',
-  publications: 'From your regulatory publications catalogue.',
+  risks: '',
+  controls: '',
+  assurance: '',
+  findings: '',
+  obligations: '',
+  changes: '',
+  evidence: '',
+  policies: '',
+  consultations: '',
+  watchlist: '',
+  publications: '',
 };

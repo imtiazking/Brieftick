@@ -138,13 +138,13 @@ export function mergeImpactCatalogueRow(cat, assessment) {
   };
 }
 
-function isOperationalLabRow(row) {
+export function isOperationalLabRow(row) {
   const p = row?.dataProvenance;
   const lab = row?.labClassification;
   return p === 'tenant_operational' || p === 'regulatory_catalogue' || lab === 'operational';
 }
 
-function isAuthorisedUatLabRow(row) {
+export function isAuthorisedUatLabRow(row) {
   return (
     row?.dataProvenance === 'uat_authorised' ||
     row?.labClassification === 'uat_authorised' ||

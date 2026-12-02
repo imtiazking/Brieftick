@@ -17,6 +17,7 @@ import {
   loadConnectedNotifications,
   markConnectedNotificationRead,
 } from '../platform/connected-notifications.js';
+import { isOperationalDashboardNotification } from './concept1-operational-notifications.js';
 import { formatDate } from '../components.js';
 
 const ROOT_ID = 'c1-chrome-notifications';
@@ -40,7 +41,8 @@ function tenantNotificationsReady(state) {
 function unreadCount(state) {
   if (isConnectedBackendActive(state)) {
     if (!tenantNotificationsReady(state)) return 0;
-    return getConnectedNotificationsUnreadCount(state);
+    const items = getConnectedNotifications(state).filter((n) => isOperationalDashboardNotification(n, state));
+    return items.filter((n) => !n.read).length;
   }
   if (shouldHideDemoRegulatoryData(state)) return 0;
   return buildNotifications(state, state.scenarioId).filter((n) => !n.read).length;
@@ -48,9 +50,12 @@ function unreadCount(state) {
 
 function notificationItems(state) {
   if (isConnectedBackendActive(state) && !tenantNotificationsReady(state)) return [];
-  const list = isConnectedBackendActive(state)
+  let list = isConnectedBackendActive(state)
     ? getConnectedNotifications(state)
     : buildNotifications(state, state.scenarioId);
+  if (isConnectedBackendActive(state)) {
+    list = list.filter((n) => isOperationalDashboardNotification(n, state));
+  }
   const sorted = [...list].sort((a, b) => {
     if (a.read !== b.read) return a.read ? 1 : -1;
     return String(b.at).localeCompare(String(a.at));

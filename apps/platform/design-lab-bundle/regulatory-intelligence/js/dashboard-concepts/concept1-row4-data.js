@@ -10,7 +10,7 @@ import {
 } from '../store.js';
 import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
 import { DEMO_TODAY, daysBetween, slaStatus } from '../workflow-helpers.js';
-import { businessDemoFootnote, withOrganisationNote, REGISTER_FOOTNOTES } from './concept1-business-copy.js';
+import { complianceDeadlineFootnote, connectedWidgetFootnote } from './concept1-business-copy.js';
 import {
   renderConcept1HBoxChart,
   renderConcept1ToneHBoxChart,
@@ -25,11 +25,10 @@ import {
   connectedAttentionHotspotsWeighted,
   connectedComplianceDeadlineBuckets,
   consultationTrackerListRows,
-  enrichWatchlistMatches,
+  groupWatchlistMatchesForDisplay,
   inherentRiskDistribution,
   jurisdictionPublicationCounts,
   materialOpenChanges,
-  organisationScopeFootnote,
   regulatoryThemeCounts,
 } from './concept1-connected-widgets.js';
 
@@ -45,7 +44,7 @@ function countBy(items, keyFn) {
     .sort((a, b) => b.value - a.value);
 }
 
-const demoFoot = businessDemoFootnote;
+const demoFoot = connectedWidgetFootnote;
 
 function operationalUnavailableSlides(m, panelTitle) {
   if (m.connected || !(m.suppressDemo || m.operational)) return null;
@@ -253,9 +252,7 @@ export function buildHotspotsCarouselSlides(m) {
               hotspots.map((h) => ({ ...h, tone: h.tone })),
               {
                 ariaLabel: 'Regulatory hotspots',
-                footnote: m.connected
-                  ? `Weighted attention score (watchlist, material changes, high-priority publications). ${hotspotPack.watchlistDistinct} distinct watchlist match(es). ${organisationScopeFootnote(st)}`
-                  : demoFoot(m),
+                footnote: demoFoot(m),
               },
             )
           : m.connected
@@ -268,7 +265,7 @@ export function buildHotspotsCarouselSlides(m) {
                   { label: 'Open material changes', value: materialOpenChanges(changes).length },
                   { label: 'Operational changes', value: changes.length },
                 ],
-                footnote: withOrganisationNote(st, 'Based on watchlist, change and publication activity.'),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Regulatory hotspots',
@@ -286,9 +283,7 @@ export function buildHotspotsCarouselSlides(m) {
               oblStatus.map((r) => ({ ...r, tone: severityTone(r.label) })),
               {
                 ariaLabel: 'Obligation implementation progress',
-                footnote: m.connected
-                  ? withOrganisationNote(st, REGISTER_FOOTNOTES.obligations)
-                  : demoFoot(m),
+                footnote: demoFoot(m),
               },
             )
           : m.connected
@@ -296,7 +291,7 @@ export function buildHotspotsCarouselSlides(m) {
                 title: 'Regulatory implementation progress',
                 message: '0 operational obligations — no lifecycle status distribution to chart.',
                 rows: [{ label: 'Operational obligations', value: implModel?.count ?? 0 }],
-                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.obligations),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Regulatory implementation progress',
@@ -312,7 +307,9 @@ export function buildHotspotsCarouselSlides(m) {
         ? renderConcept1ToneHBoxChart(deadlines, {
             ariaLabel: 'Compliance deadlines',
             footnote: m.connected
-              ? `Due dates for obligations, remediation actions and impact assessments. Next 7 days includes ${deadlinePack?.actionsDueSoon ?? actionsDueSoon} remediation action(s) due soon (aligned with Priority Actions). ${organisationScopeFootnote(st)}`
+              ? complianceDeadlineFootnote({
+                  actionsDueSoon: deadlinePack?.actionsDueSoon ?? actionsDueSoon,
+                })
               : demoFoot(m),
           })
         : m.connected
@@ -326,7 +323,7 @@ export function buildHotspotsCarouselSlides(m) {
                 { label: 'Remediation actions due within 7 days', value: actionsDueSoon },
                 { label: 'Dated compliance events', value: deadlinePack?.eventCount ?? 0 },
               ],
-              footnote: withOrganisationNote(st, 'Compliance calendar for the selected horizon.'),
+              footnote: complianceDeadlineFootnote({ actionsDueSoon }),
             })
           : renderConcept1Unavailable({
               title: 'Compliance deadlines',
@@ -342,7 +339,7 @@ export function buildHotspotsCarouselSlides(m) {
         materialRanked.length > 0
           ? renderConcept1RankedList(materialRanked, {
               ariaLabel: 'Material regulatory changes',
-              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.changes) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : m.connected
             ? renderConcept1ZeroState({
@@ -355,7 +352,7 @@ export function buildHotspotsCarouselSlides(m) {
                     value: changes.filter((c) => /^(high|critical)/i.test(String(c.materiality || ''))).length,
                   },
                 ],
-                footnote: 'Material regulatory changes register.',
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Material regulatory changes',
@@ -433,20 +430,18 @@ export function buildRiskMatrixCarouselSlides(m) {
         matrixAvailable
           ? renderConcept1RiskHeatmap(grid, {
               ariaLabel: 'Risk heatmap',
-              footnote: m.connected
-                ? withOrganisationNote(st, 'Likelihood and impact ratings on risk records.')
-                : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : severityFallback
             ? renderConcept1RiskSeverityDistribution(severityRows, {
-                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.risks),
+                footnote: demoFoot(m),
               })
             : m.connected && risks.length === 0
               ? renderConcept1ZeroState({
                   title: 'Risk heatmap',
                   message: '0 risks in operational governance register for this organisation.',
                   rows: [{ label: 'Risks', value: cat.tenantGovernanceCounts?.risks ?? 0 }],
-                  footnote: organisationScopeFootnote(st),
+                  footnote: '',
                 })
               : renderConcept1Unavailable({
                   title: 'Risk heatmap',
@@ -464,7 +459,7 @@ export function buildRiskMatrixCarouselSlides(m) {
       title: 'Control effectiveness',
       sub: 'Effective, ineffective and unassessed controls',
       body: controlRows
-        ? renderConcept1ToneHBoxChart(controlRows, { ariaLabel: 'Control effectiveness', footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.controls) : demoFoot(m) })
+        ? renderConcept1ToneHBoxChart(controlRows, { ariaLabel: 'Control effectiveness', footnote: demoFoot(m) })
         : renderConcept1Unavailable({
             title: 'Control effectiveness',
             message: 'Control effectiveness breakdown requires loaded control register rows.',
@@ -478,7 +473,7 @@ export function buildRiskMatrixCarouselSlides(m) {
       body: assuranceRows
         ? renderConcept1ToneHBoxChart(assuranceRows, {
             ariaLabel: 'Assurance gaps',
-            footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.assurance) : demoFoot(m),
+            footnote: demoFoot(m),
           })
         : renderConcept1Unavailable({
             title: 'Assurance gaps',
@@ -519,13 +514,14 @@ export function buildEmergingCarouselSlides(m) {
     ? consultationTrackerListRows(cat.consultations || [], m.dataAsOfIso || DEMO_TODAY)
     : { list: [], total: 0, withClosing: 0 };
   const consultRows = consultPack.list.filter((r) => r.hasClosing).slice(0, 8);
-  const jurisdictions = (m.connected ? jurisdictionPublicationCounts(pubs) : countBy(pubs, (p) => p.jurisdiction || p.regulator || 'Unspecified')).map(
+  const catalogueTotal = m.catalogueCount ?? pubs.length;
+  const jurisdictions = (m.connected ? jurisdictionPublicationCounts(pubs, { catalogueTotal }) : countBy(pubs, (p) => p.jurisdiction || p.regulator || 'Unspecified')).map(
     (r, i) => ({
       ...r,
       tone: i === 0 ? 'emerald' : i === 1 ? 'amber' : 'neutral',
     }),
   );
-  const enrichedMatches = m.connected ? enrichWatchlistMatches(cat.watchlistMatches || [], pubs) : [];
+  const watchlistRows = m.connected ? groupWatchlistMatchesForDisplay(cat.watchlistMatches || [], pubs) : [];
 
   return [
     {
@@ -536,9 +532,7 @@ export function buildEmergingCarouselSlides(m) {
         topics.length > 0
           ? renderConcept1RankedList(topics, {
               ariaLabel: 'Emerging regulatory themes',
-              footnote: m.connected
-                ? withOrganisationNote(st, 'Themes from catalogue metadata (consultation dates excluded).')
-                : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : m.connected
             ? renderConcept1ZeroState({
@@ -546,7 +540,7 @@ export function buildEmergingCarouselSlides(m) {
                 message:
                   'No theme metadata on catalogue publications.',
                 rows: [{ label: 'Catalogue publications in view', value: pubs.length }],
-                footnote: withOrganisationNote(st, 'Themes from catalogue metadata.'),
+                footnote: '',
               })
             : renderConcept1Unavailable({
                 title: 'Emerging regulatory themes',
@@ -559,26 +553,18 @@ export function buildEmergingCarouselSlides(m) {
       title: 'Watchlist intelligence',
       sub: 'Developments matching customer watchlists',
       body: (() => {
-        if (enrichedMatches.length) {
-          return renderConcept1RankedList(
-            enrichedMatches.slice(0, 8).map((x) => ({
-              label: x.label,
-              value: 1,
-              href: x.href,
-              tone: 'amber',
-            })),
-            {
-              ariaLabel: 'Watchlist intelligence',
-              footnote: `${enrichedMatches.length} distinct watchlist match(es) with catalogue titles. ${organisationScopeFootnote(st)}`,
-            },
-          );
+        if (watchlistRows.length) {
+          return renderConcept1RankedList(watchlistRows, {
+            ariaLabel: 'Watchlist intelligence',
+            footnote: demoFoot(m),
+          });
         }
         return m.connected
           ? renderConcept1ZeroState({
               title: 'Watchlist intelligence',
               message: '0 watchlist matches returned for this organisation.',
               rows: [{ label: 'Watchlist matches', value: 0 }],
-              footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.watchlist),
+              footnote: '',
             })
           : renderConcept1Unavailable({
               title: 'Watchlist intelligence',
@@ -597,7 +583,7 @@ export function buildEmergingCarouselSlides(m) {
               consultRows.map((r) => ({ ...r, value: r.value ?? 0 })),
               {
                 ariaLabel: 'Regulatory consultations',
-                footnote: `${consultPack.withClosing} of ${consultPack.total} consultation(s) with a published closing date. ${organisationScopeFootnote(st)}`,
+                footnote: demoFoot(m),
               },
             )
           : m.connected
@@ -611,7 +597,7 @@ export function buildEmergingCarouselSlides(m) {
                   { label: 'Consultations', value: consultPack.total },
                   { label: 'With closing date', value: consultPack.withClosing },
                 ],
-                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.consultations),
+                footnote: '',
               })
             : consultRows.length > 0
               ? renderConcept1RankedList(consultRows, { ariaLabel: 'Regulatory consultations', footnote: demoFoot(m) })
@@ -629,9 +615,7 @@ export function buildEmergingCarouselSlides(m) {
         jurisdictions.length > 0
           ? renderConcept1HBoxChart(jurisdictions, {
               ariaLabel: 'Regulatory jurisdictions',
-              footnote: m.connected
-                ? withOrganisationNote(st, 'Jurisdiction from regulator reference data.')
-                : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Regulatory jurisdictions',

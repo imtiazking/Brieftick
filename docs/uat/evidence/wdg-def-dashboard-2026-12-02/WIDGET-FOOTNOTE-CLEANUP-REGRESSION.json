@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-02T21:42:44.896Z",
+  "pass": true,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "charts-use-caption-helper",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "amber-only-on-caption-modifier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-accurate-empty-state-tag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-org-scope-in-widget-data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-withOrganisationNote-in-slides",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-register-footnote-constants-in-slides",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "caption-pipeline",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

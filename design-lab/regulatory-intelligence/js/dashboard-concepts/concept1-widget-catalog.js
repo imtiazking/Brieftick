@@ -16,7 +16,7 @@ export const WIDGET_CATEGORIES = [
       { key: 'slide-obligation-trend', slideId: 'obligation-trend', label: 'Obligation Trend', desc: 'Monthly obligation volume' },
       { key: 'slide-consultation-deadlines', slideId: 'consultation-deadlines', label: 'Consultation Deadlines', desc: 'Consultation timing' },
       { key: 'slide-impact-assessments', slideId: 'impact-assessments', label: 'Impact Assessments', desc: 'Pipeline and approvals' },
-      { key: 'slide-regulatory-exposure', slideId: 'regulatory-exposure', label: 'Regulatory Exposure', desc: 'Coverage indicators' },
+      { key: 'slide-regulatory-exposure', slideId: 'regulatory-exposure', label: 'Regulatory Activity Indicators', desc: 'Register activity counts' },
       { key: 'panel-hotspots', kind: 'panel', panelType: 'hotspots', label: 'Regulatory Hotspots', desc: 'Attention areas carousel' },
       { key: 'slide-obligation-implementation', slideId: 'obligation-implementation', label: 'Regulatory Implementation Progress', desc: 'Obligation implementation' },
       { key: 'panel-emerging', kind: 'panel', panelType: 'emerging', label: 'Emerging Regulatory Themes', desc: 'Horizon intelligence carousel' },

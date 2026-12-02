@@ -46,8 +46,15 @@ const DOUGHNUT_TYPE_COLORS = ['#10D99B', '#14B8A6', '#F5C451', '#FFBE45', '#94A3
 /**
  * Top document types plus "Other" so segment values sum to the full catalogue (Publications KPI).
  */
-export function buildPublicationTypeDoughnutSegments(pubs, { topN = 5, colors = DOUGHNUT_TYPE_COLORS } = {}) {
-  const catalogueTotal = pubs.length;
+export function buildPublicationTypeDoughnutSegments(
+  pubs,
+  { topN = 5, colors = DOUGHNUT_TYPE_COLORS, catalogueTotal: catalogueTotalOverride = null } = {},
+) {
+  const countedFromRows = pubs.length;
+  const catalogueTotal =
+    catalogueTotalOverride != null && catalogueTotalOverride >= countedFromRows
+      ? catalogueTotalOverride
+      : countedFromRows;
   const map = new Map();
   for (const p of pubs) {
     const label = publicationTypeDisplayLabel(p);
@@ -62,13 +69,14 @@ export function buildPublicationTypeDoughnutSegments(pubs, { topN = 5, colors = 
     segments.push({ label, value, color: colors[i % colors.length] });
     topSum += value;
   }
-  const otherValue = catalogueTotal - topSum;
+  let otherValue = catalogueTotal - topSum;
   if (otherValue > 0) {
     segments.push({ label: 'Other', value: otherValue, color: colors[colors.length - 1] });
   }
   return {
     segments: segments.filter((s) => s.value > 0),
     catalogueTotal,
+    countedFromRows,
     distinctTypes: sorted.length,
     topTypeSum: topSum,
     otherCount: otherValue,
@@ -135,40 +143,28 @@ export function analysePublicationPublishedDates(pubs) {
   };
 }
 
-export function publicationTypeChartFootnote(rec, orgLine = '') {
-  const total = rec.kpiValue ?? rec.catalogueTotal;
-  const lines = [
-    `Document types across the in-scope catalogue (${total} publications). Percentages are of the full catalogue total.`,
-  ];
-  if (rec.publicationDateInvestigation?.withoutPublishedDate > 0) {
-    const miss = rec.publicationDateInvestigation.withoutPublishedDate;
-    lines.push(
-      `${miss} publication(s) have no published date on the catalogue record; the change trend chart counts only dated items.`,
-    );
-  }
-  if (orgLine) lines.push(orgLine);
-  return lines.join(' ');
+export function publicationTypeChartFootnote(rec) {
+  const miss = rec.publicationDateInvestigation?.withoutPublishedDate;
+  if (!miss) return '';
+  return {
+    lines: [
+      {
+        text: `${miss} catalogue item(s) have no published date (affects the monthly trend chart only).`,
+        tone: 'amber',
+      },
+    ],
+  };
 }
 
-export function publicationTrendChartFootnote(rec, { sparse = false, orgLine = '' } = {}) {
-  const inv = rec.publicationDateInvestigation || {};
-  const lines = [
-    `Publication volume uses published dates from the regulatory catalogue. Change detections reflect material updates in scope.`,
-  ];
-  if (inv.withoutPublishedDate > 0) {
-    lines.push(
-      `${inv.withoutPublishedDate} of ${rec.kpiValue ?? inv.catalogueTotal} catalogue publications lack a published date (not counted in monthly bars).`,
-    );
-    if (inv.withDetectedAt > 0) {
-      lines.push(
-        `${inv.withDetectedAt} of those have an ingestion detected timestamp only — suitable for triage, not used as published date.`,
-      );
-    }
-    if (inv.withNoAlternateTimestamp > 0) {
-      lines.push(`${inv.withNoAlternateTimestamp} have no published, detected, effective, or source retrieval timestamp in view.`);
-    }
-  }
-  if (sparse) lines.push('No dated publications fell in the last six months; bars show zero.');
-  if (orgLine) lines.push(orgLine);
-  return lines.join(' ');
+export function publicationTrendChartFootnote(rec) {
+  const miss = rec.publicationDateInvestigation?.withoutPublishedDate;
+  if (!miss) return '';
+  return {
+    lines: [
+      {
+        text: `${miss} publication(s) omitted from monthly bars — no published date on the catalogue record.`,
+        tone: 'amber',
+      },
+    ],
+  };
 }

@@ -2,9 +2,10 @@
  * Connected-mode dashboard widget helpers — reuse tenant-work / governance catalogue only.
  */
 import { REFERENCE_REGULATORS } from '../data/reference-regulators-snapshot.js';
-import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
+import { getConnectedCatalogue, isAuthorisedUatLabRow } from '../platform/connected-catalogue.js';
 import { getState } from '../store.js';
 import { daysBetween, DEMO_TODAY } from '../workflow-helpers.js';
+import { displayRegisterStatus } from './concept1-business-copy.js';
 
 const REGULATOR_BY_DESIGN_ID = new Map(REFERENCE_REGULATORS.map((r) => [r.designLabRegulatorId, r]));
 const REGULATOR_BY_ACRONYM = new Map(
@@ -105,7 +106,7 @@ export function organisationScopeFootnote(state = getState()) {
 export function policyStatusRows(policies) {
   const map = new Map();
   for (const p of policies || []) {
-    const key = p.status || p.reviewStatus || 'Unknown';
+    const key = displayRegisterStatus(p.status || p.reviewStatus || 'Unknown');
     map.set(key, (map.get(key) || 0) + 1);
   }
   return [...map.entries()].map(([label, value]) => ({ label, value }));
@@ -211,7 +212,7 @@ export function buildConnectedObligationStatusModel(m) {
   }
   const map = new Map();
   for (const o of obls) {
-    const label = o.statusCode || o.status || 'Unknown';
+    const label = displayRegisterStatus(o.statusCode || o.status || 'Unknown');
     map.set(label, (map.get(label) || 0) + 1);
   }
   const segments = [...map.entries()].map(([label, value], i) => ({
@@ -228,6 +229,37 @@ function publicationByIdMap(publications) {
     if (p?.id) map.set(p.id, p);
   }
   return map;
+}
+
+export function operationalWatchlistMatches(matches) {
+  return (matches || []).filter((m) => !isAuthorisedUatLabRow(m));
+}
+
+export function groupWatchlistMatchesForDisplay(matches, publications, { limit = 8 } = {}) {
+  const enriched = enrichWatchlistMatches(operationalWatchlistMatches(matches), publications);
+  const byPub = new Map();
+  for (const m of enriched) {
+    const key = m.publicationId || m.label;
+    if (!byPub.has(key)) {
+      byPub.set(key, { ...m, matchCount: 0, matchIds: [] });
+    }
+    const g = byPub.get(key);
+    g.matchCount += 1;
+    if (m.id) g.matchIds.push(m.id);
+  }
+  return [...byPub.values()]
+    .sort((a, b) => b.matchCount - a.matchCount || a.label.localeCompare(b.label))
+    .slice(0, limit)
+    .map((g) => {
+      const base = g.regulator && g.publicationTitle ? `${g.regulator} · ${g.publicationTitle}` : g.label;
+      const short = base.length > 56 ? `${base.slice(0, 53)}…` : base;
+      return {
+        label: g.matchCount > 1 ? `${short} · ${g.matchCount} watchlist matches` : short,
+        value: g.matchCount,
+        href: g.href,
+        tone: g.matchCount > 1 ? 'amber' : 'emerald',
+      };
+    });
 }
 
 export function enrichWatchlistMatches(matches, publications) {
@@ -268,16 +300,22 @@ export function publicationJurisdictionLabel(p) {
   return 'Jurisdiction unresolved';
 }
 
-export function jurisdictionPublicationCounts(publications) {
+export function jurisdictionPublicationCounts(publications, { catalogueTotal = null, topN = 7 } = {}) {
   const map = new Map();
   for (const p of publications || []) {
     const key = publicationJurisdictionLabel(p);
     map.set(key, (map.get(key) || 0) + 1);
   }
-  return [...map.entries()]
-    .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 8);
+  const sorted = [...map.entries()].sort((a, b) => b[1] - a[1]);
+  const rows = sorted.slice(0, topN).map(([label, value]) => ({ label, value }));
+  const barSum = rows.reduce((s, r) => s + r.value, 0);
+  const total =
+    catalogueTotal != null && catalogueTotal >= barSum ? catalogueTotal : publications?.length || barSum;
+  const gap = total - barSum;
+  if (gap > 0) {
+    rows.push({ label: 'Other / unclassified', value: gap });
+  }
+  return rows;
 }
 
 export function consultationTrackerSummary(consultations) {
