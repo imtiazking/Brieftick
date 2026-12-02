@@ -21,6 +21,8 @@ export async function loadShellAccountContext(): Promise<ShellAccountContext | n
   } catch {
     // Next dev can render app/page before middleware context is attached (Clerk PERF-006 probes).
     if (process.env.NODE_ENV === 'development') return null;
+    // `next build` static generation has no Clerk request context — allow review builds with Clerk configured.
+    if (process.env.NEXT_PHASE === 'phase-production-build') return null;
     throw new Error('Clerk auth unavailable');
   }
   if (!userId) return null;

@@ -2,6 +2,90 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — Consolidated RI design candidate release (prepared, not deployed)
+
+| Item | Outcome |
+|---|---|
+| Scope | Baselines `5218a08` + `7834995`; Phases A–C design integration; operational/presentation split; PERF-006 bundle path |
+| Excluded | Local Clerk experiments, secrets, MI, migrations, unrelated workspace/evidence churn |
+| Local gates | `typecheck`, `build`, design-lab migration acceptance, Clerk host contract PASS |
+| Rollback refs | Official `dpl_42muYo7EF68TiggQYoX7CQFkd72E`; prior candidate `dpl_5wABVaTo5Ezo2LT5FxhEQM1KHaxK` @ `1de8dc8` |
+| Package | `docs/uat/CANDIDATE-RI-DESIGN-RELEASE-2026-12-02.md` |
+| Deploy / push | **None** — awaiting owner authorisation (`FORGENIQ_CANDIDATE_ONLY=1`) |
+
+## 2026-12-02 — Clerk production domain policy (read-only; no dashboard change)
+
+| Item | Outcome |
+|---|---|
+| Question | How did auth work with `forgeniq.com` restriction; is localhost allowed-origins supported today? |
+| Repo contract | `AUTHORIZED_AUTH_HOSTS` = `staging-app.forgeniq.com`, `candidate-staging.forgeniq.com` only; UAT `authOrigin()` + ticket redeem on hosted; satellite middleware optional for candidate only |
+| Clerk API | Instance `production`; domain **`forgeniq.com`**; `allowed_origins` **empty**; no localhost |
+| Hosted probe | `staging-clerk-host-check.mjs` → both staging hosts `CLERK_READY` |
+| Local client | `pk_live` on `127.0.0.1:3001` → Clerk browser error (origin not on domain) — expected given API |
+| Minimum path | Hosted sign-in + Design Lab; local 3001 for presentation/integration; credentials via `restore-clerk-local.mjs` / `.env.clerk-authoritative.local` |
+| Production Clerk | **No changes** — localhost origins require explicit approval |
+| Tool | `scripts/local-dev/probe-clerk-instance-origins.mjs` |
+| Deploy / push | **None** |
+
+## 2026-12-02 — Option A: Clerk local restore from uat-agent (no rotation)
+
+| Item | Outcome |
+|---|---|
+| Investigation | Valid `sk_live_*` in `uat-agent.env`; publishable key matches Vercel/`acceptance-ri` (34 chars); uat-secrets had `[SENSITIVE]` placeholders from `vercel env pull` |
+| Action | `restore-clerk-local.mjs` → `.env.clerk-authoritative.local` + repaired `.env.uat-secrets.local`; env chain + placeholder skip |
+| Review | One `FORGENIQ_REVIEW_FORCE=1` rebuild; `/health` Auth (Clerk) **configured**; `/sign-in` serves Clerk browser script |
+| User verify | Hosted browser sign-in on staging-app; localhost interactive blocked unless Clerk origins approved |
+| Deploy / push | **None** |
+
+## 2026-12-02 — Operational integration position (reuse platform, design-only)
+
+| Item | Outcome |
+|---|---|
+| Mandate | Integrate approved design on original `apps/platform`; no platform/auth/API recreation |
+| Evidence doc | `docs/uat/OPERATIONAL-INTEGRATION-POSITION.md` |
+| Reused | Clerk middleware (unchanged since `5218a08`), `/api/ri-lab/*`, Supabase, shared Design Lab shell, hosted UAT evidence |
+| Changed (design) | `design-lab/` @ `5218a08`/`7834995`, PERF-006 review, operational presentation split |
+| Changed (local only) | Env loader, Clerk key validation, sign-in UX — not new auth architecture |
+| Local auth | Unavailable due to truncated `pk_*` + `[SENSITIVE]` placeholders — same staging Clerk on hosted |
+| Minimum restore | Paste real keys into gitignored env **or** UAT on staging-app.forgeniq.com |
+| Deploy / push | **None** |
+
+## 2026-12-02 — Clerk blank sign-in root cause (invalid local keys)
+
+| Item | Outcome |
+|---|---|
+| Symptom | `/sign-in` on 3001 — HTTP 200 but blank dark page; no Clerk form |
+| Root cause | Truncated `pk_live_*` (34 chars); `CLERK_SECRET_KEY=[SENSITIVE]` placeholder from `vercel env pull` — not real `sk_*` |
+| Browser | `clerk.browser.js` loads from `clerk.forgeniq.com`; no `cl-rootBox`; permisive `isClerkConfigured()` had mounted broken Clerk |
+| Fix (user) | Paste full keys from Vercel Dashboard into `.env.uat-secrets.local`; `node scripts/local-dev/check-clerk-env.mjs` |
+| Fix (code) | Strict key validation; sign-in error UX; `docs/uat/CLERK-LOCAL-SIGNIN-BLOCKER.md` |
+| Hosted alt | `staging-app.forgeniq.com/sign-in` — no deploy from this task |
+| Deploy / push | **None** |
+
+## 2026-12-02 — Local Clerk auth restored for review server (3001)
+
+| Item | Outcome |
+|---|---|
+| Root cause | `apps/platform/.env.local` had publishable key only; `CLERK_SECRET_KEY` lived in gitignored `.env.uat-secrets.local`, which Next.js does not auto-load — `isClerkConfigured()` false on `/sign-in` |
+| Fix | Env chain loader extended (`load-local-env.mjs`); `next.config.ts`, `dev-server.mjs`, `stable-review-server.mjs` load chain before build/start; home prerender tolerant during `next build` with Clerk configured |
+| Staging keys | Reused existing authorised keys from `.env.uat-secrets.local` — no rotation, no new Clerk instance |
+| Verify | `/sign-in` HTTP 200 without “Clerk is not configured”; review server rebuilt on 3001 |
+| User action | Sign in at `/sign-in` with `forgeniq@gmail.com`; ensure `.env.uat-secrets.local` remains present locally (never commit) |
+| Deploy / push | **None** |
+
+## 2026-12-02 — RI Operational Design Integration programme (Phase A)
+
+| Item | Outcome |
+|---|---|
+| Authorisation | Integrate approved local design into authenticated Design Lab RI; presentation remains separate; no deploy/push |
+| Phase A audit | `docs/uat/RI-OPERATIONAL-DESIGN-INTEGRATION-REPORT.md` — single frontend, mode split via `connected-mode.js`; no `/ri/*` work |
+| Safeguard | `stable-review-server.mjs` — `.forgeniq-review-build.lock` prevents overlapping production builds |
+| Baselines | `5218a08`, `7834995` tags unchanged |
+| Review health | `dev:health:review` OK on 3001 |
+| Phase C blocker | Full operational UAT requires Clerk sign-in (`forgeniq@gmail.com`) — not automated in this tranche |
+| Owner acceptance | **Pending** — integration checkpoint commit not created |
+| Deploy / push | **None** |
+
 ## 2026-12-02 — RI-DS-029 closed: presentation Scenario dropdown (supplementary checkpoint)
 
 | Item | Outcome |

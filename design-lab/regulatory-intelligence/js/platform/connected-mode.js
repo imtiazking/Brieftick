@@ -131,7 +131,14 @@ export function consumePresentationModeQuery() {
       hashParams.get('mode') === 'presentation' ||
       hashParams.get('presentation') === '1' ||
       hashParams.get('presentation') === 'true';
-    if (!fromSearch && !fromHash) return false;
+    if (!fromSearch && !fromHash) {
+      // Operational Design Lab entry — URL did not opt into presentation; drop stale local preference.
+      if (isPresentationModeRequested()) {
+        setPresentationModePreference(false);
+        setConnectedModePreference(false);
+      }
+      return false;
+    }
 
     setPresentationModePreference(true);
     setConnectedModePreference(false);
