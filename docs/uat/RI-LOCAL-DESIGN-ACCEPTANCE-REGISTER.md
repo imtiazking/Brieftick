@@ -37,7 +37,7 @@ The following were reviewed and **approved** in the stable local review environm
 | --- | --- |
 | Tag | `ri-local-design-approved-2026-12-01` |
 | Commit | `5218a08` (`Formal local RI design approval baseline (2026-12-01).`) |
-| Supplementary checkpoint (RI-DS-029 Scenario only) | Tag `ri-scenario-ds029-approved-2026-12-01` — see table below after commit |
+| Supplementary checkpoint (RI-DS-029 Scenario only) | Tag `ri-scenario-ds029-approved-2026-12-01` @ `7834995` |
 | Prior concept dashboard tag | `ri-concept1-design-approved-2026-12-01` @ `180bcd9` |
 
 ### RI-DS-029 — closed

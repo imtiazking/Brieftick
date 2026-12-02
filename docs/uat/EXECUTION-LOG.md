@@ -10,7 +10,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Approval | Product owner formal sign-off **2 Dec 2026** |
 | Register | `docs/uat/RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md` (RI-DS-029 row) |
 | Baseline preserved | `5218a08` / `ri-local-design-approved-2026-12-01` unchanged |
-| Supplementary | Local commit + tag `ri-scenario-ds029-approved-2026-12-01` |
+| Supplementary | Commit `7834995`; tag `ri-scenario-ds029-approved-2026-12-01` |
 | Deploy / push | **None** |
 
 ## 2026-12-01 — Formal local design approval (baseline tag)
