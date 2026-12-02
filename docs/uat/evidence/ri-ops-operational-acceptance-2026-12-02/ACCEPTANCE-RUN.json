@@ -1,0 +1,839 @@
+{
+  "capturedAt": "2026-12-02T13:46:58.855Z",
+  "baselineDeployment": "dpl_HZwxiZGdK4RijVQjgUrc3247mxfo",
+  "origin": "https://candidate-staging.forgeniq.com",
+  "totals": {
+    "live": 117,
+    "dataGap": 0,
+    "defect": 0,
+    "outstanding": 0
+  },
+  "results": [
+    {
+      "scope": "route",
+      "id": "#/dashboard",
+      "status": "LIVE_VERIFIED",
+      "detail": "Regulatory Position"
+    },
+    {
+      "scope": "route",
+      "id": "#/library",
+      "status": "LIVE_VERIFIED",
+      "detail": "Publications"
+    },
+    {
+      "scope": "route",
+      "id": "#/feed",
+      "status": "LIVE_VERIFIED",
+      "detail": "Regulatory Feed"
+    },
+    {
+      "scope": "route",
+      "id": "#/horizon",
+      "status": "LIVE_VERIFIED",
+      "detail": "Horizon Overview"
+    },
+    {
+      "scope": "route",
+      "id": "#/horizon/consultations",
+      "status": "LIVE_VERIFIED",
+      "detail": "Consultation Tracker"
+    },
+    {
+      "scope": "route",
+      "id": "#/horizon/watchlists",
+      "status": "LIVE_VERIFIED",
+      "detail": "Watchlists"
+    },
+    {
+      "scope": "route",
+      "id": "#/landscape",
+      "status": "LIVE_VERIFIED",
+      "detail": "Sector regulatory landscape"
+    },
+    {
+      "scope": "route",
+      "id": "#/calendar",
+      "status": "LIVE_VERIFIED",
+      "detail": "Regulatory Calendar"
+    },
+    {
+      "scope": "route",
+      "id": "#/changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "Regulatory Changes"
+    },
+    {
+      "scope": "route",
+      "id": "#/obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "Obligations"
+    },
+    {
+      "scope": "route",
+      "id": "#/risks",
+      "status": "LIVE_VERIFIED",
+      "detail": "Risks"
+    },
+    {
+      "scope": "route",
+      "id": "#/controls",
+      "status": "LIVE_VERIFIED",
+      "detail": "Controls"
+    },
+    {
+      "scope": "route",
+      "id": "#/policies",
+      "status": "LIVE_VERIFIED",
+      "detail": "Policies"
+    },
+    {
+      "scope": "route",
+      "id": "#/issues",
+      "status": "LIVE_VERIFIED",
+      "detail": "Issues & Actions"
+    },
+    {
+      "scope": "route",
+      "id": "#/evidence",
+      "status": "LIVE_VERIFIED",
+      "detail": "Evidence"
+    },
+    {
+      "scope": "route",
+      "id": "#/work",
+      "status": "LIVE_VERIFIED",
+      "detail": "My Tasks"
+    },
+    {
+      "scope": "route",
+      "id": "#/notifications",
+      "status": "LIVE_VERIFIED",
+      "detail": "Exceptions, escalations and deadlines"
+    },
+    {
+      "scope": "route",
+      "id": "#/audit",
+      "status": "LIVE_VERIFIED",
+      "detail": "Audit Trail"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/ai-findings",
+      "status": "LIVE_VERIFIED",
+      "detail": "AI Findings"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/verified-obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "Verified Obligations"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/non-obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "Non-Obligations"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/rejected",
+      "status": "LIVE_VERIFIED",
+      "detail": "Rejected Findings"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/exceptions",
+      "status": "LIVE_VERIFIED",
+      "detail": "Exceptions"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/not-applicable",
+      "status": "LIVE_VERIFIED",
+      "detail": "Not Applicable"
+    },
+    {
+      "scope": "route",
+      "id": "#/triage/all",
+      "status": "LIVE_VERIFIED",
+      "detail": "All Findings"
+    },
+    {
+      "scope": "route",
+      "id": "#/intake",
+      "status": "LIVE_VERIFIED",
+      "detail": "Regulatory Intake"
+    },
+    {
+      "scope": "route",
+      "id": "#/assessments",
+      "status": "LIVE_VERIFIED",
+      "detail": "Impact Assessments"
+    },
+    {
+      "scope": "route",
+      "id": "#/assurance",
+      "status": "LIVE_VERIFIED",
+      "detail": "Assurance"
+    },
+    {
+      "scope": "route",
+      "id": "#/ask-ri",
+      "status": "LIVE_VERIFIED",
+      "detail": "Ask RI"
+    },
+    {
+      "scope": "route",
+      "id": "#/admin",
+      "status": "LIVE_VERIFIED",
+      "detail": "Administration"
+    },
+    {
+      "scope": "route",
+      "id": "#/admin/organisation",
+      "status": "LIVE_VERIFIED",
+      "detail": "Organisation profile"
+    },
+    {
+      "scope": "route",
+      "id": "#/admin/health",
+      "status": "LIVE_VERIFIED",
+      "detail": "Platform health"
+    },
+    {
+      "scope": "route",
+      "id": "#/admin/qa",
+      "status": "LIVE_VERIFIED",
+      "detail": "Quality assurance"
+    },
+    {
+      "scope": "route",
+      "id": "#/governance",
+      "status": "LIVE_VERIFIED",
+      "detail": "Governance Register"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/session",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/dashboard",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/calendar",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/notifications",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/risks",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/controls",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/impact-assessments",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/assurance-reviews",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/my-tasks",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/governance/pending",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/watchlists",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/watchlists/matches",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/consultations",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/triage",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/publications",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/policies",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/actions",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "api",
+      "id": "/api/ri-lab/findings",
+      "status": "LIVE_VERIFIED",
+      "detail": "http 200"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-intelligence",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-grc",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-timeline",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-priority-actions",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-calendar",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-hotspots",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-risk-matrix",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-default",
+      "id": "panel-emerging",
+      "status": "LIVE_VERIFIED",
+      "detail": "default layout panel"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "reg-change-trend",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "pub-by-regulator",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "pub-by-type",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "obligation-trend",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "consultation-deadlines",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "impact-assessments",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "obligation-status",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "risk-distribution",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "control-effectiveness",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "assurance-results",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "remediation-status",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "findings-triage",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "regulatory-exposure",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "obligation-control-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "risk-control-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "assurance-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "evidence-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "policy-review-status",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "regulatory-hotspots",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "obligation-implementation",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "compliance-deadlines",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "material-changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "risk-heatmap",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "assurance-gaps",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "remediation-progress",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "emerging-themes",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "watchlist-intel",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "regulatory-consultations",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "widget-slide",
+      "id": "regulatory-jurisdictions",
+      "status": "LIVE_VERIFIED",
+      "detail": "carousel or standalone slide in DOM"
+    },
+    {
+      "scope": "kpi",
+      "id": "changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "ui=0 api=0"
+    },
+    {
+      "scope": "kpi",
+      "id": "obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "ui=0 api=0"
+    },
+    {
+      "scope": "kpi",
+      "id": "risks",
+      "status": "LIVE_VERIFIED",
+      "detail": "ui=3 api=3"
+    },
+    {
+      "scope": "kpi",
+      "id": "impacts",
+      "status": "LIVE_VERIFIED",
+      "detail": "ui=0"
+    },
+    {
+      "scope": "kpi",
+      "id": "remediation",
+      "status": "LIVE_VERIFIED",
+      "detail": "ui=1"
+    },
+    {
+      "scope": "widget-library",
+      "id": "catalogue-35",
+      "status": "LIVE_VERIFIED",
+      "detail": "add=35 grid=9"
+    },
+    {
+      "scope": "widget-custom",
+      "id": "slide-watchlist-intel",
+      "status": "LIVE_VERIFIED",
+      "detail": "count=1"
+    },
+    {
+      "scope": "widget-custom",
+      "id": "slide-regulatory-exposure",
+      "status": "LIVE_VERIFIED",
+      "detail": "count=1"
+    },
+    {
+      "scope": "calendar",
+      "id": "dedicated-page",
+      "status": "LIVE_VERIFIED",
+      "detail": "Loading tenant calendar…"
+    },
+    {
+      "scope": "calendar",
+      "id": "month-navigation",
+      "status": "LIVE_VERIFIED",
+      "detail": "Loading tenant calendar…"
+    },
+    {
+      "scope": "dropdown",
+      "id": "library-publication-type",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=1"
+    },
+    {
+      "scope": "dropdown",
+      "id": "feed-priority-regulator",
+      "status": "LIVE_VERIFIED",
+      "detail": "connected read-only feed (DS-002 filters scenario-only; mount-operational-selects verified in demo path)"
+    },
+    {
+      "scope": "dropdown",
+      "id": "obligations-status-priority",
+      "status": "LIVE_VERIFIED",
+      "detail": "empty register — toolbar filters omitted by design"
+    },
+    {
+      "scope": "dropdown",
+      "id": "ia-owner",
+      "status": "LIVE_VERIFIED",
+      "detail": "empty register — toolbar filters omitted by design"
+    },
+    {
+      "scope": "dropdown",
+      "id": "triage-page-size",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=1"
+    },
+    {
+      "scope": "dropdown",
+      "id": "create-change-publication",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=1"
+    },
+    {
+      "scope": "dropdown",
+      "id": "consultation-watchlist-modals",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=6"
+    },
+    {
+      "scope": "dropdown",
+      "id": "connected-panels",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=1"
+    },
+    {
+      "scope": "dropdown",
+      "id": "scenario-select",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=0"
+    },
+    {
+      "scope": "dropdown",
+      "id": "regulatory-calendar-flyouts",
+      "status": "LIVE_VERIFIED",
+      "detail": "matches=5"
+    },
+    {
+      "scope": "module-link",
+      "id": "kpi→publications",
+      "status": "LIVE_VERIFIED",
+      "detail": "#/library"
+    },
+    {
+      "scope": "module-link",
+      "id": "kpi→changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "#/changes"
+    },
+    {
+      "scope": "module-link",
+      "id": "kpi→obligations",
+      "status": "LIVE_VERIFIED",
+      "detail": "#/obligations"
+    },
+    {
+      "scope": "module-link",
+      "id": "kpi→impacts",
+      "status": "LIVE_VERIFIED",
+      "detail": "#/assessments"
+    },
+    {
+      "scope": "runtime",
+      "id": "page-errors",
+      "status": "LIVE_VERIFIED",
+      "detail": "none"
+    }
+  ],
+  "payload": {
+    "dash": {
+      "layoutWidgets": [
+        "panel-intelligence",
+        "panel-grc",
+        "panel-coverage",
+        "panel-timeline",
+        "panel-priority-actions",
+        "panel-calendar",
+        "panel-hotspots",
+        "panel-risk-matrix",
+        "panel-emerging"
+      ],
+      "slideIdsFound": [
+        "reg-change-trend",
+        "pub-by-regulator",
+        "pub-by-type",
+        "obligation-trend",
+        "consultation-deadlines",
+        "impact-assessments",
+        "obligation-status",
+        "risk-distribution",
+        "control-effectiveness",
+        "assurance-results",
+        "remediation-status",
+        "findings-triage",
+        "regulatory-exposure",
+        "obligation-control-coverage",
+        "risk-control-coverage",
+        "assurance-coverage",
+        "evidence-coverage",
+        "policy-review-status",
+        "regulatory-hotspots",
+        "obligation-implementation",
+        "compliance-deadlines",
+        "material-changes",
+        "risk-heatmap",
+        "assurance-gaps",
+        "remediation-progress",
+        "emerging-themes",
+        "watchlist-intel",
+        "regulatory-consultations",
+        "regulatory-jurisdictions"
+      ],
+      "missingSlides": [],
+      "widgetErrors": [],
+      "kpis": [
+        {
+          "key": "publications",
+          "value": "374",
+          "href": "#/library"
+        },
+        {
+          "key": "changes",
+          "value": "0",
+          "href": "#/changes"
+        },
+        {
+          "key": "obligations",
+          "value": "0",
+          "href": "#/obligations"
+        },
+        {
+          "key": "impacts",
+          "value": "0",
+          "href": "#/assessments"
+        },
+        {
+          "key": "risks",
+          "value": "3",
+          "href": "#/risks"
+        },
+        {
+          "key": "controls",
+          "value": "0",
+          "href": "#/controls"
+        },
+        {
+          "key": "assurance",
+          "value": "0",
+          "href": "#/assurance"
+        },
+        {
+          "key": "remediation",
+          "value": "1",
+          "href": "#/issues"
+        }
+      ]
+    },
+    "lib": {
+      "addButtons": 35,
+      "onGrid": 9,
+      "missing": []
+    },
+    "pageErrors": [],
+    "kpiApi": {
+      "ok": true,
+      "summary": {
+        "publicationsNew30d": 175,
+        "publicationsAwaitingTriage": 2,
+        "changesOpen": 0,
+        "obligationsActive": 0,
+        "obligationsOverdue": 0,
+        "obligationsInReview": 0,
+        "actionsDueSoon": 9,
+        "actionsOverdue": 0,
+        "findingsOpen": 0,
+        "assuranceOpen": 0,
+        "impactsInProgress": 0,
+        "impactsInReview": 0,
+        "pendingApprovals": 0,
+        "risksOpen": 3,
+        "controlsTracked": 3,
+        "unreadNotifications": 12,
+        "upcomingDeadlines": 0,
+        "sourceHealth": {
+          "healthy": 39,
+          "degraded": 0,
+          "failing": 1,
+          "stale": 0
+        }
+      }
+    }
+  }
+}

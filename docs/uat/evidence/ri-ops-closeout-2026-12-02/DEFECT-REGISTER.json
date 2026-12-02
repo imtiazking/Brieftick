@@ -1,0 +1,37 @@
+{
+  "updatedAt": "2026-12-02T14:30:00.000Z",
+  "baselineDeployment": "dpl_HZwxiZGdK4RijVQjgUrc3247mxfo",
+  "open": [],
+  "closedThisTranche": [
+    {
+      "id": "CUST-001",
+      "severity": "low",
+      "title": "Collapsed widget library icon missing native title tooltip",
+      "resolution": "Added title attribute on .ri-dash-c1-lib__widget-icon in concept1-customize.js",
+      "hostedVerified": false,
+      "localVerified": true,
+      "pendingDeploy": true
+    },
+    {
+      "id": "DS002-obligations-mount",
+      "severity": "low",
+      "title": "Obligations DS-002 probe false negative (timing / empty register)",
+      "resolution": "rAF remount in renderShell; acceptance probes distinguish empty register and use ri-ds-select selectors",
+      "hostedVerified": true,
+      "localVerified": true,
+      "pendingDeploy": true
+    }
+  ],
+  "genuineDataGaps": [
+    {
+      "id": "widget-slide-obligation-status",
+      "widgetKey": "slide-obligation-status",
+      "note": "Honest unavailable messaging for zero / undated obligation breakdown"
+    },
+    {
+      "id": "widget-panel-grc",
+      "widgetKey": "panel-grc",
+      "note": "Honest unavailable slice of GRC panel where tenant metrics thin"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "baselineDeployment": "dpl_HZwxiZGdK4RijVQjgUrc3247mxfo",
+  "origin": "https://candidate-staging.forgeniq.com",
+  "generatedAt": "2026-12-02T14:30:00.000Z",
+  "closeoutEvidence": "docs/uat/evidence/ri-ops-closeout-2026-12-02",
+  "summary": {
+    "liveVerified": 117,
+    "genuineDataGaps": 2,
+    "confirmedDefects": 0,
+    "outstandingVerification": 0,
+    "routesOperational": 33,
+    "widgetsCatalogue": 35,
+    "widgetsLiveHosted": 33,
+    "ds002ProbesLive": 10,
+    "kpisVerified": 8,
+    "apiGetProbesLive": 20,
+    "apiBackendReuse": 46,
+    "authenticatedSmokeRuns3x": "60/60",
+    "customizeHosted": "26/27"
+  },
+  "confirmedDefects": [],
+  "locallyCorrected": [
+    {
+      "id": "CUST-001",
+      "note": "title tooltip on collapsed widget library icon"
+    },
+    {
+      "id": "DS002-renderShell-rAF",
+      "note": "mountOperationalSelects after bindViewHandlers in renderShell"
+    },
+    {
+      "id": "phase85h-unauth-nonblocking",
+      "note": "candidate-only unauth smoke advisory; auth smoke mandatory"
+    }
+  ],
+  "genuineDataGaps": [
+    {
+      "id": "widget-slide-obligation-status",
+      "note": "Honest unavailable obligation status chart"
+    },
+    {
+      "id": "widget-panel-grc",
+      "note": "Honest unavailable GRC panel slice"
+    },
+    {
+      "id": "obligation-trend-dates",
+      "note": "Tenant obligations without effective/due dates"
+    }
+  ]
+}

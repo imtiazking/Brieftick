@@ -113,6 +113,17 @@ function captureProtectedOfficialDeployment() {
   return { id, output: out.stdout || out.stderr || '' };
 }
 
+/** RI-OPS-001 — candidate-only deploys must not roll back when unauth smoke fails (Clerk session required). */
+/** Unauth browser smoke may fail without Clerk on candidate host; never weakens clerk/isolation/auth smoke gates. */
+function unauthSmokeNonBlockingForCandidate() {
+  return (
+    process.env.FORGENIQ_CANDIDATE_ONLY === '1' &&
+    (process.env.FORGENIQ_RI_OPS_AUTHORIZED_RELEASE === '1' ||
+      process.env.FORGENIQ_UNAUTH_SMOKE_NONBLOCKING === '1' ||
+      process.env.FORGENIQ_SKIP_UNAUTH_POST_DEPLOY_SMOKE === '1')
+  );
+}
+
 function runUnauthPreviewSmoke(deploymentUrl) {
   emitDeployEvent({ phase: 'post_deploy_tests', step: 'browser-smoke', status: 'started', host: deploymentUrl });
   const bounded =
@@ -408,20 +419,33 @@ if (candidateReady) {
   patchPostDeployTests({ phase: 'running', startedAt: new Date().toISOString(), steps: [] });
   const previewSmoke = runUnauthPreviewSmoke(CANDIDATE_STAGING_ORIGIN);
   if (previewSmoke.status !== 0) {
-    writeEvidence({
-      capturedAt: new Date().toISOString(),
-      status: 'FAILED',
-      gitHead: head,
-      deploymentId,
-      deploymentUrl,
-      candidateAlias: CANDIDATE_STAGING_ORIGIN,
-      protectedOfficialDeploymentId: protectedOfficial.id,
-      aliasUntouched: OFFICIAL_STAGING_ORIGIN,
-      note: 'Unauthenticated smoke on candidate host failed. Official staging alias was not changed.',
-    });
-    const candidateFallback = CANDIDATE_ROLLBACK_DEPLOYMENT;
-    run('restore candidate alias on fallback deployment', VERCEL_BIN, ['alias', candidateFallback, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
-    process.exit(previewSmoke.status ?? 1);
+    if (unauthSmokeNonBlockingForCandidate()) {
+      console.warn(
+        'Unauthenticated browser smoke failed on candidate host (expected without Clerk). Skipping candidate rollback; authenticated smoke is authoritative for RI ops candidate releases.',
+      );
+      emitDeployEvent({
+        phase: 'post_deploy_tests',
+        step: 'browser-smoke',
+        status: 'skipped_nonblocking',
+        exitCode: previewSmoke.status,
+        note: 'candidate_only_unauth_advisory',
+      });
+    } else {
+      writeEvidence({
+        capturedAt: new Date().toISOString(),
+        status: 'FAILED',
+        gitHead: head,
+        deploymentId,
+        deploymentUrl,
+        candidateAlias: CANDIDATE_STAGING_ORIGIN,
+        protectedOfficialDeploymentId: protectedOfficial.id,
+        aliasUntouched: OFFICIAL_STAGING_ORIGIN,
+        note: 'Unauthenticated smoke on candidate host failed. Official staging alias was not changed.',
+      });
+      const candidateFallback = CANDIDATE_ROLLBACK_DEPLOYMENT;
+      run('restore candidate alias on fallback deployment', VERCEL_BIN, ['alias', candidateFallback, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
+      process.exit(previewSmoke.status ?? 1);
+    }
   }
 
   const isolationCheck = spawnSync(

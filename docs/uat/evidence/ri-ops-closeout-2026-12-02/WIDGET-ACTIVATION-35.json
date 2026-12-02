@@ -1,0 +1,260 @@
+{
+  "capturedAt": "2026-12-02T13:49:32.013Z",
+  "origin": "https://candidate-staging.forgeniq.com",
+  "baselineDeployment": "dpl_HZwxiZGdK4RijVQjgUrc3247mxfo",
+  "note": "Hosted run reflects deployed bundle; CUST-001/DS-002 timing fixes verified locally until next deploy",
+  "totals": {
+    "live": 33,
+    "gap": 2,
+    "defect": 0,
+    "outstanding": 0
+  },
+  "widgets": [
+    {
+      "key": "slide-reg-change-trend",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":790}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-pub-by-regulator",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":612}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-pub-by-type",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":726}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-obligation-status",
+      "status": "GENUINE_DATA_GAP",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":true,\"hasContent\":true,\"textLen\":552}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-obligation-trend",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":339}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-consultation-deadlines",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":389}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-impact-assessments",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":374}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-regulatory-exposure",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":645}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-hotspots",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":852}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "slide-obligation-implementation",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":369}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-emerging",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":1304}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "slide-watchlist-intel",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":472}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-regulatory-jurisdictions",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":330}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-risk-matrix",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":760}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "slide-risk-distribution",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":277}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-control-effectiveness",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":300}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-assurance-results",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":350}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-assurance-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":309}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-assurance-gaps",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":304}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-remediation-status",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":249}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-remediation-progress",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":371}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-risk-control-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":323}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-obligation-control-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":384}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-evidence-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":332}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-policy-review-status",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":343}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-priority-actions",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":202}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "panel-notifications",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":false,\"textLen\":443}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-reviews-approvals",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":false,\"textLen\":178}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-timeline",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":1004}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "panel-calendar",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":2801}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "slide-compliance-deadlines",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":404}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "slide-material-changes",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":368}",
+      "onGrid": false,
+      "added": true
+    },
+    {
+      "key": "panel-intelligence",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":2166}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "panel-grc",
+      "status": "GENUINE_DATA_GAP",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":true,\"hasContent\":true,\"textLen\":1112}",
+      "onGrid": true,
+      "added": false
+    },
+    {
+      "key": "panel-coverage",
+      "status": "LIVE_VERIFIED",
+      "detail": "{\"found\":true,\"renderError\":false,\"honestUnavailable\":false,\"hasContent\":true,\"textLen\":1341}",
+      "onGrid": true,
+      "added": false
+    }
+  ],
+  "pageErrors": []
+}

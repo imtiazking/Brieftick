@@ -648,6 +648,7 @@ async function renderShell() {
   scrollToSourceHighlight();
   syncChromeScenarioSelect();
   requestAnimationFrame(() => {
+    mountOperationalSelects(document);
     syncShellChromeHeight();
     if (isConcept1DashboardRoute()) {
       document.dispatchEvent(new CustomEvent('ri-shell-rendered', { bubbles: false }));

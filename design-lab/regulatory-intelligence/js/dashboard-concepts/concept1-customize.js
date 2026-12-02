@@ -218,7 +218,7 @@ function renderLibraryCategories(layout) {
         const present = onDashboard.has(w.key) || (w.kind === 'panel' && panelOnce.has(w.key));
         const disabled = present || !canAddWidget(layout, w.key);
         return `<li class="ri-dash-c1-lib__widget${present ? ' ri-dash-c1-lib__widget--on' : ''}" data-c1-lib-widget="${esc(w.key)}">
-          <span class="ri-dash-c1-lib__widget-icon" tabindex="0" role="button" aria-label="${esc(w.label)}" aria-disabled="${disabled ? 'true' : 'false'}" data-c1-lib-tip="${esc(w.label)}" data-c1-lib-drag="${esc(w.key)}" draggable="${disabled ? 'false' : 'true'}">${catalogIcon(w)}</span>
+          <span class="ri-dash-c1-lib__widget-icon" tabindex="0" role="button" aria-label="${esc(w.label)}" title="${esc(w.label)}" aria-disabled="${disabled ? 'true' : 'false'}" data-c1-lib-tip="${esc(w.label)}" data-c1-lib-drag="${esc(w.key)}" draggable="${disabled ? 'false' : 'true'}">${catalogIcon(w)}</span>
           <span class="ri-dash-c1-lib__widget-copy">
             <span class="ri-dash-c1-lib__widget-name">${esc(w.label)}</span>
             <span class="ri-dash-c1-lib__widget-desc">${esc(w.desc)}</span>

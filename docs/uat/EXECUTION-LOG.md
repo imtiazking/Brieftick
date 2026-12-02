@@ -2,6 +2,28 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI ops integration closeout (local commit, no deploy)
+
+| Item | Outcome |
+|---|---|
+| CUST-001 | `title` on collapsed widget library icon (`concept1-customize.js`) |
+| DS-002 | rAF `mountOperationalSelects` in `renderShell`; 10/10 probes reconciled in acceptance script |
+| Widgets | Hosted activation **33 LIVE**, 2 genuine data gaps, 0 defects (`WIDGET-ACTIVATION-35.json`) |
+| Acceptance | `ri-ops-hosted-operational-acceptance.mjs` **117 LIVE**, 0 outstanding |
+| phase85h | Documented: unauth smoke advisory on candidate-only RI ops; auth smoke mandatory |
+| Evidence | `docs/uat/evidence/ri-ops-closeout-2026-12-02/`, updated consolidated register |
+| Deploy | **None** — batched for next authorised consolidated release |
+
+## 2026-12-02 — Operational acceptance on candidate baseline (dpl_HZwxi…)
+
+| Item | Outcome |
+|---|---|
+| Baseline | `dpl_HZwxiZGdK4RijVQjgUrc3247mxfo` — no new deploy |
+| Hosted | `ri-ops-hosted-operational-acceptance.mjs` — 111 LIVE, 0 defects in probe set |
+| Also | 3× auth smoke 20/20, customize 26/27, triage 7/7, calendar local 41/41 |
+| Register | `docs/uat/CONSOLIDATED-OPERATIONAL-ACCEPTANCE-REGISTER.md` |
+| Local only | `phase85h` unauth smoke non-blocking for RI ops candidate deploy |
+
 ## 2026-12-02 — RI-OPS-001 recovery deploy + hosted acceptance
 
 | Item | Outcome |
