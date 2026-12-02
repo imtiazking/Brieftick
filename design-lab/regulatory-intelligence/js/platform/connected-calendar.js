@@ -19,6 +19,11 @@ export const KIND_LABEL = {
   implementation: 'Obligation',
   assessment: 'Assessment due',
   action: 'Action due',
+  manual: 'Manual event',
+  note: 'Note',
+  reminder: 'Reminder',
+  enforcement: 'Enforcement',
+  watchlist: 'Watchlist alert',
 };
 
 function apiBase(state) {

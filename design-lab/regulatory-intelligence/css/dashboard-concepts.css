@@ -1821,11 +1821,6 @@ html:has(#c1-chrome-notifications) #chrome-notifications {
   color: var(--c1-gold);
   text-align: center;
 }
-.ri-dash-c1-cal__cell--selected {
-  border-color: var(--c1-gold);
-  background: rgba(245, 196, 81, 0.18);
-  color: var(--c1-text);
-}
 .ri-dash-c1-cal__detail {
   margin-top: 10px;
   font-size: 11px;
@@ -1845,6 +1840,9 @@ button.ri-dash-c1-cal__cell {
   cursor: pointer;
   background: transparent;
   padding: 0;
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 .ri-dash-c1-cal__grid {
   display: grid;
@@ -1872,17 +1870,127 @@ button.ri-dash-c1-cal__cell {
   font-style: normal;
   font-size: 11px;
 }
-.ri-dash-c1-cal__cell--today {
-  border-color: var(--c1-gold);
+.ri-dash-c1-cal__cell--today:not(.ri-dash-c1-cal__cell--selected) {
+  border-color: rgba(245, 196, 81, 0.55);
   color: var(--c1-text);
-  background: rgba(245, 196, 81, 0.1);
+  background: rgba(245, 196, 81, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.25);
 }
-.ri-dash-c1-cal__cell--event i {
+.ri-dash-c1-cal__cell--selected {
+  border-color: var(--c1-gold);
+  background: rgba(245, 196, 81, 0.22);
+  color: var(--c1-text);
+  box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.45);
+}
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone,
+.ri-dash-c1-cal__cell--event > i {
   position: absolute;
   bottom: 3px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
+  background: var(--c1-emerald);
+}
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--emerald,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--emerald { background: var(--c1-emerald); }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--orange,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--orange { background: #e08a3a; }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--blue,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--blue { background: #4a8fd4; }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--red,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--red { background: #d05a5a; }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--gold,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--gold { background: var(--c1-gold); }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--purple,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--purple { background: #9b7ed8; }
+.ri-dash-c1-cal__cell--event .ri-cal-item-tone.ri-cal-tone--muted,
+.ri-dash-c1-cal__cell--event > i.ri-cal-tone--muted { background: #6b7a88; }
+.ri-dash-c1-cal__cell--event .ri-cal-cell-count {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--c1-grey);
+}
+.ri-dash-c1-cal__subhead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+.ri-dash-c1-cal__open {
+  margin-left: auto;
+  font-size: 11px;
+}
+.ri-dash-c1-cal__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ri-dash-c1-cal__filter {
+  border: 1px solid rgba(52, 65, 77, 0.75);
+  background: rgba(8, 14, 22, 0.55);
+  color: var(--c1-muted);
+  border-radius: 999px;
+  font-size: 10px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.ri-dash-c1-cal__filter.is-active {
+  border-color: var(--c1-gold);
+  color: var(--c1-gold);
+}
+.ri-reg-cal-detail__head--add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+.ri-reg-cal-detail__head--add .ri-cal-detail-summary {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ri-cal-add-btn {
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  background: rgba(8, 14, 22, 0.65);
+  color: var(--c1-gold);
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.ri-cal-add-menu {
+  position: absolute;
+  z-index: 12090;
+  min-width: 148px;
+  display: none;
+}
+.ri-cal-add-menu.is-open {
+  display: block;
+}
+.ri-cal-detail-group__title {
+  margin: 10px 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c1-grey);
+}
+.ri-cal-date-role {
+  display: block;
+  font-size: 10px;
+  color: var(--c1-grey);
+  margin-top: 2px;
+}
+.ri-cal-item-tone {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
   background: var(--c1-emerald);
 }
 .ri-dash-c1-cal__events {
@@ -1974,7 +2082,7 @@ button.ri-dash-c1-cal__cell {
   cursor: pointer;
 }
 .ri-dash-c1-cal__cell--event {
-  cursor: default;
+  cursor: pointer;
   transition:
     background var(--c1-hover-dur) var(--c1-hover-ease),
     border-color var(--c1-hover-dur) var(--c1-hover-ease),

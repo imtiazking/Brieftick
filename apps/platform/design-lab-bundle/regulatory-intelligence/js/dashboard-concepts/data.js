@@ -32,6 +32,11 @@ function mapConnectedDashboardCalendar(state) {
     recordId: e.recordId,
     recordType: e.recordType,
     href: calendarEventHref(e),
+    regulator: e.regulator || e.regulatorAcronym || '',
+    status: e.status,
+    dataProvenance: e.dataProvenance,
+    eventSource: e.eventSource || 'derived',
+    dateKind: e.dateKind || e.date_kind,
   }));
   if (!events.length) {
     return {
@@ -109,9 +114,8 @@ export function buildDashboardExplorationModel() {
     ? buildConnectedCalendarModel(s, connected)
     : {
         available: true,
-        events: (s.calendarEvents || [])
-          .filter((e) => e.date >= '2026-10-01' && e.date <= '2026-11-30')
-          .slice(0, 8),
+        events: (s.calendarEvents || []).filter((e) => e?.date),
+        emptyReason: 'No dated events in the demonstration scenario window.',
       };
 
   const kpis = connected

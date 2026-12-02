@@ -1,4 +1,19 @@
 import { esc, formatDate } from '../components.js';
+import { isConnectedBackendActive } from '../platform/connected-mode.js';
+import { DEMO_TODAY } from '../workflow-helpers.js';
+import { getDemoManualCalendarEvents, bindManualCalendarActions, bindCalendarAddMenu } from '../platform/calendar-manual-events.js';
+import {
+  readPersistedCalendarSelection,
+  writePersistedCalendarSelection,
+  filterEventsByCategory,
+  enrichCalendarEvent,
+  renderGroupedDayDetail,
+  renderHoverPreviewList,
+  cellIndicatorHtml,
+  CALENDAR_DASHBOARD_FILTERS,
+} from '../calendar-intelligence-shared.js';
+
+const TOOLTIP_ID = 'ri-dash-c1-cal-tooltip';
 
 function ymParts(ym) {
   const [y, mo] = String(ym).slice(0, 7).split('-').map(Number);
@@ -14,44 +29,50 @@ function monthMeta(ym) {
   return { y, mo, daysInMonth, startDow, monthLabel };
 }
 
-function eventsForMonth(events, ym) {
-  const prefix = `${ym}-`;
-  return (events || []).filter((e) => String(e.date || '').startsWith(prefix));
+function ymFromIso(iso) {
+  return String(iso || '').slice(0, 7);
 }
 
-function eventsByDay(events) {
+function shiftYm(ym, delta) {
+  const { y, mo } = ymParts(ym);
+  const d = new Date(Date.UTC(y, mo - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function shiftYear(ym, deltaYears) {
+  const { y, mo } = ymParts(ym);
+  return `${y + deltaYears}-${String(mo).padStart(2, '0')}`;
+}
+
+function eventsForMonth(events, ym) {
+  return (events || []).filter((e) => String(e.date || '').startsWith(`${ym}-`));
+}
+
+function eventsForDay(events, iso) {
+  return (events || []).filter((e) => e.date === iso);
+}
+
+function eventsByDay(events, ym) {
   const byDay = new Map();
-  for (const e of events) {
+  for (const e of eventsForMonth(events, ym)) {
     const d = Number(String(e.date).slice(8, 10));
     if (!Number.isFinite(d)) continue;
     if (!byDay.has(d)) byDay.set(d, []);
-    byDay.get(d).push(e);
+    byDay.get(d).push(enrichCalendarEvent(e));
   }
   return byDay;
 }
 
-function renderCalendarDetail(selectedIso, dayEvents) {
-  if (!selectedIso) {
-    return `<div class="ri-dash-c1-cal__detail" data-c1-cal-detail role="status">Select a day to view regulatory events.</div>`;
+function resolveTodayIso(m) {
+  if (isConnectedBackendActive()) {
+    return new Date().toISOString().slice(0, 10);
   }
-  if (!dayEvents.length) {
-    return `<div class="ri-dash-c1-cal__detail" data-c1-cal-detail role="status">${esc(formatDate(selectedIso))} — no events in the current calendar window.</div>`;
-  }
-  const items = dayEvents
-    .map(
-      (e) =>
-        `<li><a href="${esc(typeof e.href === 'string' ? e.href : '#/calendar')}"><span class="ri-dash-c1-cal__kind">${esc(e.kind || 'Event')}</span> ${esc(e.title)}</a></li>`,
-    )
-    .join('');
-  return `<div class="ri-dash-c1-cal__detail" data-c1-cal-detail role="region" aria-label="Events on ${esc(formatDate(selectedIso))}">
-    <p class="ri-dash-c1-cal__detail-date">${esc(formatDate(selectedIso))}</p>
-    <ul class="ri-dash-c1-cal__events">${items}</ul>
-  </div>`;
+  return m.dataAsOfIso || DEMO_TODAY;
 }
 
 function renderCalendarGrid(ym, events, { todayIso, selectedIso }) {
   const { daysInMonth, startDow } = monthMeta(ym);
-  const byDay = eventsByDay(events);
+  const byDay = eventsByDay(events, ym);
   const head = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
     .map((d) => `<span class="ri-dash-c1-cal__dow">${d}</span>`)
     .join('');
@@ -65,149 +86,243 @@ function renderCalendarGrid(ym, events, { todayIso, selectedIso }) {
     const ev = byDay.get(d) || [];
     const has = ev.length > 0;
     const iso = `${ym}-${String(d).padStart(2, '0')}`;
-    const titles = ev.map((e) => esc(e.title)).join('; ');
     const classes = [
       'ri-dash-c1-cal__cell',
       todayDay === d ? 'ri-dash-c1-cal__cell--today' : '',
-      has ? 'ri-dash-c1-cal__cell--event' : '',
       selectedDay === d ? 'ri-dash-c1-cal__cell--selected' : '',
+      has ? 'ri-dash-c1-cal__cell--event' : '',
     ]
       .filter(Boolean)
       .join(' ');
+    const indicators = has ? cellIndicatorHtml(ev) : '';
     cells.push(
-      `<button type="button" class="${classes}" data-c1-cal-day="${iso}" aria-pressed="${selectedDay === d ? 'true' : 'false'}" title="${titles}"${has ? ` aria-label="${d}, ${ev.length} event(s)"` : ` aria-label="${d}"`}>
-        <em>${d}</em>${has ? `<i aria-hidden="true"></i>` : ''}
+      `<button type="button" class="${classes}" data-c1-cal-day="${iso}" aria-pressed="${selectedDay === d ? 'true' : 'false'}" aria-label="${esc(formatDate(iso))}${has ? `, ${ev.length} event(s)` : ''}">
+        <em>${d}</em>${indicators}
       </button>`,
     );
   }
   return `<div class="ri-dash-c1-cal__grid" data-c1-cal-grid>${head}${cells.join('')}</div>`;
 }
 
-function shiftYm(ym, delta) {
-  const { y, mo } = ymParts(ym);
-  const d = new Date(Date.UTC(y, mo - 1 + delta, 1));
-  const ny = d.getUTCFullYear();
-  const nm = String(d.getUTCMonth() + 1).padStart(2, '0');
-  return `${ny}-${nm}`;
+function renderFilterChips(active) {
+  return `<div class="ri-dash-c1-cal__filters" role="toolbar" aria-label="Calendar filters">
+    ${CALENDAR_DASHBOARD_FILTERS.map(
+      (f) =>
+        `<button type="button" class="ri-dash-c1-cal__filter${active === f.id ? ' is-active' : ''}" data-c1-cal-filter="${esc(f.id)}" aria-pressed="${active === f.id ? 'true' : 'false'}">${esc(f.label)}</button>`,
+    ).join('')}
+  </div>`;
 }
 
 /** Embed serialised calendar events beside the widget for hydration after workspace repaints. */
 export function embedConcept1CalendarPayload(events) {
-  if (!events?.length) return '';
-  return `<script type="application/json" data-c1-cal-payload>${JSON.stringify(events)}</script>`;
+  return `<script type="application/json" data-c1-cal-payload>${JSON.stringify(events || [])}</script>`;
 }
 
 export function renderConcept1MonthCalendar(m) {
-  const refIso = m.dataAsOfIso || new Date().toISOString().slice(0, 10);
-  const ym = refIso.slice(0, 7);
-  const events = m.calendar?.available ? m.calendar.events || [] : [];
-  const monthEvents = eventsForMonth(events, ym);
+  const todayIso = resolveTodayIso(m);
+  const selectedIso = readPersistedCalendarSelection(todayIso);
+  const ym = ymFromIso(selectedIso) || ymFromIso(todayIso);
+  const operational = !!(m.operational || m.suppressDemo);
+  const demo = !isConnectedBackendActive();
+  let events = m.calendar?.available ? (m.calendar.events || []).map(enrichCalendarEvent) : [];
+  if (demo && m.calendar?.available) {
+    events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+  }
   const { monthLabel } = monthMeta(ym);
-  const selectedIso = refIso;
-  const dayEvents = events.filter((e) => e.date === selectedIso);
+  const dayEvents = eventsForDay(events, selectedIso);
 
   const unavailable = !m.calendar?.available
     ? `<p class="ri-dash-c1-demo-tag">${esc(
-        m.operational || m.suppressDemo
+        operational
           ? m.calendar?.reason ||
               'Tenant calendar data loads after an authorised connected session. No fabricated deadline events.'
           : `Demonstration layout only — ${m.calendar?.reason || 'calendar unavailable on this dashboard in connected mode'}. No fabricated deadline events.`,
       )}</p>`
     : '';
 
-  const empty = m.calendar?.available && !events.length
-    ? `<p class="ri-dash-c1-demo-tag">${esc(m.calendar.emptyReason || 'No events in the current calendar window.')}</p>`
-    : '';
-
   const payload = m.calendar?.available ? embedConcept1CalendarPayload(events) : '';
 
-  return `${payload}<div class="ri-dash-c1-cal" data-c1-cal-root role="application" aria-label="Regulatory calendar ${esc(monthLabel)}" data-c1-cal-ym="${esc(ym)}" data-c1-cal-selected="${esc(selectedIso)}" data-c1-cal-today="${esc(refIso)}">
+  return `${payload}<div class="ri-dash-c1-cal" data-c1-cal-root role="application" aria-label="Regulatory calendar ${esc(monthLabel)}" data-c1-cal-ym="${esc(ym)}" data-c1-cal-selected="${esc(selectedIso)}" data-c1-cal-today="${esc(todayIso)}" data-c1-cal-filter="ALL" data-c1-cal-demo="${demo ? '1' : '0'}">
     <div class="ri-dash-c1-cal__head">
       <button type="button" class="ri-dash-c1-cal__nav" data-c1-cal-prev aria-label="Previous month">‹</button>
       <p class="ri-dash-c1-cal__month ri-dash-c1-serif" data-c1-cal-month-label>${esc(monthLabel)}</p>
       <button type="button" class="ri-dash-c1-cal__nav" data-c1-cal-next aria-label="Next month">›</button>
     </div>
-    ${renderCalendarGrid(ym, monthEvents, { todayIso: refIso, selectedIso })}
-    ${renderCalendarDetail(selectedIso, dayEvents)}
-    ${empty}
+    <div class="ri-dash-c1-cal__subhead">
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary ri-dash-c1-cal__today" data-c1-cal-today>Today</button>
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-c1-cal-year-prev aria-label="Previous year">«</button>
+      <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-c1-cal-year-next aria-label="Next year">»</button>
+      <a class="ri-ds-link ri-dash-c1-cal__open" href="#/calendar">Full calendar</a>
+    </div>
+    ${renderFilterChips('ALL')}
+    ${renderCalendarGrid(ym, events, { todayIso, selectedIso })}
+    ${renderGroupedDayDetail(selectedIso, dayEvents, { demo, compact: true })}
     ${unavailable}
   </div>`;
+}
+
+function readCalendarEventsFromRoot(root) {
+  try {
+    const script =
+      root.previousElementSibling?.matches?.('[data-c1-cal-payload]')
+        ? root.previousElementSibling
+        : root.parentElement?.querySelector('[data-c1-cal-payload]');
+    const raw = script?.textContent;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(enrichCalendarEvent) : [];
+  } catch {
+    return [];
+  }
 }
 
 function repaintCalendarRoot(root, events) {
   const ym = root.dataset.c1CalYm || new Date().toISOString().slice(0, 7);
   const selectedIso = root.dataset.c1CalSelected || '';
   const todayIso = root.dataset.c1CalToday || '';
-  const monthEvents = eventsForMonth(events, ym);
+  const filter = root.dataset.c1CalFilter || 'ALL';
+  const filtered = filterEventsByCategory(events, filter);
   const { monthLabel } = monthMeta(ym);
-  const monthLabelEl = root.querySelector('[data-c1-cal-month-label]');
-  if (monthLabelEl) monthLabelEl.textContent = monthLabel;
-  const gridHost = root.querySelector('[data-c1-cal-grid]')?.parentElement || root;
+  root.querySelector('[data-c1-cal-month-label]')?.replaceChildren(document.createTextNode(monthLabel));
   const oldGrid = root.querySelector('[data-c1-cal-grid]');
   if (oldGrid) {
-    oldGrid.outerHTML = renderCalendarGrid(ym, monthEvents, { todayIso, selectedIso });
+    oldGrid.outerHTML = renderCalendarGrid(ym, filtered, { todayIso, selectedIso });
   }
-  const dayEvents = selectedIso ? events.filter((e) => e.date === selectedIso) : [];
+  const dayEvents = selectedIso ? eventsForDay(filtered, selectedIso) : [];
+  const demo = root.dataset.c1CalDemo === '1';
   const detail = root.querySelector('[data-c1-cal-detail]');
-  if (detail) {
-    detail.outerHTML = renderCalendarDetail(selectedIso, dayEvents);
-  } else {
-    gridHost.insertAdjacentHTML('beforeend', renderCalendarDetail(selectedIso, dayEvents));
-  }
+  const detailHtml = renderGroupedDayDetail(selectedIso, dayEvents, { demo, compact: true });
+  if (detail) detail.outerHTML = detailHtml;
+  else root.insertAdjacentHTML('beforeend', detailHtml);
 }
 
-function readCalendarEventsFromRoot(root) {
-  try {
-    const prev = root.previousElementSibling;
-    const script = prev?.matches?.('[data-c1-cal-payload]')
-      ? prev
-      : root.parentElement?.querySelector('[data-c1-cal-payload]');
-    const raw = script?.textContent;
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+function ensureDashCalTooltip() {
+  let tip = document.getElementById(TOOLTIP_ID);
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = TOOLTIP_ID;
+    tip.className = 'ri-reg-cal-tooltip ri-dash-c1-panel';
+    tip.hidden = true;
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
   }
+  return tip;
+}
+
+function positionTooltip(tip, rect) {
+  const pad = 8;
+  const top = Math.max(pad, rect.bottom + pad + window.scrollY);
+  let left = rect.left + window.scrollX;
+  if (left + 280 > window.innerWidth) left = window.innerWidth - 288;
+  tip.style.top = `${top}px`;
+  tip.style.left = `${left}px`;
+}
+
+function hideDashCalTooltip() {
+  const tip = document.getElementById(TOOLTIP_ID);
+  if (tip) tip.hidden = true;
 }
 
 export function hydrateConcept1DashboardCalendar(doc = document) {
   doc.querySelectorAll('[data-c1-cal-root]').forEach((root) => {
     if (root.dataset.c1CalBound === '1') return;
     root.dataset.c1CalBound = '1';
-    const payloadHost = root.parentElement || root;
-    const events = readCalendarEventsFromRoot(payloadHost);
+    let events = readCalendarEventsFromRoot(root);
+    if (root.dataset.c1CalDemo === '1') {
+      events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+    }
 
-    const setSelected = (iso) => {
-      root.dataset.c1CalSelected = iso || '';
+    const reloadEvents = () => {
+      events = readCalendarEventsFromRoot(root);
+      if (root.dataset.c1CalDemo === '1') {
+        events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+      }
       repaintCalendarRoot(root, events);
     };
 
+    bindManualCalendarActions(root, { getEvents: () => events, reload: reloadEvents });
+    bindCalendarAddMenu(root, {
+      getSelectedDate: () => root.dataset.c1CalSelected,
+      onSaved: reloadEvents,
+    });
+
+    const setSelected = (iso) => {
+      root.dataset.c1CalSelected = iso || '';
+      writePersistedCalendarSelection(iso);
+      repaintCalendarRoot(root, events);
+    };
+
+    const gridHost = root;
+    if (!gridHost.dataset.c1CalGridBound) {
+      gridHost.dataset.c1CalGridBound = '1';
+      gridHost.addEventListener('click', (ev) => {
+        const dayBtn = ev.target.closest('[data-c1-cal-day]');
+        if (!dayBtn || !root.contains(dayBtn)) return;
+        setSelected(dayBtn.getAttribute('data-c1-cal-day'));
+      });
+    }
+
     root.addEventListener('click', (ev) => {
-      const prev = ev.target.closest('[data-c1-cal-prev]');
-      const next = ev.target.closest('[data-c1-cal-next]');
-      const dayBtn = ev.target.closest('[data-c1-cal-day]');
-      if (prev) {
+      if (ev.target.closest('[data-c1-cal-prev]')) {
         root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, -1);
         repaintCalendarRoot(root, events);
         return;
       }
-      if (next) {
+      if (ev.target.closest('[data-c1-cal-next]')) {
         root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, 1);
         repaintCalendarRoot(root, events);
         return;
       }
-      if (dayBtn) {
-        const iso = dayBtn.getAttribute('data-c1-cal-day');
-        setSelected(iso);
+      if (ev.target.closest('[data-c1-cal-year-prev]')) {
+        root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, -1);
+        repaintCalendarRoot(root, events);
+        return;
+      }
+      if (ev.target.closest('[data-c1-cal-year-next]')) {
+        root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, 1);
+        repaintCalendarRoot(root, events);
+        return;
+      }
+      if (ev.target.closest('[data-c1-cal-today]')) {
+        const today = root.dataset.c1CalToday;
+        root.dataset.c1CalYm = ymFromIso(today);
+        setSelected(today);
+        return;
+      }
+      const chip = ev.target.closest('[data-c1-cal-filter]');
+      if (chip && root.contains(chip)) {
+        const id = chip.getAttribute('data-c1-cal-filter') || 'ALL';
+        root.dataset.c1CalFilter = id;
+        root.querySelectorAll('[data-c1-cal-filter]').forEach((b) => {
+          const on = b === chip;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        repaintCalendarRoot(root, events);
       }
     });
 
-    root.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
-      const step = ev.key === 'ArrowLeft' ? -1 : 1;
-      root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, step);
-      repaintCalendarRoot(root, events);
+    let hoverTimer = null;
+    root.addEventListener('pointerover', (ev) => {
+      const dayBtn = ev.target.closest('[data-c1-cal-day]');
+      if (!dayBtn || !root.contains(dayBtn)) return;
+      if (hoverTimer) clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        const tip = ensureDashCalTooltip();
+        const iso = dayBtn.getAttribute('data-c1-cal-day') || '';
+        const filter = root.dataset.c1CalFilter || 'ALL';
+        const dayEvents = eventsForDay(filterEventsByCategory(events, filter), iso);
+        tip.innerHTML = `<p class="ri-dash-c1-serif">${esc(formatDate(iso))}</p>${renderHoverPreviewList(dayEvents)}`;
+        tip.hidden = false;
+        positionTooltip(tip, dayBtn.getBoundingClientRect());
+      }, 260);
     });
+    root.addEventListener('pointerout', (ev) => {
+      const dayBtn = ev.target.closest('[data-c1-cal-day]');
+      if (!dayBtn) return;
+      if (hoverTimer) clearTimeout(hoverTimer);
+      hideDashCalTooltip();
+    });
+    root.addEventListener('mouseleave', () => hideDashCalTooltip());
   });
 }

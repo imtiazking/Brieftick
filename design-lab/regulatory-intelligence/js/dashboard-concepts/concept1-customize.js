@@ -645,8 +645,13 @@ function initCustomize() {
     /* header chrome is non-blocking */
   }
   restoreEditSessionIfNeeded();
-  if (!root.querySelector('[data-c1-grid]')) paintWorkspace();
-  else mountConcept1Masonry(root.querySelector('[data-c1-grid]'));
+  if (!root.querySelector('[data-c1-grid]')) {
+    paintWorkspace();
+  } else {
+    mountConcept1Masonry(root.querySelector('[data-c1-grid]'));
+    initConcept1Carousels();
+    hydrateConcept1DashboardCalendar(root);
+  }
 }
 
 let obsStarted = false;

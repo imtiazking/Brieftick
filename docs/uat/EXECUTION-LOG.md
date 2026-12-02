@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — WDG-DEF-001–018 candidate deploy (pre-deploy gate + 35 widgets)
+
+| Item | Outcome |
+|---|---|
+| Commit | `f68d5c0` — 010–018 corrections, compliance `actionsDueSoon` bucket, themes/jurisdiction |
+| Candidate | `dpl_4NPncT9DAgB8T1aN1hzoGgGP2ZZB` → **https://candidate-staging.forgeniq.com** |
+| Official | unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Pre-deploy | `wdg-def-35-widget-acceptance` PASS; jurisdiction impact doc; no backend change |
+| Post-deploy | `POST-DEPLOY-WIDGET-VERIFY.json` PASS; `WDG-DEF-001-018-CANDIDATE-ACCEPTANCE.json` |
+
 ## 2026-12-02 — WDG-DEF dashboard widgets (9) — investigation + local fixes
 
 | Item | Outcome |
@@ -10,6 +20,23 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Finding | 5 integration/aggregation defects; 4 genuine zeros; 1 matrix data gap |
 | Fix | Zero states, `cat.policies`/`cat.evidence`, obligationIds linkage, watchlist hotspots, risk severity fallback |
 | Deploy | **None** — local bundle sync only |
+
+## 2026-12-02 — WDG-DEF-010–018 (local)
+
+| Item | Outcome |
+|---|---|
+| Scope | Hotspots/emerging/jurisdictions/consultations/obligations/exposure/deadlines/watchlist |
+| Evidence | `WDG-DEF-010-018-CONSOLIDATED-REPORT.md` |
+| Deploy | **None** |
+
+## 2026-12-02 — WDG-DEF candidate deploy (widget tranche)
+
+| Item | Outcome |
+|---|---|
+| Commit | `7f809fa` — nine widget connected-data integration |
+| Candidate | `dpl_3i5iPZqtkDyqUFeSvaqRx2EtsuxH` → **https://candidate-staging.forgeniq.com** |
+| Official | unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Verify | `POST-DEPLOY-WIDGET-VERIFY.json` PASS (9 widgets, risk panel heading) |
 
 ## 2026-12-02 — WDG-DEF correction checkpoint (5 items)
 
@@ -1863,3 +1890,16 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 - Reproduced on candidate: gap only at 100% document scroll (`gapBottom�78px`). Sticky sidebar bottom was clamped to `.ri-layout` bottom while the staging environment banner (`margin-top: 40px` + banner) sat below the layout in the document.
 - Fix: Concept 1 sidebar `position: fixed; top: chrome; bottom: 0` with `padding-left: var(--ri-sidebar-w)` on `.ri-layout` to reserve width. Glass unchanged.
 - Hosted persona B: scroll 0/25/50/75/100% all `gapBottom: 0`, `sideTop: 65`. Commit 03d80d2. Candidate `dpl_DKAybDQrKnfDStzpJ6xQ1aX19cZw`. Fallback `dpl_woJLN6oWHER4dvBAqBXkKeFyERuZ`. Official unchanged.
+
+## 2026-12-02 — Publications by type KPI + business copy (35 widgets)
+
+- Scope: display-only type labels, doughnut top-five + Other reconciled to catalogue total; removed developer-facing footnotes across all 35 widgets; no backend/DB/MI changes.
+- Commit: `8dba688` on `feature/ri-classification-triage` (pushed).
+- Candidate-only deploy: `https://candidate-staging.forgeniq.com` → `dpl_ChUm3gWAe8UiAUX4nJJRm9CjHpPr` (build `8dba688`). Official staging unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E` @ `staging-app.forgeniq.com`.
+- Gates: authenticated smoke 20/20 PASS on candidate; `wdg-def-35-widget-acceptance.mjs` PASS. Hosted publications reconcile: catalogue KPI **374** = doughnut total **374**, rounded slice % sum **100** (drift 0); evidence `docs/uat/evidence/wdg-def-dashboard-2026-12-02/HOSTED-PUBLICATIONS-BY-TYPE-KPI-VERIFY.json`.
+
+## 2026-12-02 — Regulatory Calendar enhancement (local / port 3001)
+
+- Scope: shared `calendar-intelligence-shared.js`; interactive dashboard calendar (selection, Today, year step, filters, hover, grouped detail, + Add); `#/calendar` parity; recovered `calendar-manual-events.js` from `b68e70d` (notes/events/reminders; demo session store). No deploy, push, remote migration, or staging promotion.
+- Persistence: tenant manual CRUD APIs remain reverted at HEAD — connected create surfaces migration requirement; demo uses `sessionStorage` only.
+- Local review: `http://127.0.0.1:3001/design-lab/regulatory-intelligence/index.html#/dashboard` and `#/calendar`. Report `docs/uat/evidence/ri-cal-enhancement-2026-12-02/REGULATORY-CALENDAR-ENHANCEMENT-REPORT.md`. Regression `concept1-calendar-enhancement-regression.mjs` PASS after `sync:design-lab`.

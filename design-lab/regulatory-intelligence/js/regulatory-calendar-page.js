@@ -32,26 +32,39 @@ import {
   eventMatchesRegulatorFilter,
   JURISDICTION_ALL,
 } from './regulatory-calendar-catalogue.js';
+import {
+  bindManualCalendarActions,
+  getDemoManualCalendarEvents,
+  openManualCalendarDialog,
+  bindCalendarAddMenu,
+} from './platform/calendar-manual-events.js';
+import {
+  CALENDAR_CATEGORY_FILTERS,
+  readPersistedCalendarSelection,
+  writePersistedCalendarSelection,
+  renderGroupedDayDetail,
+  enrichCalendarEvent,
+  cellIndicatorHtml,
+  calendarFilterIdForEvent,
+} from './calendar-intelligence-shared.js';
 
-const CATEGORY_FILTERS = [
-  { id: 'ALL', label: 'All' },
-  { id: 'publication', label: 'Publications' },
-  { id: 'consultation', label: 'Consultations' },
-  { id: 'effective', label: 'Effective dates' },
-  { id: 'obligation', label: 'Obligations' },
-  { id: 'assessment', label: 'Assessments' },
-  { id: 'action', label: 'Actions' },
-  { id: 'policy', label: 'Policy reviews' },
-];
+const CATEGORY_FILTERS = CALENDAR_CATEGORY_FILTERS;
 
 const KIND_TO_CATEGORY = {
   publication: 'publication',
   consultation: 'consultation',
   effective: 'effective',
-  implementation: 'obligation',
-  assessment: 'assessment',
-  action: 'action',
-  policy: 'policy',
+  implementation: 'deadline',
+  assessment: 'internal',
+  action: 'deadline',
+  policy: 'change',
+  enforcement: 'enforcement',
+  watchlist: 'watchlist',
+  manual: 'manual',
+  note: 'note',
+  reminder: 'reminder',
+  news: 'news',
+  change: 'change',
 };
 
 const DEFAULT_WINDOW = 365;
@@ -101,26 +114,14 @@ function calendarSelectFlyout(root) {
   calSelectFlyoutByRoot.set(root, fly);
   return fly;
 }
-const SELECTED_ISO_KEY = 'ri-reg-cal-selected-iso';
-
 const pageStore = new WeakMap();
 
 function readPersistedSelected(fallback = '') {
-  try {
-    const v = sessionStorage.getItem(SELECTED_ISO_KEY);
-    return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : fallback;
-  } catch {
-    return fallback;
-  }
+  return readPersistedCalendarSelection(fallback);
 }
 
 function writePersistedSelected(iso) {
-  if (!iso) return;
-  try {
-    sessionStorage.setItem(SELECTED_ISO_KEY, iso);
-  } catch {
-    /* ignore */
-  }
+  writePersistedCalendarSelection(iso);
 }
 const TOOLTIP_ID = 'ri-reg-cal-tooltip';
 const HOVER_DELAY_MS = 280;
@@ -266,20 +267,24 @@ function normalizeDemoEvents(state) {
 }
 
 function normalizeConnectedEvents(events) {
-  return (events || []).map((e) => ({
-    ...e,
-    href: calendarEventHref(e),
-    kindLabel: kindLabel(e.kind),
-    regulator: e.regulator || e.regulatorAcronym || e.regulatorKey || e.acronym || '',
-  }));
+  return (events || []).map((e) =>
+    enrichCalendarEvent({
+      ...e,
+      href: calendarEventHref(e),
+      kindLabel: kindLabel(e.kind),
+      regulator: e.regulator || e.regulatorAcronym || e.regulatorKey || e.acronym || '',
+      eventSource: e.eventSource || (String(e.id || '').startsWith('CAL-M-') ? 'manual' : 'derived'),
+      editable: e.editable ?? e.eventSource === 'manual',
+    }),
+  );
 }
 
 function filterEvents(events, { regulator = '', category = 'ALL', catalogue = [] } = {}) {
   return events.filter((e) => {
     if (regulator && !eventMatchesRegulatorFilter(e, regulator, catalogue)) return false;
     if (category === 'ALL') return true;
-    const cat = KIND_TO_CATEGORY[e.kind] || e.kind;
-    return cat === category;
+    const cat = calendarFilterIdForEvent(e);
+    return cat === category || (KIND_TO_CATEGORY[e.kind] || e.kind) === category;
   });
 }
 
@@ -353,9 +358,10 @@ function buildMonthGrid(ym, todayIso, selectedIso, events) {
     ]
       .filter(Boolean)
       .join(' ');
+    const indicators = has ? cellIndicatorHtml(ev) : '';
     cells.push(
       `<button type="button" class="${cls}" data-ri-reg-cal-day="${dayIso}" aria-label="${esc(formatDate(dayIso))}" aria-pressed="${isSelected ? 'true' : 'false'}"${isToday ? ' aria-current="date"' : ''}>
-        <em>${d}</em>${has ? '<i aria-hidden="true"></i>' : ''}
+        <em>${d}</em>${indicators}
       </button>`,
     );
   }
@@ -437,28 +443,7 @@ function eventYearsFromEvents(events) {
 }
 
 function renderDayDetail(selectedIso, events, { demo }) {
-  if (!selectedIso) {
-    return calEmpty('Select a date', 'Choose a day on the calendar to see regulatory events.');
-  }
-  const dayEvents = eventsForDay(events, selectedIso);
-  if (!dayEvents.length) {
-    return calEmpty(formatDate(selectedIso), 'No regulatory events scheduled for this date.');
-  }
-  const items = dayEvents
-    .map((e) => {
-      const uat = e.dataProvenance === 'uat_authorised' ? ` ${badge('Authorised UAT', 'info')}` : '';
-      const reg = e.regulator ? `<span class="ri-reg-cal-detail__reg">${esc(e.regulator)}</span>` : '';
-      const st = e.status ? `<span class="ri-dash-c1-muted"> · ${esc(String(e.status))}</span>` : '';
-      return `<li>
-        <a class="ri-ds-link ri-ds-link--title" href="${esc(e.href)}">${esc(e.title)}</a>
-        <span class="ri-reg-cal-detail__meta">${esc(e.kindLabel)}${st}${uat}${reg}</span>
-      </li>`;
-    })
-    .join('');
-  return `<div class="ri-reg-cal-detail">
-    <h3 class="ri-dash-c1-serif ri-reg-cal-detail__heading">${esc(formatDate(selectedIso))}</h3>
-    <ul class="ri-dash-c1-cal__events ri-reg-cal-detail__list">${items}</ul>
-  </div>`;
+  return renderGroupedDayDetail(selectedIso, eventsForDay(events, selectedIso), { demo, viewAllHref: '#/calendar' });
 }
 
 function renderListView(events, meta) {
@@ -1005,7 +990,6 @@ function selectCalendarDay(root, iso, anchorEl) {
   writeUiState(root, { selected: iso });
   syncMonthSelection(root);
   updateDetailPanel(root);
-  openDayPopover(root, iso, anchorEl);
 }
 
 function activateDayFromCell(root, dayEl) {
@@ -1013,6 +997,20 @@ function activateDayFromCell(root, dayEl) {
   const iso = dayEl.getAttribute('data-ri-reg-cal-day');
   if (!iso) return;
   selectCalendarDay(root, iso, dayEl);
+}
+
+function reloadDemoCalendar(root) {
+  const state = getState();
+  const base = normalizeDemoEvents(state).map(enrichCalendarEvent);
+  const manual = getDemoManualCalendarEvents().map(enrichCalendarEvent);
+  pageStore.set(root, {
+    events: [...base, ...manual],
+    meta: {
+      rangeText: `Demonstration events · ${base.length + manual.length} total (manual entries are session-only, clearly labelled)`,
+    },
+    todayIso: demoTodayIso(),
+  });
+  paint(root);
 }
 
 async function loadConnectedEvents(root) {
@@ -1048,6 +1046,24 @@ function bindControls(root) {
 
   mountCalSelects(root);
 
+  const ui0 = readUiState(root);
+  bindManualCalendarActions(root, {
+    getEvents: () => pageStore.get(root)?.events || [],
+    reload: () => (ui0.connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+  });
+  bindCalendarAddMenu(root, {
+    getSelectedDate: () => readUiState(root).selected,
+    onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+  });
+  root.querySelector('[data-ri-reg-cal-add-manual]')?.addEventListener('click', () => {
+    const ui = readUiState(root);
+    openManualCalendarDialog({
+      mode: 'create',
+      defaultDate: ui.selected || pageStore.get(root)?.todayIso || operationalTodayIso(),
+      onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+    });
+  });
+
   root.querySelector('[data-ri-reg-cal-prev]')?.addEventListener('click', () => {
     const ui = readUiState(root);
     const step = ui.view === 'year' ? 12 : 1;
@@ -1065,9 +1081,7 @@ function bindControls(root) {
     const todayIso = store?.todayIso || demoTodayIso();
     writeUiState(root, { ym: ymFromIso(todayIso), selected: todayIso });
     paint(root, { closePopover: false });
-    const cell = root.querySelector(`[data-ri-reg-cal-day="${todayIso}"]`);
-    if (cell) openDayPopover(root, todayIso, cell);
-    else updateDetailPanel(root);
+    updateDetailPanel(root);
   });
 
   root.querySelectorAll('[data-ri-reg-cal-view]').forEach((btn) => {
@@ -1092,9 +1106,7 @@ function bindControls(root) {
       if (!iso) return;
       writeUiState(root, { view: 'month', ym: ymFromIso(iso), selected: iso });
       paint(root, { closePopover: false });
-      const cell = root.querySelector(`[data-ri-reg-cal-day="${iso}"]`);
-      if (cell) openDayPopover(root, iso, cell);
-      else updateDetailPanel(root);
+      updateDetailPanel(root);
     }
   });
 
@@ -1189,6 +1201,7 @@ export function renderRegulatoryCalendarPage(state = getState(), { banners = '' 
         'data-ri-reg-cal-view',
       )}
       ${tplBtn('Today', { variant: 'secondary', attrs: 'type="button" data-ri-reg-cal-today' })}
+      ${tplBtn('Add event', { variant: 'primary', attrs: 'type="button" data-ri-reg-cal-add-manual' })}
       ${tplBtn(dsIcons.chevronLeft, { variant: 'secondary', attrs: 'type="button" aria-label="Previous month" data-ri-reg-cal-prev' })}
       ${tplBtn(dsIcons.chevronRight, { variant: 'secondary', attrs: 'type="button" aria-label="Next month" data-ri-reg-cal-next' })}
       ${month}
@@ -1198,6 +1211,12 @@ export function renderRegulatoryCalendarPage(state = getState(), { banners = '' 
       ${tplCalSelectHost('regulator')}
     `)}
     ${tplFilterChips(CATEGORY_FILTERS, 'ALL', 'data-ri-reg-cal-category')}
+    <p class="ri-cal-legend" aria-label="Category colours">
+      <span><i class="ri-cal-item-tone ri-cal-tone--emerald"></i> Publications</span>
+      <span><i class="ri-cal-item-tone ri-cal-tone--gold"></i> Deadlines</span>
+      <span><i class="ri-cal-item-tone ri-cal-tone--purple"></i> Manual</span>
+      <span><i class="ri-cal-item-tone ri-cal-tone--red"></i> Overdue</span>
+    </p>
     <p class="ri-dash-c1-muted ri-reg-cal-status" data-ri-reg-cal-status role="status">${esc(connected ? 'Loading tenant calendar…' : demoRange)}</p>
     </section>
   <div class="ri-reg-calendar-page__layout" data-ri-reg-cal-month-layout>
@@ -1225,14 +1244,7 @@ export function hydrateRegulatoryCalendarPage(doc = document) {
     const ui = readUiState(root);
     const firstBind = root.dataset.riRegCalBound !== '1';
     if (ui.demo) {
-      const events = normalizeDemoEvents(state);
-      pageStore.set(root, {
-        events,
-        meta: {
-          rangeText: `Demonstration events · ${events.length} in scenario · anchored to ${formatDate(DEMO_TODAY)}`,
-        },
-        todayIso: demoTodayIso(),
-      });
+      reloadDemoCalendar(root);
     }
     bindControls(root);
     if (ui.connected && firstBind) loadConnectedEvents(root);

@@ -1,0 +1,31 @@
+{
+  "verifiedAt": "2026-12-02T23:11:45.136Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "candidateDeploymentNote": "Check docs/eval STAGING-P3 — calendar tranche not in 226f08a deploy",
+  "pageErrors": [],
+  "bundleProbe": {
+    "ok": false,
+    "hasTodayControl": false,
+    "hasSharedModule": false,
+    "hasCalBound": false
+  },
+  "dashboard": {
+    "bound": false,
+    "hasEnhancements": false,
+    "selectionChanged": false,
+    "selectedClass": false,
+    "detailText": "02 Dec 2026\n\npublication Published: Good practice: identifying and supporting clients who are disengaged from an ongoing advi…\npublication Published: PS26/27: Simplifying the pensions and investment advice rules\npublication Published: Micro",
+    "monthNavWorked": false,
+    "todayMatches": true,
+    "addMenuTested": false,
+    "pass": false
+  },
+  "calendarPage": {
+    "selectionIso": "2026-12-13",
+    "selectionChanged": true,
+    "gold": true,
+    "detail": "13 Dec 2026\n\nNo regulatory events scheduled for this date.",
+    "pass": true
+  },
+  "pass": false
+}
