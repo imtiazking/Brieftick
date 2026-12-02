@@ -1,0 +1,417 @@
+{
+  "generatedAt": "2026-12-02T10:44:02.807Z",
+  "commitNote": "Local working tree — not deployed",
+  "metrics": {
+    "dashboardWidgetsCatalogued": 35,
+    "riLabApiRoutes": 66,
+    "operationalRoutesDocumented": 33
+  },
+  "widgets": [
+    {
+      "key": "slide-reg-change-trend",
+      "index": 1
+    },
+    {
+      "key": "slide-pub-by-regulator",
+      "index": 2
+    },
+    {
+      "key": "slide-pub-by-type",
+      "index": 3
+    },
+    {
+      "key": "slide-obligation-status",
+      "index": 4
+    },
+    {
+      "key": "slide-obligation-trend",
+      "index": 5
+    },
+    {
+      "key": "slide-consultation-deadlines",
+      "index": 6
+    },
+    {
+      "key": "slide-impact-assessments",
+      "index": 7
+    },
+    {
+      "key": "slide-regulatory-exposure",
+      "index": 8
+    },
+    {
+      "key": "panel-hotspots",
+      "index": 9
+    },
+    {
+      "key": "slide-obligation-implementation",
+      "index": 10
+    },
+    {
+      "key": "panel-emerging",
+      "index": 11
+    },
+    {
+      "key": "slide-watchlist-intel",
+      "index": 12
+    },
+    {
+      "key": "slide-regulatory-jurisdictions",
+      "index": 13
+    },
+    {
+      "key": "panel-risk-matrix",
+      "index": 14
+    },
+    {
+      "key": "slide-risk-distribution",
+      "index": 15
+    },
+    {
+      "key": "slide-control-effectiveness",
+      "index": 16
+    },
+    {
+      "key": "slide-assurance-results",
+      "index": 17
+    },
+    {
+      "key": "slide-assurance-coverage",
+      "index": 18
+    },
+    {
+      "key": "slide-assurance-gaps",
+      "index": 19
+    },
+    {
+      "key": "slide-remediation-status",
+      "index": 20
+    },
+    {
+      "key": "slide-remediation-progress",
+      "index": 21
+    },
+    {
+      "key": "slide-risk-control-coverage",
+      "index": 22
+    },
+    {
+      "key": "slide-obligation-control-coverage",
+      "index": 23
+    },
+    {
+      "key": "slide-evidence-coverage",
+      "index": 24
+    },
+    {
+      "key": "slide-policy-review-status",
+      "index": 25
+    },
+    {
+      "key": "panel-priority-actions",
+      "index": 26
+    },
+    {
+      "key": "panel-notifications",
+      "index": 27
+    },
+    {
+      "key": "panel-reviews-approvals",
+      "index": 28
+    },
+    {
+      "key": "panel-timeline",
+      "index": 29
+    },
+    {
+      "key": "panel-calendar",
+      "index": 30
+    },
+    {
+      "key": "slide-compliance-deadlines",
+      "index": 31
+    },
+    {
+      "key": "slide-material-changes",
+      "index": 32
+    },
+    {
+      "key": "panel-intelligence",
+      "index": 33
+    },
+    {
+      "key": "panel-grc",
+      "index": 34
+    },
+    {
+      "key": "panel-coverage",
+      "index": 35
+    }
+  ],
+  "apis": [
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id/findings",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/findings/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id/findings/:findingId/reassess",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/findings/[findingId]/reassess/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/applicability/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/applicability/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ask-ri",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ask-ri/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/calendar",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/calendar/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/catalogue/summary",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/catalogue/summary/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/admin",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/admin/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/commands",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/commands/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/consultations",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/consultations/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/dashboard",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/dashboard/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/download",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/download/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/upload",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/upload/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/versions/:versionNumber/access",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/versions/[versionNumber]/access/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/versions/:versionNumber/content",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/versions/[versionNumber]/content/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/governance/pending",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/governance/pending/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ingestion-runs/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ingestion-runs/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/landscape",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/landscape/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/links",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/links/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/my-tasks",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/my-tasks/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/notifications",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/notifications/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/extraction-batch-plan",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/extraction-batch-plan/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/extraction-orchestration",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/extraction-orchestration/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/triage",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/triage/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/readiness",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/readiness/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/export",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/export/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/executive",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/executive/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/risk-controls",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/risk-controls/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/:id/retry-control-mapping",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/[id]/retry-control-mapping/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/:id",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/[id]/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/root-asset/split-theme-css",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/root-asset/split-theme-css/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/session",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/session/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/source-monitoring/configure",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/source-monitoring/configure/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-governance",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-governance/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-members",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-members/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-operations",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-operations/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-work",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-work/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/triage",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/triage/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/evaluate",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/evaluate/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/matches",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/matches/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/route.ts"
+    },
+    {
+      "path": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/workflow-events",
+      "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/workflow-events/route.ts"
+    }
+  ]
+}

@@ -12,12 +12,63 @@ import {
 import { SCENARIOS } from '../seed-data.js';
 import { formatDate } from '../components.js';
 import { DEMO_TODAY } from '../workflow-helpers.js';
-import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
+import { getConnectedCatalogue, getConnectedDashboardCalendar } from '../platform/connected-catalogue.js';
 import { getConnectedDashboardMetrics } from '../platform/connected-notifications.js';
+import { calendarEventHref } from '../platform/connected-calendar.js';
 import { isConnectedBackendActive, isConnectedModeIntent } from '../platform/connected-mode.js';
 import { esc } from '../components.js';
+import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
 
 export { esc };
+
+function mapConnectedDashboardCalendar(state) {
+  const body = getConnectedDashboardCalendar(state);
+  if (!body?.events) return null;
+  const events = (body.events || []).map((e) => ({
+    id: e.id,
+    date: e.date,
+    title: e.title,
+    kind: e.kind,
+    recordId: e.recordId,
+    recordType: e.recordType,
+    href: calendarEventHref(e),
+  }));
+  if (!events.length) {
+    return {
+      available: true,
+      from: body.from,
+      to: body.to,
+      window: body.window,
+      events: [],
+      emptyReason: `No dated regulatory events between ${body.from || '—'} and ${body.to || '—'}.`,
+    };
+  }
+  return {
+    available: true,
+    from: body.from,
+    to: body.to,
+    window: body.window,
+    events,
+    workspaceHref: '#/calendar',
+  };
+}
+
+function buildConnectedCalendarModel(s, connected) {
+  const cat = getConnectedCatalogue(s);
+  if (!connected) return null;
+  if (cat.status !== 'ready') {
+    return {
+      available: false,
+      reason: 'Tenant calendar data loads after the connected catalogue is ready.',
+    };
+  }
+  const mapped = mapConnectedDashboardCalendar(s);
+  if (mapped) return mapped;
+  return {
+    available: false,
+    reason: 'Tenant regulatory calendar API did not return events for this session.',
+  };
+}
 
 export function buildDashboardExplorationModel() {
   const s = getState();
@@ -55,7 +106,7 @@ export function buildDashboardExplorationModel() {
         .slice(0, 8);
 
   const cal = connected
-    ? { available: false, reason: 'No tenant regulatory calendar API on this dashboard.' }
+    ? buildConnectedCalendarModel(s, connected)
     : {
         available: true,
         events: (s.calendarEvents || [])
@@ -104,6 +155,32 @@ export function buildDashboardExplorationModel() {
       });
     });
   }
+  if (connected && tenantSummary) {
+    if ((tenantSummary.obligationsOverdue ?? 0) > 0) {
+      priorityActions.push({
+        title: `${tenantSummary.obligationsOverdue} overdue obligation(s)`,
+        href: '#/obligations',
+        meta: 'Obligation register',
+        kind: 'obligation',
+      });
+    }
+    if ((tenantSummary.actionsOverdue ?? 0) > 0) {
+      priorityActions.push({
+        title: `${tenantSummary.actionsOverdue} overdue remediation action(s)`,
+        href: '#/issues',
+        meta: 'Remediation queue',
+        kind: 'action',
+      });
+    }
+    if ((tenantSummary.actionsDueSoon ?? 0) > 0) {
+      priorityActions.push({
+        title: `${tenantSummary.actionsDueSoon} remediation action(s) due within 7 days`,
+        href: '#/issues',
+        meta: 'Remediation queue',
+        kind: 'action',
+      });
+    }
+  }
   materialOpen.slice(0, 4).forEach((c) => {
     priorityActions.push({
       title: c.title || c.id,
@@ -151,6 +228,15 @@ export function buildDashboardExplorationModel() {
     calendar: cal,
     forgeniqRead: connected ? null : s.forgeniqRead,
     traceBlocks: connected ? [] : getDashboardTraceBlocks(),
+    kpiReconciliation: buildKpiReconciliationEvidence({
+      connected,
+      stats,
+      tenantSummary,
+      catalogueCount,
+      materialOpenCount: materialOpen.length,
+      operational: false,
+      suppressDemo: false,
+    }),
     proposedWidgets: [
       { id: 'regulatory-exposure', label: 'Regulatory exposure index', reason: 'Aggregate exposure scoring is not computed on the operational dashboard.' },
       { id: 'change-trend-chart', label: 'Regulatory change trend (time series)', reason: 'No dedicated trend API; concepts may show counts derived from catalogue only.' },
@@ -194,7 +280,7 @@ export function buildOperationalDashboardModel() {
   m.tenantSummary = null;
   m.forgeniqRead = null;
   m.traceBlocks = [];
-  m.calendar = {
+  m.calendar = buildConnectedCalendarModel(getState(), m.connected) || {
     available: false,
     reason: 'Tenant calendar data loads after an authorised connected session.',
   };

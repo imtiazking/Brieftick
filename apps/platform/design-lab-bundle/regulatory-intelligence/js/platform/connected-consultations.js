@@ -4,6 +4,7 @@
 import { esc, badge, formatDate } from '../components.js';
 import { getState } from '../store.js';
 import { isConnectedBackendActive } from './connected-mode.js';
+import { setFormSelectValue, upgradeFormSelects } from './ds-form-select-adapter.js';
 
 function apiBase(state) {
   return (state.platformConfig?.apiBaseUrl || '/api/ri-lab').replace(/\/$/, '');
@@ -92,6 +93,8 @@ export async function hydrateConnectedConsultations(root = document) {
   const form = dialog?.querySelector('form');
   let consultations = [];
 
+  if (form) upgradeFormSelects(form);
+
   function openEditor(pubId) {
     const c = consultations.find((x) => x.publicationId === pubId);
     if (!c) return;
@@ -99,9 +102,9 @@ export async function hydrateConnectedConsultations(root = document) {
     form.querySelector('[data-consult-pub-id]').value = c.publicationId;
     form.querySelector('[data-consult-pub-title]').textContent = c.title;
     form.querySelector('[data-consult-reg-deadline]').textContent = formatDate(c.consultationClosingDate);
-    form.elements.status.value = t?.status || 'OPEN';
-    form.elements.organisationalRelevance.value = t?.organisational_relevance || '';
-    form.elements.internalDecision.value = t?.internal_decision || '';
+    setFormSelectValue(form, 'status', t?.status || 'OPEN');
+    setFormSelectValue(form, 'organisationalRelevance', t?.organisational_relevance || '');
+    setFormSelectValue(form, 'internalDecision', t?.internal_decision || '');
     form.elements.internalResponseDeadline.value = t?.internal_response_deadline?.slice(0, 10) || '';
     form.elements.responsePreparationStatus.value = t?.response_preparation_status || '';
     form.elements.submissionStatus.value = t?.submission_status || '';

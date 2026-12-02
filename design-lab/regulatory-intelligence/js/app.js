@@ -70,6 +70,7 @@ import { isWithinForwardDateWindow } from './workflow-helpers.js';
 import { renderViewSafe } from './router.js';
 import { isConcept1DashboardRoute } from './dashboard-concepts/concept1-header-route.js';
 import { mountSelect } from './design-system/components/select.js';
+import { mountOperationalSelects } from './platform/mount-operational-selects.js';
 import { viewPersistenceRecovery } from './error-views.js';
 import { confirmDialog } from './components.js';
 import { bindTerminalDetail } from './terminal-detail-modal.js';
@@ -632,6 +633,7 @@ async function renderShell() {
   const preserved = capturePreservedInputs(main, routeKey);
   main.innerHTML = `${scenarioRibbon}${walk}${body}`;
   main.dataset.riViewReady = '1';
+  dismissBootFallback();
   restorePreservedInputs(main, routeKey, preserved);
   const sideNav = document.querySelector('.ri-sidebar__nav');
   if (sideNav) {
@@ -1132,6 +1134,7 @@ function bindViewHandlers() {
   bindTerminalDetail();
   bindRegisterDetailDrawers(document);
   const route = getRoute();
+  mountOperationalSelects(document);
   hydrateConnectedTriage(document);
   hydrateConnectedMyTasks(document);
   hydrateConnectedCalendar(document);
@@ -1153,8 +1156,9 @@ function bindViewHandlers() {
   }
 
   document.querySelector('[data-ri-apply-org]')?.addEventListener('click', async () => {
+    const host = document.querySelector('[data-ri-select-org-host]');
     const sel = document.querySelector('[data-ri-select-org]');
-    const organisationId = sel?.value?.trim();
+    const organisationId = (host?.dataset?.dsSelectValue || sel?.value || '').trim();
     if (!organisationId) {
       showToast('Select an organisation first');
       return;
@@ -2518,8 +2522,8 @@ function bindViewHandlers() {
       const q = feedSearch.value.toLowerCase();
       document.querySelectorAll('[data-feed-item]').forEach((card) => {
         const text = (card.dataset.search || '').toLowerCase();
-        const pri = document.getElementById('feed-filter-priority')?.value || '';
-        const reg = document.getElementById('feed-filter-reg')?.value || '';
+        const pri = document.querySelector('[data-feed-filter-priority-host]')?.dataset.dsSelectValue || '';
+        const reg = document.querySelector('[data-feed-filter-reg-host]')?.dataset.dsSelectValue || '';
         const match =
           (!q || text.includes(q)) &&
           (!pri || card.dataset.priority === pri) &&
@@ -2527,8 +2531,8 @@ function bindViewHandlers() {
         card.hidden = !match;
       });
     });
-    document.querySelectorAll('[data-filter-feed]').forEach((sel) => {
-      sel.addEventListener('change', () => feedSearch.dispatchEvent(new Event('input')));
+    document.querySelectorAll('[data-feed-filter-priority-host], [data-feed-filter-reg-host]').forEach((host) => {
+      host.addEventListener('ri-ds-filter-change', () => feedSearch.dispatchEvent(new Event('input')));
     });
   }
 
@@ -2605,9 +2609,10 @@ function bindViewHandlers() {
   const libraryCardHost = document.querySelector('[data-tpl="intelligence-library"]');
   if (librarySearch || libraryCardHost) {
     let libraryRegFilter = 'ALL';
-    const applyLibraryFilters = () => {
+    let libraryTypeFilter = '';
+    function applyLibraryFilters() {
       const q = (librarySearch?.value || '').trim().toLowerCase();
-      const typeFilter = document.querySelector('[data-library-type-filter]')?.value || '';
+      const typeFilter = libraryTypeFilter;
       const rows = document.querySelectorAll('[data-library-row]');
       let visible = 0;
       rows.forEach((row) => {
@@ -2629,9 +2634,14 @@ function bindViewHandlers() {
           ? `${visible} of ${rows.length} publication(s) match filters`
           : `${rows.length} publication(s) in catalogue`;
       }
-    };
+    }
+    const typeHost = document.querySelector('[data-library-type-select-host]');
+    typeHost?.addEventListener('ri-ds-filter-change', () => {
+      libraryTypeFilter = typeHost.dataset.dsSelectValue || '';
+      applyLibraryFilters();
+    });
+    if (typeHost?.dataset.dsSelectValue) libraryTypeFilter = typeHost.dataset.dsSelectValue;
     librarySearch?.addEventListener('input', applyLibraryFilters);
-    document.querySelector('[data-library-type-filter]')?.addEventListener('change', applyLibraryFilters);
     document.querySelectorAll('[data-library-reg-filter]').forEach((chip) => {
       chip.addEventListener('click', () => {
         libraryRegFilter = chip.getAttribute('data-library-reg-filter') || 'ALL';

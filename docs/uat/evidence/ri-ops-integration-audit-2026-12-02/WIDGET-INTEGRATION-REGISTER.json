@@ -1,0 +1,248 @@
+[
+  {
+    "key": "slide-reg-change-trend",
+    "source": "getViewPublications + getViewChanges / concept1MonthlySeries",
+    "api": "catalogue via tenant-work; dashboard summary",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "LOCAL_TESTS_PASSED"
+  },
+  {
+    "key": "slide-pub-by-regulator",
+    "source": "getViewPublications regulator field",
+    "api": "GET publications (catalogue loader)",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-pub-by-type",
+    "source": "publicationType aggregation",
+    "api": "catalogue loader",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-obligation-status",
+    "source": "buildConcept1ObligationSegments → dashboard.summary",
+    "api": "GET /api/ri-lab/dashboard",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-obligation-trend",
+    "source": "cat.obligations effectiveDate/dueDate monthBuckets",
+    "api": "GET /api/ri-lab/tenant-work",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING",
+    "note": "Unavailable state when dates missing — no fabricated series"
+  },
+  {
+    "key": "slide-consultation-deadlines",
+    "source": "catalogue consultationDeadline fields",
+    "api": "catalogue loader",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-impact-assessments",
+    "source": "dashboard.summary impactsInReview/InProgress",
+    "api": "GET /api/ri-lab/dashboard",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-regulatory-exposure",
+    "source": "buildConcept1ExposureRows register counts",
+    "api": "tenant-work + dashboard",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-hotspots",
+    "source": "catalogue attention weighting",
+    "api": "catalogue",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-obligation-implementation",
+    "source": "cat.obligations status split",
+    "api": "GET tenant-work",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-emerging",
+    "source": "regulatoryThemes metadata only",
+    "api": "catalogue",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-watchlist-intel",
+    "source": "cat.watchlistMatches",
+    "api": "GET /api/ri-lab/watchlists/matches",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-regulatory-jurisdictions",
+    "source": "jurisdiction/regulator on catalogue",
+    "api": "catalogue",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-risk-matrix",
+    "source": "risks likelihood×impact when rated",
+    "api": "GET tenant-governance risks",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-risk-distribution",
+    "source": "cat.risks severity",
+    "api": "GET /api/ri-lab/risks",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-control-effectiveness",
+    "source": "cat.controls",
+    "api": "GET /api/ri-lab/controls",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-assurance-results",
+    "source": "cat.assuranceReviews",
+    "api": "GET /api/ri-lab/assurance-reviews",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-assurance-coverage",
+    "source": "controls testingStatus",
+    "api": "controls register",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-assurance-gaps",
+    "source": "findings + assurance",
+    "api": "tenant-governance",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-remediation-status",
+    "source": "cat.actions",
+    "api": "GET /api/ri-lab/actions",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-remediation-progress",
+    "source": "cat.actions / risk matrix slide",
+    "api": "actions",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-risk-control-coverage",
+    "source": "risk.controlIds",
+    "api": "risks+controls",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-obligation-control-coverage",
+    "source": "cat.obligations coverage",
+    "api": "obligations",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-evidence-coverage",
+    "source": "obligation evidenceIds (demo) / cat.evidence partial",
+    "api": "evidence",
+    "status": "PARTIALLY_CONNECTED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-policy-review-status",
+    "source": "policies register (presentation)",
+    "api": "GET /api/ri-lab/policies",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-priority-actions",
+    "source": "pendingApprovals + dashboard.summary queues",
+    "api": "GET /api/ri-lab/dashboard",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-notifications",
+    "source": "getConnectedNotifications",
+    "api": "GET /api/ri-lab/notifications",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-reviews-approvals",
+    "source": "dashboard.pendingApprovals",
+    "api": "GET /api/ri-lab/dashboard",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-timeline",
+    "source": "getViewPublications feed",
+    "api": "catalogue",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-calendar",
+    "source": "dashboardCalendar events",
+    "api": "GET /api/ri-lab/calendar",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-compliance-deadlines",
+    "source": "connectedDeadlineBuckets",
+    "api": "tenant-work registers",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "slide-material-changes",
+    "source": "getViewChanges material",
+    "api": "GET /api/ri-lab/changes",
+    "status": "CONNECTED_UNVERIFIED",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-intelligence",
+    "source": "intel carousel panel",
+    "api": "multiple",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-grc",
+    "source": "grc carousel",
+    "api": "tenant-governance + dashboard",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  },
+  {
+    "key": "panel-coverage",
+    "source": "coverage carousel",
+    "api": "tenant-work",
+    "status": "CORRECTED_LOCALLY",
+    "verification": "HOSTED_PENDING"
+  }
+]

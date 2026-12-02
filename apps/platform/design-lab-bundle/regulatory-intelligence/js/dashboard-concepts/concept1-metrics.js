@@ -36,14 +36,22 @@ const KPI_ICONS = {
   ),
 };
 
-function countOpenChanges() {
+export function countOpenChanges() {
+  const ts = getConnectedDashboardMetricsFromState();
+  if (ts?.changesOpen != null) return ts.changesOpen;
   return getViewChanges().filter((c) => !['Implemented', 'Closed', 'Complete'].includes(c.status || '')).length;
+}
+
+function getConnectedDashboardMetricsFromState() {
+  const st = getState();
+  return st.connectedCatalogue?.dashboardMetrics?.summary || null;
 }
 
 function countPendingAssessments(m, stats) {
   if (m.connected) {
-    const n = m.tenantSummary?.impactsInReview;
-    return n == null ? null : n;
+    const ts = m.tenantSummary;
+    if (!ts) return null;
+    return (ts.impactsInReview ?? 0) + (ts.impactsInProgress ?? 0);
   }
   return (stats.iaDraft ?? 0) + (stats.iaReview ?? 0) + (stats.iaApproval ?? 0);
 }
@@ -62,11 +70,33 @@ function countControlsAttention(m) {
   ).length;
 }
 
+const OPEN_ACTION_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'IN_REVIEW', 'DRAFT', 'OVERDUE']);
+
+export function countOpenRemediation(m) {
+  const st = getState();
+  if (m.connected) {
+    const actions = (getConnectedCatalogue(st).actions || []).filter((a) =>
+      OPEN_ACTION_STATUSES.has(String(a.status || '').toUpperCase()),
+    );
+    if (actions.length) return actions.length;
+    const ts = m.tenantSummary;
+    if (ts) {
+      const fromApi = (ts.findingsOpen ?? 0) + (ts.actionsOverdue ?? 0);
+      if (fromApi > 0) return fromApi;
+    }
+    return ts?.findingsOpen ?? 0;
+  }
+  return m.stats?.actionsOpen ?? 0;
+}
+
 function countAssuranceAttention(m) {
   const st = getState();
   const reviews = m.connected
     ? getConnectedCatalogue(st).assuranceReviews || []
     : scenarioFilter(st.assuranceReviews || []);
+  if (m.connected && !reviews.length && m.tenantSummary?.assuranceOpen != null) {
+    return m.tenantSummary.assuranceOpen;
+  }
   return reviews.filter((r) => {
     const status = String(r.reviewStatus || r.status || '').toLowerCase();
     if (status.includes('fail')) return true;
@@ -115,7 +145,9 @@ export function buildConcept1Kpis(m) {
   const pubsVal = formatKpiValue(m.catalogueCount ?? stats.catalogueCount ?? 0);
   const changesVal = formatKpiValue(countOpenChanges());
   const obligationsVal = formatKpiValue(
-    m.connected ? stats.obligationCount ?? m.tenantSummary?.activeObligations ?? null : stats.openObligations ?? 0,
+    m.connected
+      ? m.tenantSummary?.obligationsActive ?? stats.obligationCount ?? null
+      : stats.openObligations ?? 0,
   );
   const impactsVal = formatKpiValue(countPendingAssessments(m, stats));
   const risksVal = formatKpiValue(
@@ -125,9 +157,7 @@ export function buildConcept1Kpis(m) {
   );
   const controlsVal = formatKpiValue(countControlsAttention(m));
   const assuranceVal = formatKpiValue(countAssuranceAttention(m));
-  const remediationVal = formatKpiValue(
-    m.connected ? m.tenantSummary?.findingsOpen ?? stats.actionsOpen ?? 0 : stats.actionsOpen ?? 0,
-  );
+  const remediationVal = formatKpiValue(countOpenRemediation(m));
 
   const journey = [
     {
@@ -220,9 +250,12 @@ export function buildConcept1Kpis(m) {
       value: remediationVal.display,
       border: 'risk',
       icon: KPI_ICONS.remediation,
-      movement: stats.actionsOverdue
-        ? movement({ count: stats.actionsOverdue, label: 'overdue actions', tone: 'down' })
-        : null,
+      movement:
+        m.tenantSummary?.actionsOverdue
+          ? movement({ count: m.tenantSummary.actionsOverdue, label: 'overdue actions', tone: 'down' })
+          : stats.actionsOverdue
+            ? movement({ count: stats.actionsOverdue, label: 'overdue actions', tone: 'down' })
+            : null,
     },
   ];
   return journey;

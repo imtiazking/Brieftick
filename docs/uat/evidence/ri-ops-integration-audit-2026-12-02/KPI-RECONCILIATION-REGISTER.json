@@ -1,0 +1,58 @@
+[
+  {
+    "key": "publications",
+    "register": "#/library",
+    "backend": "catalogueCount / publicationTotal",
+    "apiField": "N/A (catalogue size)",
+    "status": "RECONCILED_LOCALLY"
+  },
+  {
+    "key": "changes",
+    "register": "#/changes",
+    "backend": "summary.changesOpen",
+    "apiField": "changesOpen",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "key": "obligations",
+    "register": "#/obligations",
+    "backend": "summary.obligationsActive",
+    "apiField": "obligationsActive",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "key": "impacts",
+    "register": "#/assessments",
+    "backend": "impactsInReview+impactsInProgress",
+    "apiField": "impactsInReview, impactsInProgress",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "key": "risks",
+    "register": "#/risks",
+    "backend": "summary.risksOpen",
+    "apiField": "risksOpen",
+    "status": "CONNECTED_UNVERIFIED"
+  },
+  {
+    "key": "controls",
+    "register": "#/controls",
+    "backend": "controls register attention scan",
+    "apiField": "controlsTracked",
+    "status": "CONNECTED_UNVERIFIED"
+  },
+  {
+    "key": "assurance",
+    "register": "#/assurance",
+    "backend": "assuranceReviews or summary.assuranceOpen",
+    "apiField": "assuranceOpen",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "key": "remediation",
+    "register": "#/issues",
+    "backend": "open actions register",
+    "apiField": "actionsOverdue, findingsOpen fallback",
+    "status": "CORRECTED_LOCALLY"
+  }
+]

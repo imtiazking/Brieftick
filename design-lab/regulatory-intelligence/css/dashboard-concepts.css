@@ -1751,10 +1751,57 @@ html:has(#c1-chrome-notifications) #chrome-notifications {
   font-size: 0.95rem;
   color: var(--c1-text);
 }
+.ri-dash-c1-cal__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ri-dash-c1-cal__nav {
+  border: 1px solid rgba(52, 65, 77, 0.85);
+  background: rgba(11, 20, 32, 0.72);
+  color: var(--c1-gold);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.ri-dash-c1-cal__nav:hover {
+  border-color: var(--c1-gold);
+}
 .ri-dash-c1-cal__month {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 1rem;
   color: var(--c1-gold);
+  text-align: center;
+}
+.ri-dash-c1-cal__cell--selected {
+  border-color: var(--c1-gold);
+  background: rgba(245, 196, 81, 0.18);
+  color: var(--c1-text);
+}
+.ri-dash-c1-cal__detail {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--c1-muted);
+}
+.ri-dash-c1-cal__detail-date {
+  margin: 0 0 6px;
+  color: var(--c1-text);
+  font-weight: 500;
+}
+.ri-dash-c1-cal__kind {
+  color: var(--c1-grey);
+  margin-right: 0.35rem;
+}
+button.ri-dash-c1-cal__cell {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
 }
 .ri-dash-c1-cal__grid {
   display: grid;

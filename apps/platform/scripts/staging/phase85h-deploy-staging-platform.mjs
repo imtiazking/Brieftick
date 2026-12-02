@@ -45,6 +45,12 @@ const SCOPE = 'imis-projects-8e15dca0';
 const PROJECT_NAME = 'forgeniq-platform-staging';
 const CANDIDATE_HOST = new URL(CANDIDATE_STAGING_ORIGIN).hostname;
 const PREAUTH_MODE = process.env.FORGENIQ_RELEASE_PREAUTH?.trim() || 'candidate-first';
+/** RI-OPS-003 — never fall back candidate alias to official staging deployment. */
+/** Pre-release candidate on candidate-staging.forgeniq.com (2026-12-02 RI ops release). */
+const CANDIDATE_ROLLBACK_DEPLOYMENT =
+  process.env.FORGENIQ_CANDIDATE_FALLBACK_DEPLOYMENT?.trim() || 'dpl_FagucKw5uzgYiayLGoooVK6EHdqr';
+/** Historical rollback reference only — do not reassign official staging. */
+const CANDIDATE_ROLLBACK_HISTORICAL = 'dpl_5wABVaTo5Ezo2LT5FxhEQM1KHaxK';
 
 function vercelCli() {
   if (process.env.FORGENIQ_VERCEL_BIN?.trim()) {
@@ -321,9 +327,17 @@ const officialHost = new URL(OFFICIAL_STAGING_ORIGIN).hostname;
 const out = run(
   'vercel production deploy',
   VERCEL_BIN,
-  ['deploy', '--archive=tgz', '--yes', '--prod', `--scope=${SCOPE}`],
+  [
+    'deploy',
+    '--archive=tgz',
+    '--yes',
+    '--prod',
+    `--scope=${SCOPE}`,
+    '--build-env',
+    'FORGENIQ_CANDIDATE_CLI_DEPLOY=1',
+  ],
   repoRoot,
-  {},
+  { FORGENIQ_CANDIDATE_CLI_DEPLOY: '1' },
 );
 
 const idMatch = out.match(/dpl_[A-Za-z0-9]+/);
@@ -399,7 +413,7 @@ if (candidateReady) {
       aliasUntouched: OFFICIAL_STAGING_ORIGIN,
       note: 'Unauthenticated smoke on candidate host failed. Official staging alias was not changed.',
     });
-    const candidateFallback = process.env.FORGENIQ_CANDIDATE_FALLBACK_DEPLOYMENT?.trim() || protectedOfficial.id;
+    const candidateFallback = CANDIDATE_ROLLBACK_DEPLOYMENT;
     run('restore candidate alias on fallback deployment', VERCEL_BIN, ['alias', candidateFallback, CANDIDATE_HOST, `--scope=${SCOPE}`], repoRoot);
     process.exit(previewSmoke.status ?? 1);
   }

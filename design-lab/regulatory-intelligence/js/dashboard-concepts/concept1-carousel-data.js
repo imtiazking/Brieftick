@@ -19,6 +19,7 @@ import {
   renderConcept1Unavailable,
 } from './concept1-charts.js';
 import { proposedWidgetNote } from './partials.js';
+import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
 
 function countBy(items, keyFn) {
   const map = new Map();
@@ -100,11 +101,18 @@ export function buildIntelCarouselSlides(m) {
   if (blocked) return blocked;
   const pubs = getViewPublications();
   const monthly = concept1MonthlySeries();
+  const rec = m.kpiReconciliation || buildKpiReconciliationEvidence(m);
+  const pubRec = rec.publications || {};
+  const scopeNote = m.connected
+    ? `Publications KPI ${pubRec.kpiValue} (full catalogue). Six-month bar sum ${pubRec.chartSixMonthBarSum}; missing publication_date on ${pubRec.publicationsWithoutPublishedDate} row(s); top-6 types sum ${pubRec.chartTop6TypeSum}.`
+    : '';
   const trendFootnote = monthly.sparse
     ? m.connected
-      ? 'Sparse timestamps in range — bars and line show zero counts from catalogue (not illustrative filler).'
+      ? `${scopeNote} Sparse timestamps in range — bars and line show zero counts from catalogue (not illustrative filler).`.trim()
       : demoFoot(m)
-    : demoFoot(m);
+    : m.connected
+      ? scopeNote || demoFoot(m)
+      : demoFoot(m);
 
   const regulators = countBy(pubs, (p) => p.regulator || p.display?.regulator || p.metadata?.regulator);
   const types = countBy(pubs, (p) => p.publicationType || p.display?.documentType || p.metadata?.documentType || 'Unspecified');
@@ -117,9 +125,27 @@ export function buildIntelCarouselSlides(m) {
 
   const stats = m.stats || computeDashboardStats();
   let obligationTrend = null;
+  let obligationTrendGap = '';
   if (!m.connected) {
     const obls = scenarioFilter(getState().obligations || []);
     obligationTrend = monthBuckets(obls, (o) => o.effectiveDate);
+  } else {
+    const cat = getConnectedCatalogue();
+    const obls = cat?.obligations || [];
+    const pickDate = (o) => o.effectiveDate || o.dueDate || o.effective_date || o.due_date || null;
+    const dated = obls.filter((o) => pickDate(o));
+    if (dated.length) {
+      obligationTrend = monthBuckets(dated, pickDate);
+      const sparse = !obligationTrend.some((x) => x.value > 0);
+      if (sparse) {
+        obligationTrend = null;
+        obligationTrendGap = `${dated.length} obligation(s) include date fields but none fall in the last six UTC months.`;
+      }
+    } else if (obls.length) {
+      obligationTrendGap = `${obls.length} obligation(s) loaded — effective_date and due_date are unset on all rows.`;
+    } else {
+      obligationTrendGap = 'No obligation rows in tenant-work catalogue.';
+    }
   }
 
   const iaRows = m.connected
@@ -173,7 +199,11 @@ export function buildIntelCarouselSlides(m) {
                 value: r.value,
                 color: ['#10D99B', '#14B8A6', '#F5C451', '#FFBE45', '#94A3B8', '#EF6464'][i % 6],
               })),
-              { footnote: m.connected ? 'Types from catalogue metadata.' : demoFoot(m) },
+              {
+                footnote: m.connected
+                  ? `Top publication types in catalogue (slice may sum below KPI total ${pubRec.kpiValue ?? m.catalogueCount ?? pubs.length}).`
+                  : demoFoot(m),
+              },
             )
           : renderConcept1Unavailable({
               title: 'Publications by type',
@@ -184,16 +214,22 @@ export function buildIntelCarouselSlides(m) {
     {
       id: 'obligation-trend',
       title: 'Obligation trend',
-      sub: 'Effective dates by month (demonstration scenario only)',
+      sub: m.connected
+        ? 'Scheduled effective and due dates by month (not historical creation volume)'
+        : 'Effective dates by month (demonstration scenario only)',
       body: obligationTrend
         ? renderConcept1LineSeries(obligationTrend, {
             ariaLabel: 'Obligation effective dates by month',
-            footnote: demoFoot(m),
+            footnote: m.connected
+              ? 'Aggregated from tenant-work obligation effectiveDate and dueDate (UTC month buckets, last six months).'
+              : demoFoot(m),
           })
         : renderConcept1Unavailable({
             title: 'Obligation trend',
-            message:
-              'Connected dashboard API exposes obligation counts only — no monthly obligation time-series is available on this surface.',
+            message: m.connected
+              ? obligationTrendGap ||
+                'Monthly obligation trend unavailable — obligation rows lack populated effective or due dates.'
+              : 'Demonstration scenario only — connect for tenant obligation dates.',
             demo: false,
           }),
     },
@@ -243,7 +279,7 @@ export function buildGrcCarouselSlides(m) {
   const controls = m.connected ? (cat.controls || []) : scenarioFilter(st.controls || []);
   const findings = m.connected ? (cat.findings || []) : scenarioFilter(st.assuranceFindings || st.findings || []);
   const assurance = m.connected ? (cat.assuranceReviews || []) : scenarioFilter(st.assuranceReviews || []);
-  const actions = scenarioFilter(st.actions || []);
+  const actions = m.connected ? cat.actions || [] : scenarioFilter(st.actions || []);
 
   const slides = [
     {
@@ -358,7 +394,8 @@ export function buildCoverageCarouselSlides(m) {
     : 'Demonstration register linkage counts — not a composite exposure score.';
 
   const st = getState();
-  const obls = m.connected ? [] : scenarioFilter(st.obligations || []);
+  const cat = getConnectedCatalogue(st);
+  const obls = m.connected ? cat.obligations || [] : scenarioFilter(st.obligations || []);
   const risks = m.connected ? (getConnectedCatalogue(st).risks || []) : scenarioFilter(st.risks || []);
   const controls = m.connected ? (getConnectedCatalogue(st).controls || []) : scenarioFilter(st.controls || []);
   const evidence = scenarioFilter(st.evidence || []);

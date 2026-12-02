@@ -54,13 +54,56 @@ function operationalUnavailableSlides(m, panelTitle) {
   ];
 }
 
-function horizonTopics(publications) {
-  const counts = new Map();
-  for (const p of publications) {
-    const topic = String(p.topic || p.publicationType || 'Uncategorised').trim();
-    counts.set(topic, (counts.get(topic) || 0) + 1);
+function normaliseTypeLabel(v) {
+  return String(v || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ');
+}
+
+function isPublicationTypeStandIn(p, label) {
+  const type = normaliseTypeLabel(p.publicationType || p.display?.publicationType);
+  const candidate = normaliseTypeLabel(label);
+  if (!type || !candidate) return false;
+  return type === candidate || candidate.startsWith(type) || type.startsWith(candidate);
+}
+
+function extractRegulatoryThemes(p) {
+  const direct = p.regulatoryThemes || p.metadata?.regulatoryThemes || p.display?.regulatoryThemes;
+  if (Array.isArray(direct)) {
+    return direct.map((t) => String(t).trim()).filter(Boolean);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, value]) => ({ label, value }));
+  const topic = String(p.topic || p.display?.topic || '').trim();
+  if (!topic || topic === '—' || /^unavailable$/i.test(topic)) return [];
+  if (isPublicationTypeStandIn(p, topic)) return [];
+  if (topic.length > 72) return [];
+  return [topic];
+}
+
+function horizonTopics(publications, { connected = false } = {}) {
+  const counts = new Map();
+  let classified = 0;
+  for (const p of publications) {
+    const themes = extractRegulatoryThemes(p);
+    if (!themes.length) continue;
+    classified += 1;
+    for (const label of themes) {
+      counts.set(label, (counts.get(label) || 0) + 1);
+    }
+  }
+  if (connected && classified === 0) return [];
+  if (!connected) {
+    for (const p of publications) {
+      const fallback = String(p.topic || '').trim();
+      if (fallback && !isPublicationTypeStandIn(p, fallback) && fallback.length <= 72) {
+        counts.set(fallback, (counts.get(fallback) || 0) + 1);
+      }
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([label, value]) => ({ label, value }));
 }
 
 function attentionHotspots(pubs) {
@@ -83,12 +126,17 @@ function attentionHotspots(pubs) {
     .slice(0, 8);
 }
 
-function deadlineBuckets(st, todayIso) {
+function connectedDeadlineBuckets(todayIso) {
+  const cat = getConnectedCatalogue(getState());
   const items = [
-    ...scenarioFilter(st.obligations || []).map((o) => ({ due: o.effectiveDate })),
-    ...scenarioFilter(st.actions || []).map((a) => ({ due: a.dueDate })),
-    ...scenarioFilter(st.assessments || []).map((a) => ({ due: a.dueDate })),
+    ...(cat.obligations || []).map((o) => ({ due: o.due_date || o.dueDate || o.effectiveDate })),
+    ...(cat.actions || []).map((a) => ({ due: a.dueDate || a.due_date })),
+    ...(cat.impactAssessments || []).map((a) => ({ due: a.dueDate || a.due_date })),
   ];
+  return deadlineBucketsFromItems(items, todayIso);
+}
+
+function deadlineBucketsFromItems(items, todayIso) {
   const buckets = { Overdue: 0, 'Next 7 days': 0, 'Next 30 days': 0, 'Next 90 days': 0 };
   for (const { due } of items) {
     if (!due) continue;
@@ -104,6 +152,15 @@ function deadlineBuckets(st, todayIso) {
     { label: 'Next 30 days', value: buckets['Next 30 days'], tone: 'amber' },
     { label: 'Next 90 days', value: buckets['Next 90 days'], tone: 'emerald' },
   ];
+}
+
+function deadlineBuckets(st, todayIso) {
+  const items = [
+    ...scenarioFilter(st.obligations || []).map((o) => ({ due: o.effectiveDate })),
+    ...scenarioFilter(st.actions || []).map((a) => ({ due: a.dueDate })),
+    ...scenarioFilter(st.assessments || []).map((a) => ({ due: a.dueDate })),
+  ];
+  return deadlineBucketsFromItems(items, todayIso);
 }
 
 function severityTone(label) {
@@ -145,11 +202,10 @@ export function buildHotspotsCarouselSlides(m) {
   const pubs = getViewPublications();
   const today = m.dataAsOfIso || DEMO_TODAY;
   const hotspots = attentionHotspots(pubs);
-  const obls = m.connected ? [] : scenarioFilter(st.obligations || []);
+  const cat = getConnectedCatalogue(st);
+  const obls = m.connected ? cat.obligations || [] : scenarioFilter(st.obligations || []);
   const oblStatus = obls.length ? countBy(obls, (o) => o.status || 'Unknown') : null;
-  const deadlines = m.connected
-    ? null
-    : deadlineBuckets(st, today);
+  const deadlines = m.connected ? connectedDeadlineBuckets(today) : deadlineBuckets(st, today);
   const changes = getViewChanges();
   const material = (m.connected
     ? changes.filter((c) => c.materiality === 'High' && !['Implemented', 'Closed', 'Complete'].includes(c.status))
@@ -192,7 +248,9 @@ export function buildHotspotsCarouselSlides(m) {
           )
         : renderConcept1Unavailable({
             title: 'Regulatory implementation progress',
-            message: 'Obligation register rows are not loaded on the connected dashboard preview.',
+            message: m.connected
+              ? 'No obligation rows in tenant-work register for this organisation.'
+              : 'Obligation register rows are not loaded on the connected dashboard preview.',
             demo: false,
           }),
     },
@@ -204,7 +262,7 @@ export function buildHotspotsCarouselSlides(m) {
         ? renderConcept1ToneHBoxChart(deadlines, { ariaLabel: 'Compliance deadlines', footnote: demoFoot(m) })
         : renderConcept1Unavailable({
             title: 'Compliance deadlines',
-            message: 'Deadline windows require obligation, action and assessment registers on the preview model (connected API exposes counts only).',
+            message: 'No dated obligations, actions or assessments in the connected tenant registers.',
             demo: !m.connected,
           }),
     },
@@ -236,7 +294,7 @@ export function buildRiskMatrixCarouselSlides(m) {
   const controls = m.connected ? cat.controls || [] : scenarioFilter(st.controls || []);
   const findings = m.connected ? cat.findings || [] : scenarioFilter(st.assuranceFindings || st.findings || []);
   const assurance = m.connected ? cat.assuranceReviews || [] : scenarioFilter(st.assuranceReviews || []);
-  const actions = scenarioFilter(st.actions || []);
+  const actions = m.connected ? cat.actions || [] : scenarioFilter(st.actions || []);
   const { grid, plotted } = buildRiskHeatmapCells(risks);
 
   const controlRows = controls.length
@@ -346,8 +404,13 @@ export function buildRiskMatrixCarouselSlides(m) {
 export function buildEmergingCarouselSlides(m) {
   const blocked = operationalUnavailableSlides(m, 'Emerging Themes');
   if (blocked) return blocked;
+  const st = getState();
+  const cat = getConnectedCatalogue(st);
   const pubs = getViewPublications();
-  const topics = horizonTopics(pubs).map((t) => ({ ...t, tone: t.value >= 5 ? 'amber' : 'emerald' }));
+  const topics = horizonTopics(pubs, { connected: m.connected }).map((t) => ({
+    ...t,
+    tone: t.value >= 5 ? 'amber' : 'emerald',
+  }));
   const consultPubs = pubs.filter((p) => p.consultationDeadline);
   const consultRows = consultPubs.length
     ? consultPubs
@@ -373,16 +436,20 @@ export function buildEmergingCarouselSlides(m) {
     {
       id: 'emerging-themes',
       title: 'Emerging regulatory themes',
-      sub: 'Topic labels from catalogue metadata',
+      sub: 'Evidence-backed regulatory theme classifications',
       body:
         topics.length > 0
           ? renderConcept1RankedList(topics, {
               ariaLabel: 'Emerging regulatory themes',
-              footnote: m.connected ? 'Deterministic topic/publication type counts — not AI trend synthesis.' : demoFoot(m),
+              footnote: m.connected
+                ? 'Counts from regulatory theme metadata only — publication types are excluded.'
+                : demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Emerging regulatory themes',
-              message: 'No topic metadata on catalogue publications in this view.',
+              message: m.connected
+                ? 'No regulatory theme taxonomy is stored on catalogue rows for this tenant — publication categories are not shown as themes.'
+                : 'No topic metadata on catalogue publications in this view.',
               demo: !m.connected,
             }),
     },
@@ -390,12 +457,30 @@ export function buildEmergingCarouselSlides(m) {
       id: 'watchlist-intel',
       title: 'Watchlist intelligence',
       sub: 'Developments matching customer watchlists',
-      body: renderConcept1Unavailable({
-        title: 'Watchlist intelligence',
-        message:
-          'Watchlist match history is available on #/horizon/watchlists after the watchlists API loads — it is not bundled in the dashboard preview model.',
-        demo: !m.connected,
-      }),
+      body: (() => {
+        const matches = m.connected ? cat.watchlistMatches || [] : [];
+        if (matches.length) {
+          return renderConcept1RankedList(
+            matches.slice(0, 8).map((x) => ({
+              label: x.title || x.publicationTitle || x.watchlistName || 'Match',
+              value: 1,
+              href: x.publicationId ? `#/publication/${x.publicationId}` : '#/horizon/watchlists',
+              tone: 'amber',
+            })),
+            {
+              ariaLabel: 'Watchlist intelligence',
+              footnote: 'From GET /api/ri-lab/watchlists/matches (dashboard bootstrap). Full tracker: #/horizon/watchlists.',
+            },
+          );
+        }
+        return renderConcept1Unavailable({
+          title: 'Watchlist intelligence',
+          message: m.connected
+            ? 'No recent watchlist matches returned for this tenant.'
+            : 'Watchlist match history loads on #/horizon/watchlists in connected mode.',
+          demo: !m.connected,
+        });
+      })(),
     },
     {
       id: 'regulatory-consultations',

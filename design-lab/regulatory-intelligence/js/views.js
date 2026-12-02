@@ -594,8 +594,8 @@ function viewFeed() {
     })}
     ${tplToolbar(`
       ${tplSearch({ id: 'feed-search', placeholder: 'Search title, reference, topic, regulator…', ariaLabel: 'Search', attrs: 'data-filter-target="feed-list"' })}
-      ${tplSelectNative({ id: 'feed-filter-priority', label: 'Priority', options: [{ value: '', label: 'All priorities' }, 'High', 'Medium', 'Low'], attrs: 'data-filter-feed="priority"' })}
-      ${tplSelectNative({ id: 'feed-filter-reg', label: 'Regulator', options: [{ value: '', label: 'All regulators' }, 'FCA', 'PRA'], attrs: 'data-filter-feed="regulator"' })}
+      <div data-feed-filter-priority-host class="ri-ds-select-host"></div>
+      <div data-feed-filter-reg-host class="ri-ds-select-host"></div>
     `)}
     ${tplSummaryCards([
       ['New today', String(newToday)],
@@ -972,7 +972,7 @@ function viewAssessments() {
   const table = rows.length
     ? tplTableShell({
         toolbar: `${tplSearch({ id: 'ia-search', placeholder: 'Search assessments…', ariaLabel: 'Search assessments', compact: true })}
-          ${tplSelectNative({ id: 'ia-owner-filter', label: 'Owner', options: [{ value: '', label: 'All owners' }], attrs: 'data-ia-owner-filter' })}`,
+          <div data-ia-owner-filter-host class="ri-ds-select-host"></div>`,
         thead: `<tr><th>ID</th><th>Title</th><th>Change</th><th>Owner</th><th>Materiality</th><th>Status</th><th>Due</th></tr>`,
         tbody: rows.join(''),
         pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} assessments` }),
@@ -1153,8 +1153,8 @@ function viewObligations() {
   const table = rows.length
     ? tplTableShell({
         toolbar: `${tplSearch({ id: 'obligations-search', placeholder: 'Search obligations…', ariaLabel: 'Search obligations', compact: true, attrs: 'data-filter-target="obligations-tbody"' })}
-          ${tplSelectNative({ id: 'ob-status-filter', label: 'Status', options: [{ value: '', label: 'All statuses' }, 'Open', 'Draft', 'In Review', 'Complete'], attrs: 'data-ob-status-filter' })}
-          ${tplSelectNative({ id: 'ob-priority-filter', label: 'Priority', options: [{ value: '', label: 'All priorities' }, 'High', 'Medium', 'Low'], attrs: 'data-ob-priority-filter' })}`,
+          <div data-ob-status-filter-host class="ri-ds-select-host"></div>
+          <div data-ob-priority-filter-host class="ri-ds-select-host"></div>`,
         thead: `<tr><th>ID</th><th>Title</th><th>Source</th><th>Owner</th><th>Priority</th><th>Effective</th><th>Coverage</th><th>Status</th></tr>`,
         tbody: rows.join(''),
         pagination: tplPagination({ meta: `Showing 1–${rows.length} of ${rows.length} obligations`, page: 1 }),
@@ -2080,17 +2080,7 @@ function viewLibrary() {
     ${connected ? connectedCatalogueBanner(s) : ''}
     ${tplToolbar(`
       ${tplSearch({ id: 'library-search', placeholder: 'Search publications…', ariaLabel: 'Search publications', attrs: 'aria-controls="library-card-grid"', full: true })}
-      ${tplSelectNative({
-        id: 'library-filter-type',
-        label: 'Publication type',
-        options: [
-          { value: '', label: 'All types' },
-          { value: 'guidance', label: 'Guidance' },
-          { value: 'policy', label: 'Policy Statement' },
-          { value: 'handbook', label: 'Handbook' },
-        ],
-        attrs: 'data-library-type-filter',
-      })}
+      <div class="ri-ds-select-host" data-library-type-select-host aria-label="Publication type"></div>
       ${tplBtn(`${dsIcons.filter} Advanced`, { variant: 'secondary', attrs: 'type="button" disabled title="Advanced filters retained for connected workflows"' })}
     `)}
     ${tplFilterChips(

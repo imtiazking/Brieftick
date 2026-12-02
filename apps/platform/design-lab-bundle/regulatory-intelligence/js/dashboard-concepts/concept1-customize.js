@@ -34,6 +34,7 @@ import {
   concept1AutoColumn,
 } from './concept1-masonry.js';
 import { mountConcept1CustomizeChrome } from './concept1-customize-chrome.js';
+import { hydrateConcept1DashboardCalendar } from './concept1-calendar.js';
 
 const LIB_PORTAL_ID = 'c1-widget-lib-portal';
 
@@ -307,6 +308,7 @@ function paintWorkspace({ force = false } = {}) {
   else teardownLibPortal();
   if (workspaceRepainted) initConcept1Carousels();
   mountConcept1Masonry(root.querySelector('[data-c1-grid]'));
+  hydrateConcept1DashboardCalendar(root);
   if (editing) persistEditDraft();
 }
 

@@ -2,6 +2,40 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI operational integration (local tranche 2 — release checkpoint)
+
+| Item | Outcome |
+|---|---|
+| Coverage | 35/35 widgets classified, 8/8 KPI code reconciliation, 66/66 APIs, 33 route inventory + route/module registers |
+| Corrections | DS-002 form adapter (consultations, watchlists, panels, create-change publication); obligation trend from tenant obligation dates; RI-OPS-004 local ignore helper + phase85h CLI env |
+| Report | `docs/uat/RI-OPS-RELEASE-READINESS-REPORT.md` |
+| Hosted live verified | **0** — programme **not** marked complete; authenticated candidate UAT outstanding |
+| Deploy / push | **None** |
+
+## 2026-12-02 — RI operational integration audit (local tranche 1)
+
+| Item | Outcome |
+|---|---|
+| Scope | RI-OPS-001, 006–007, 011 (partial), 013–016; widget/API inventories |
+| Fixes | Dashboard calendar API wire; interactive widget; emerging themes mapping; KPI/chart scope notes; priority actions; remediation KPI; boot overlay; library DS-002 select |
+| Registers | `docs/uat/evidence/ri-ops-integration-audit-2026-12-02/` + `RI-OPS-INTEGRATION-CORRECTION-REPORT.md` |
+| Gates | `sync:design-lab`, dashboard phase2 + triage acceptance, local Concept 1 smoke PASS |
+| Deploy / push | **None** — consolidated candidate release pending authorisation |
+
+## 2026-12-02 — Consolidated RI design candidate deploy (d77b2c7)
+
+| Item | Outcome |
+|---|---|
+| Git | Pushed `feature/ri-classification-triage` → `d77b2c7` |
+| Vercel build | **1× Production** `dpl_FagucKw5uzgYiayLGoooVK6EHdqr` (build id `d77b2c7`) |
+| Candidate alias | `candidate-staging.forgeniq.com` → **dpl_FagucKw5uzgYiayLGoooVK6EHdqr** |
+| Official staging | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Rollback ref | Prior candidate `dpl_5wABVaTo5Ezo2LT5FxhEQM1KHaxK` |
+| phase85h | Exit 1 on unauth browser smoke; candidate re-aliased manually after isolation check |
+| Auth smoke | 18/19 PASS (User C dashboard boot overlay flake) |
+| Git preview | Push also spawned **Preview** deploy (not aliased) — extra build CPU |
+| Clerk / DB / MI | No config changes; no migrations; MI untouched |
+
 ## 2026-12-02 — Consolidated RI design candidate release (prepared, not deployed)
 
 | Item | Outcome |

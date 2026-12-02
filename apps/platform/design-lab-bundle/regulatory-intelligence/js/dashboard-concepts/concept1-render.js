@@ -40,6 +40,10 @@ export function concept1Header(m) {
 
 export function concept1KpiRow(m) {
   const kpis = buildConcept1Kpis(m);
+  const recJson = m.kpiReconciliation ? JSON.stringify(m.kpiReconciliation) : '';
+  const recBlock = recJson
+    ? `<script type="application/json" data-kpi-reconciliation hidden>${recJson}</script>`
+    : '';
   const items = kpis
     .map((k) => {
       const unavail = k.unavailable ? ' aria-label="Data unavailable for this scope"' : '';
@@ -52,7 +56,7 @@ export function concept1KpiRow(m) {
     </a>`;
     })
     .join('');
-  return `<section class="ri-dash-c1__row ri-dash-c1__row--kpi ri-dash-c1__row--journey" aria-label="Regulatory compliance journey" data-c1-kpi-journey>${items}</section>`;
+  return `${recBlock}<section class="ri-dash-c1__row ri-dash-c1__row--kpi ri-dash-c1__row--journey" aria-label="Regulatory compliance journey" data-c1-kpi-journey>${items}</section>`;
 }
 
 export function concept1CustomizeShell(m) {

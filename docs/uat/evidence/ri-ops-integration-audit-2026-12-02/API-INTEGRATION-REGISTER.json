@@ -1,0 +1,758 @@
+[
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "action:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "action:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/actions/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ai:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id/findings",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ai:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/findings/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id/findings/:findingId/reassess",
+    "methods": [
+      "POST"
+    ],
+    "permission": "ai:review",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/findings/[findingId]/reassess/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "ai:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ai-analysis-runs/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/applicability/:id",
+    "methods": [
+      "PATCH"
+    ],
+    "permission": "applicability:write",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/applicability/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ask-ri",
+    "methods": [
+      "POST"
+    ],
+    "permission": "ask-ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ask-ri/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "assurance:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "assurance:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/assurance-reviews/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/calendar",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/calendar/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/catalogue/summary",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/catalogue/summary/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "change:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "change:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/changes/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/admin",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/admin/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ai:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/classification-policy/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/commands",
+    "methods": [
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/commands/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/consultations",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/consultations/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "control:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "control:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/controls/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/dashboard",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/dashboard/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "evidence:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/download",
+    "methods": [
+      "GET"
+    ],
+    "permission": "evidence:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/download/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id",
+    "methods": [
+      "GET"
+    ],
+    "permission": "evidence:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/upload",
+    "methods": [
+      "POST"
+    ],
+    "permission": "evidence:write",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/upload/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/versions/:versionNumber/access",
+    "methods": [
+      "GET"
+    ],
+    "permission": "evidence:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/versions/[versionNumber]/access/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/:id/versions/:versionNumber/content",
+    "methods": [
+      "GET"
+    ],
+    "permission": "evidence:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/evidence/[id]/versions/[versionNumber]/content/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "finding:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "finding:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/findings/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/governance/pending",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/governance/pending/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "impact:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "impact:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/impact-assessments/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ingestion-runs/:id",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ingestion:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/ingestion-runs/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/landscape",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/landscape/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/links",
+    "methods": [
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/links/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/my-tasks",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/my-tasks/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/notifications",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/notifications/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "obligation:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "obligation:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/obligations/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "policy:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "policy:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/policies/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/extraction-batch-plan",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/extraction-batch-plan/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/extraction-orchestration",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/extraction-orchestration/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/:id/triage",
+    "methods": [
+      "PATCH"
+    ],
+    "permission": "triage:write",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/publications/[id]/triage/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/readiness",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/readiness/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/export",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/export/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/board/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/executive",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/executive/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/risk-controls",
+    "methods": [
+      "GET"
+    ],
+    "permission": "risk:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/reports/risk-controls/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "risk:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/:id/retry-control-mapping",
+    "methods": [
+      "POST"
+    ],
+    "permission": "risk:approve",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/[id]/retry-control-mapping/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/:id",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "permission": "risk:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/risks/[id]/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/root-asset/split-theme-css",
+    "methods": [
+      "GET"
+    ],
+    "permission": "unknown",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/root-asset/split-theme-css/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/session",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/session/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/source-monitoring/configure",
+    "methods": [
+      "GET",
+      "POST",
+      "PUT"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/source-monitoring/configure/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-governance",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-governance/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-members",
+    "methods": [
+      "GET"
+    ],
+    "permission": "change:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-members/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-operations",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-operations/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-work",
+    "methods": [
+      "GET"
+    ],
+    "permission": "change:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/tenant-work/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/triage",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ai:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/triage/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/evaluate",
+    "methods": [
+      "POST"
+    ],
+    "permission": "triage:write",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/evaluate/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/matches",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/matches/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/watchlists/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  },
+  {
+    "endpoint": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/workflow-events",
+    "methods": [
+      "GET"
+    ],
+    "permission": "ri:read",
+    "consumers": [],
+    "file": "C:/Users/imtia/AppData/Local/forgeniq-ri-classification/apps/platform/app/api/ri-lab/workflow-events/route.ts",
+    "integrationStatus": "AUDITED",
+    "hostedDataVerified": false
+  }
+]

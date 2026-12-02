@@ -1,5 +1,6 @@
 {
   "framework": "nextjs",
+  "ignoreCommand": "node scripts/staging/vercel-ignore-git-deploy.mjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "regions": ["lhr1"],

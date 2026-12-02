@@ -82,6 +82,8 @@ const EMPTY = {
   notifications: [],
   notificationsUnreadCount: 0,
   dashboardMetrics: null,
+  dashboardCalendar: null,
+  watchlistMatches: [],
   loadedAt: null,
 };
 
@@ -502,12 +504,22 @@ async function loadConnectedCatalogueInner(state, cat) {
     cat.orgMembers =
       membersRes.ok && membersBody.ok && Array.isArray(membersBody.members) ? membersBody.members : [];
     try {
-      const [notifRes, dashRes] = await Promise.all([
+      const [notifRes, dashRes, calRes, watchRes] = await Promise.all([
         fetch(`${base}/notifications`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }),
         fetch(scopedApiUrl(base, '/dashboard'), { credentials: 'same-origin', headers: { Accept: 'application/json' } }),
+        fetch(scopedApiUrl(base, '/calendar?window=90&dataScope=operational'), {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        }),
+        fetch(scopedApiUrl(base, '/watchlists/matches?limit=12'), {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        }),
       ]);
       const notifBody = await notifRes.json().catch(() => ({}));
       const dashBody = await dashRes.json().catch(() => ({}));
+      const calBody = await calRes.json().catch(() => ({}));
+      const watchBody = await watchRes.json().catch(() => ({}));
       if (notifRes.ok && notifBody.ok) {
         cat.notifications = notifBody.notifications || [];
         cat.notificationsUnreadCount = notifBody.unreadCount ?? 0;
@@ -524,6 +536,16 @@ async function loadConnectedCatalogueInner(state, cat) {
           ...(cat.excludedSyntheticUat || {}),
           ...(dashBody.excludedSyntheticUat || {}),
         };
+      }
+      if (calRes.ok && calBody.ok) {
+        cat.dashboardCalendar = calBody;
+      } else {
+        cat.dashboardCalendar = null;
+      }
+      if (watchRes.ok && watchBody.ok) {
+        cat.watchlistMatches = Array.isArray(watchBody.matches) ? watchBody.matches : [];
+      } else {
+        cat.watchlistMatches = [];
       }
     } catch {
       /* dashboard/notifications optional until staging migration applied */
@@ -1195,6 +1217,10 @@ export function getConnectedAssigneeLabel(state, clerkUserId) {
   const cat = getConnectedCatalogue(state);
   const hit = cat.orgMembers?.find((m) => m.clerkUserId === clerkUserId);
   return hit?.label || `User ${String(clerkUserId).slice(0, 8)}…`;
+}
+
+export function getConnectedDashboardCalendar(state) {
+  return initConnectedCatalogueState(state).dashboardCalendar;
 }
 
 export function connectedCatalogueBanner(state) {

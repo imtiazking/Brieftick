@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-02T10:44:28.129Z",
+  "modules": [
+    {
+      "relationship": "publication",
+      "frontendBindings": 20,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "change",
+      "frontendBindings": 12,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "obligation",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "finding",
+      "frontendBindings": 1,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "impact",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "risk",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "control",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "assurance",
+      "frontendBindings": 2,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "action",
+      "frontendBindings": 0,
+      "status": "NO_FRONTEND_BINDING",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "evidence",
+      "frontendBindings": 6,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "consultation",
+      "frontendBindings": 8,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "watchlist",
+      "frontendBindings": 0,
+      "status": "NO_FRONTEND_BINDING",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "calendar",
+      "frontendBindings": 3,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "notifications",
+      "frontendBindings": 4,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "tasks",
+      "frontendBindings": 4,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    }
+  ]
+}

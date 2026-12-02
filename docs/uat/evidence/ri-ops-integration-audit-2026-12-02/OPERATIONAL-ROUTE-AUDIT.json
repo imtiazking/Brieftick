@@ -1,0 +1,299 @@
+{
+  "generatedAt": "2026-12-02T10:44:28.129Z",
+  "operationalRouteCases": 33,
+  "hashRoutesCatalogued": 52,
+  "nativeSelectTemplatesRemaining": 4,
+  "note": "Native selects in templates are upgraded at runtime via ds-form-select-adapter.js",
+  "routes": [
+    {
+      "route": "#/`#/dashboard`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/library`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/feed`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/horizon`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/landscape`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/calendar`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/horizon/consultations`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/horizon/watchlists`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/changes`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/obligations`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/risks`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/controls`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/policies`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/issues`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/evidence`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/my-tasks` / `#/work`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/notifications`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/audit`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/triage/*` (seven views)",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/intake`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/assessments`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/assurance`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/ask-ri`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin/organisation`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin/sources`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin/classification-policy`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin/health`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/admin/readiness`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/reports`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/ingestion`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/ai-operations*`",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "route": "#/`#/publication/*` etc.",
+      "switchCase": true,
+      "disconnectedControls": "code_scan_only",
+      "hostedLive": "HOSTED_AUTH_PENDING"
+    }
+  ],
+  "modules": [
+    {
+      "relationship": "publication",
+      "frontendBindings": 20,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "change",
+      "frontendBindings": 12,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "obligation",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "finding",
+      "frontendBindings": 1,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "impact",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "risk",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "control",
+      "frontendBindings": 10,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "assurance",
+      "frontendBindings": 2,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "action",
+      "frontendBindings": 0,
+      "status": "NO_FRONTEND_BINDING",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "evidence",
+      "frontendBindings": 6,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "consultation",
+      "frontendBindings": 8,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "watchlist",
+      "frontendBindings": 0,
+      "status": "NO_FRONTEND_BINDING",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "calendar",
+      "frontendBindings": 3,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "notifications",
+      "frontendBindings": 4,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    },
+    {
+      "relationship": "tasks",
+      "frontendBindings": 4,
+      "status": "BOUND_IN_CODE",
+      "hostedVerification": "HOSTED_AUTH_PENDING"
+    }
+  ]
+}

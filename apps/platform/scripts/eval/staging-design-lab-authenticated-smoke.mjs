@@ -71,6 +71,15 @@ async function openRoute(page, route) {
   page.on('pageerror', onError);
   await page.goto(`${LAB}${route.hash}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 20_000 }).catch(() => {});
+  if (route.hash === '#/dashboard') {
+    await page.waitForSelector('[data-c1-operational] .ri-dash-c1-kpi__card', { timeout: 45_000 }).catch(() => {});
+    await page
+      .waitForFunction(() => {
+        const fb = document.getElementById('ri-boot-fallback');
+        return !fb || fb.hidden;
+      }, null, { timeout: 10_000 })
+      .catch(() => {});
+  }
   if (route.hash.startsWith('#/triage/')) {
     await page.waitForSelector('[data-triage-rows]', { timeout: 90_000 }).catch(() => {});
     await page
@@ -103,6 +112,8 @@ async function openRoute(page, route) {
     text: document.getElementById('ri-app')?.innerText?.length || 0,
     reviewButtons: document.querySelectorAll('[data-triage-five-decisions]').length,
     nav: document.querySelectorAll('nav.ri-topnav, nav.ri-sidebar__nav, aside.ri-sidebar nav').length,
+    bootFallback: Boolean(document.getElementById('ri-boot-fallback') && !document.getElementById('ri-boot-fallback').hidden),
+    dashboardKpis: document.querySelectorAll('[data-c1-operational] .ri-dash-c1-kpi__card').length,
   }));
   page.off('pageerror', onError);
   const signIn = /sign in required|backend unavailable|log in to vercel/i.test(heading);
@@ -149,7 +160,18 @@ try {
     for (const route of READS) {
       const view = await openRoute(page, route);
       const api = await apiGet(page, route.api);
-      const ok = view.mounted && view.nav > 0 && view.headingOk && !view.signIn && view.text > 40 && view.errors.length === 0 && api.ok && api.object;
+      const dashboardOk = route.hash !== '#/dashboard' || (view.dashboardKpis >= 8 && !view.bootFallback);
+      const ok =
+        view.mounted &&
+        view.nav > 0 &&
+        view.headingOk &&
+        !view.signIn &&
+        view.text > 40 &&
+        !view.bootFallback &&
+        dashboardOk &&
+        view.errors.length === 0 &&
+        api.ok &&
+        api.object;
       record({
         persona: 'C',
         name: route.name,

@@ -1103,7 +1103,7 @@ html.is-ri-chrome-scenario-open .ri-ds-select__panel[data-select-portal='scenari
 
 .ri-pub-combobox__menu {
   position: absolute;
-  z-index: 40;
+  z-index: 9200;
   left: 0;
   right: 0;
   margin-top: 6px;

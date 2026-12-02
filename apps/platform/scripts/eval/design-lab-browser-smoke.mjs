@@ -172,6 +172,11 @@ for (const route of ROUTES) {
   await gotoLab(page, url);
   const mountTimeout = isCi ? 60_000 : 35_000;
   await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: mountTimeout }).catch(() => {});
+  if (route.hash === '#/dashboard') {
+    await page
+      .waitForSelector('[data-c1-operational] .ri-dash-c1-kpi__card, [data-c1-workspace-host]', { timeout: mountTimeout })
+      .catch(() => {});
+  }
   const mounted = await page.evaluate(() => document.documentElement.dataset.riMounted === '1');
   const nav = await page.locator('nav.ri-topnav, nav.ri-sidebar__nav, aside.ri-sidebar nav').count();
   let heading = await page.locator('h1').first().innerText().catch(() => '');

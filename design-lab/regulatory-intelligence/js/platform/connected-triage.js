@@ -19,6 +19,7 @@ import {
   isConnectedBackendActive,
   isPresentationModeRequested,
 } from './connected-mode.js';
+import { mountOperationalSelects } from './mount-operational-selects.js';
 import {
   bindConnectedAiFindingReview,
   bindFindingReassessment,
@@ -170,13 +171,7 @@ export function renderTriageScreen(segment) {
         primaryHtml: `<div class="ri-ds-table-shell">
           <div class="ri-ds-table-toolbar">
             ${tplSearch({ id: 'triage-search-connected', placeholder: 'Search this queue (server-side)…', ariaLabel: 'Search findings', compact: true, attrs: 'data-triage-search autocomplete="off"' })}
-            <label class="ri-muted">Per page
-              <select class="ri-ds-select" data-triage-page-size-select>
-                <option value="25">25</option>
-                <option value="50" selected>50</option>
-                <option value="100">100</option>
-              </select>
-            </label>
+            <div data-triage-page-size-host class="ri-ds-select-host" aria-label="Per page"></div>
             <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-prev>Previous</button>
             <span data-triage-page-info class="ri-muted">Page 1</span>
             <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-next>Next</button>
@@ -481,8 +476,10 @@ function syncPaginationUi(screen, body) {
     return;
   }
   nav.hidden = false;
-  const sizeSelect = nav.querySelector('[data-triage-page-size-select]');
-  if (sizeSelect && String(sizeSelect.value) !== String(pg.pageSize)) sizeSelect.value = String(pg.pageSize);
+  const sizeHost = nav.querySelector('[data-triage-page-size-host]');
+  if (sizeHost && String(sizeHost.dataset.dsSelectValue || '50') !== String(pg.pageSize)) {
+    sizeHost.dataset.dsSelectValue = String(pg.pageSize);
+  }
   const info = nav.querySelector('[data-triage-page-info]');
   if (info) info.textContent = `Page ${pg.page} of ${pg.totalPages || 1} · ${pg.totalItems} in view`;
   const prev = nav.querySelector('[data-triage-prev]');
@@ -624,6 +621,7 @@ export async function loadConnectedTriageScreen(screen, root, { force = false } 
 export async function hydrateConnectedTriage(root = document) {
   const state = getState();
   if (!isConnectedBackendActive(state)) return;
+  mountOperationalSelects(root);
   const board = root.querySelector('[data-triage-board]');
   const screen = root.querySelector('[data-triage-screen]');
   if (!board && !screen) return;
@@ -764,13 +762,12 @@ function bindTriagePagination(screen) {
       loadConnectedTriageScreen(screen, document);
     }
   });
-  nav.addEventListener('change', (event) => {
-    if (event.target.matches('[data-triage-page-size-select]')) {
-      screen.dataset.triagePageSize = event.target.value;
-      screen.dataset.triagePage = '1';
-      screen.dataset.loadKey = '';
-      loadConnectedTriageScreen(screen, document);
-    }
+  nav.addEventListener('ri-triage-page-size-change', () => {
+    const sizeHost = nav.querySelector('[data-triage-page-size-host]');
+    screen.dataset.triagePageSize = sizeHost?.dataset.dsSelectValue || '50';
+    screen.dataset.triagePage = '1';
+    screen.dataset.loadKey = '';
+    loadConnectedTriageScreen(screen, document);
   });
   const searchInput = nav.querySelector('[data-triage-search]');
   if (searchInput) {

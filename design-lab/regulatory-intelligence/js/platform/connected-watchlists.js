@@ -4,6 +4,7 @@
 import { esc, badge, formatDate } from '../components.js';
 import { getState } from '../store.js';
 import { isConnectedBackendActive } from './connected-mode.js';
+import { setFormSelectValue, upgradeFormSelects } from './ds-form-select-adapter.js';
 
 function apiBase(state) {
   return (state.platformConfig?.apiBaseUrl || '/api/ri-lab').replace(/\/$/, '');
@@ -110,6 +111,8 @@ export async function hydrateConnectedWatchlists(root = document) {
   const form = dialog?.querySelector('form');
   let watchlists = [];
 
+  if (form) upgradeFormSelects(form);
+
   const byId = () => new Map(watchlists.map((w) => [w.id, w]));
 
   function fillForm(w) {
@@ -117,7 +120,7 @@ export async function hydrateConnectedWatchlists(root = document) {
     form.querySelector('[data-wl-dialog-title]').textContent = w ? 'Edit watchlist' : 'New watchlist';
     form.elements.name.value = w?.name || '';
     form.elements.description.value = w?.description || '';
-    form.elements.scope.value = w?.scope === 'organisation' ? 'organisation' : 'personal';
+    setFormSelectValue(form, 'scope', w?.scope === 'organisation' ? 'organisation' : 'personal');
     form.querySelector('[data-wl-enabled]').checked = w ? w.enabled !== false : true;
     const f = w?.filters || {};
     form.elements.regulatorKeys.value = (f.regulatorKeys || []).join(', ');

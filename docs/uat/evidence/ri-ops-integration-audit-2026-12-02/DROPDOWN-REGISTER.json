@@ -1,0 +1,62 @@
+[
+  {
+    "id": "library-publication-type",
+    "page": "#/library",
+    "fix": "DS-002",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "feed-priority-regulator",
+    "page": "#/feed",
+    "fix": "DS-002",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "obligations-status-priority",
+    "page": "#/obligations",
+    "fix": "DS-002 hosts",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "ia-owner",
+    "page": "#/assessments",
+    "fix": "DS-002 host",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "triage-page-size",
+    "page": "#/triage/*",
+    "fix": "DS-002",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "create-change-publication",
+    "page": "change create",
+    "fix": "DS-002 mountCreateChangePublicationDsSelect",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "consultation-watchlist-modals",
+    "page": "consultations/watchlists",
+    "fix": "ds-form-select-adapter + setFormSelectValue",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "connected-panels",
+    "page": "forms/modals",
+    "fix": "upgradeFormSelects on bindViewHandlers",
+    "status": "CORRECTED_LOCALLY"
+  },
+  {
+    "id": "scenario-select",
+    "page": "#/dashboard",
+    "fix": "protected DS-002",
+    "status": "LIVE_VERIFIED_DESIGN"
+  },
+  {
+    "id": "regulatory-calendar-flyouts",
+    "page": "#/calendar",
+    "fix": "protected fixed-flyout",
+    "status": "LIVE_VERIFIED_DESIGN"
+  }
+]
