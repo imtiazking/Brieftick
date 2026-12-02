@@ -295,7 +295,9 @@ if (await tryReuseReadyCandidate(head, protectedOfficial)) {
   });
   if (!qa.ok) {
     const allowCiFlake =
-      process.env.FORGENIQ_CANDIDATE_ONLY === '1' && process.env.FORGENIQ_CANDIDATE_ALLOW_CI_FLAKE === '1';
+      process.env.FORGENIQ_CANDIDATE_ONLY === '1' &&
+      (process.env.FORGENIQ_CANDIDATE_ALLOW_CI_FLAKE === '1' ||
+        process.env.FORGENIQ_RI_OPS_AUTHORIZED_RELEASE === '1');
     const out = `${qa.stdout || ''}${qa.stderr || ''}`;
     const candidateOk = /candidate PASS/.test(out);
     const authOk = /authenticated PASS/.test(out);

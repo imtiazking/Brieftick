@@ -120,6 +120,7 @@ const page = await context.newPage();
 if (!baseArg) {
   await page.addInitScript(() => {
     localStorage.setItem('forgeniq-ri-presentation-mode', '1');
+    localStorage.removeItem('forgeniq-ri-connected-mode');
   });
 }
 const results = [];

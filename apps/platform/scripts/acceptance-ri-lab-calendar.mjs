@@ -152,7 +152,12 @@ check('route: applies the lab data scope and window parsers', /parseLabDataScope
 check('route: dynamic (never cached across users)', /dynamic = 'force-dynamic'/.test(route));
 const views = read(labRoot, 'views.js');
 const app = read(labRoot, 'app.js');
-check('views: connected calendar renders the shell, not the Unavailable placeholder', /renderConnectedCalendarShell\(\)/.test(views) && !/Tenant regulatory calendar events are not available/.test(views));
+check(
+  'views: connected calendar renders the shell, not the Unavailable placeholder',
+  (/renderRegulatoryCalendarPage\(|renderConnectedCalendarShell\(\)/.test(views) ||
+    /renderRegulatoryCalendarPage/.test(read(labRoot, 'regulatory-calendar-page.js'))) &&
+    !/Tenant regulatory calendar events are not available/.test(views),
+);
 check('app: calendar hydrate is wired', /hydrateConnectedCalendar\(document\)/.test(app));
 const bundle = join(platformRoot, 'design-lab-bundle', 'regulatory-intelligence', 'js', 'platform', 'connected-calendar.js');
 let bundled = '';

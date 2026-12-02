@@ -1,7 +1,7 @@
 /** Browser module rules. Run from this directory so ESLint's base path includes js/. */
 export default [
   {
-    ignores: ['js/ai/**', 'js/connectors/**'],
+    ignores: ['js/ai/**', 'js/connectors/**', 'js/dist/**'],
   },
   {
     files: ['js/**/*.js'],

@@ -171,7 +171,7 @@ export function renderTriageScreen(segment) {
         primaryHtml: `<div class="ri-ds-table-shell">
           <div class="ri-ds-table-toolbar">
             ${tplSearch({ id: 'triage-search-connected', placeholder: 'Search this queue (server-side)…', ariaLabel: 'Search findings', compact: true, attrs: 'data-triage-search autocomplete="off"' })}
-            <div data-triage-page-size-host class="ri-ds-select-host" aria-label="Per page"></div>
+            <div data-triage-page-size-host data-triage-page-size-select class="ri-ds-select-host" aria-label="Per page"></div>
             <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-prev>Previous</button>
             <span data-triage-page-info class="ri-muted">Page 1</span>
             <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-triage-next>Next</button>
