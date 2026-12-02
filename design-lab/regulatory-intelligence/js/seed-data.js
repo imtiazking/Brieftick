@@ -10,8 +10,10 @@ export const SCENARIOS = [
   { id: 'consumer-duty', label: 'Consumer Duty', primary: true },
   { id: 'op-resilience', label: 'Operational Resilience' },
   { id: 'third-party', label: 'Third-Party Risk / Outsourcing' },
-  { id: 'financial-crime', label: 'Financial Crime' },
 ];
+
+/** Demo seed track — not offered in presentation header; excluded from “All Scenarios”. */
+export const PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL = ['financial-crime'];
 
 export const MARKET_INTEL_URL = '/';
 

@@ -69,6 +69,7 @@ import { SCENARIOS, MARKET_INTEL_URL, PRODUCT_RI_LABEL, PRODUCT_MI_LABEL, DOCUME
 import { isWithinForwardDateWindow } from './workflow-helpers.js';
 import { renderViewSafe } from './router.js';
 import { isConcept1DashboardRoute } from './dashboard-concepts/concept1-header-route.js';
+import { mountSelect } from './design-system/components/select.js';
 import { viewPersistenceRecovery } from './error-views.js';
 import { confirmDialog } from './components.js';
 import { bindTerminalDetail } from './terminal-detail-modal.js';
@@ -464,6 +465,83 @@ function getRoute() {
 /** PERF-004 — drop stale async shell paints when a newer navigation/render wins. */
 let shellRenderGeneration = 0;
 
+/** RI-CHROME-SCENARIO-001 — presentation header scenario (DS-002, fixed flyout; RI-CAL-012 parity). */
+let chromeScenarioSelectCtrl = null;
+const chromeScenarioFlyoutOpen = { count: 0 };
+
+function chromePresentationScenarioId() {
+  const sid = getState().scenarioId;
+  const allowed = SCENARIOS.some((s) => s.id === sid);
+  return allowed ? sid : 'consumer-duty';
+}
+
+function normalizeChromePresentationScenario() {
+  const next = chromePresentationScenarioId();
+  if (getState().scenarioId !== next) setScenario(next);
+  return next;
+}
+
+function chromeScenarioSelectFlyout() {
+  return {
+    mode: 'fixed',
+    zIndex: 12100,
+    panelClass: 'ri-reg-cal-select__panel',
+    onOpenChange(open) {
+      chromeScenarioFlyoutOpen.count = Math.max(0, chromeScenarioFlyoutOpen.count + (open ? 1 : -1));
+      const isOpen = chromeScenarioFlyoutOpen.count > 0;
+      document.documentElement.classList.toggle('is-ri-chrome-scenario-open', isOpen);
+      queueMicrotask(() => {
+        const panel = document.querySelector('.ri-ds-select__panel[data-select-portal="scenario-select"]');
+        if (!panel) return;
+        panel.classList.toggle('ri-chrome-scenario-select__panel', isOpen);
+      });
+    },
+  };
+}
+
+function mountChromeScenarioSelect() {
+  chromeScenarioSelectCtrl?.destroy();
+  chromeScenarioSelectCtrl = null;
+  chromeScenarioFlyoutOpen.count = 0;
+  document.documentElement.classList.remove('is-ri-chrome-scenario-open');
+  const host = document.getElementById('scenario-select-host');
+  if (!host) return;
+  host.innerHTML = '';
+  const scenarioOptions = SCENARIOS.map((s) => ({ value: s.id, label: s.label }));
+  const scenarioValue = normalizeChromePresentationScenario();
+  chromeScenarioSelectCtrl = mountSelect(host, {
+    id: 'scenario-select',
+    options: scenarioOptions,
+    value: scenarioValue,
+    onChange: (next) => {
+      const id = typeof next === 'string' ? next : String(next ?? '');
+      if (!scenarioOptions.some((o) => o.value === id)) return;
+      setScenario(id);
+      const label = SCENARIOS.find((s) => s.id === id)?.label || id;
+      showToast(`Scenario: ${label} (filter applied where relevant)`);
+      renderShell();
+    },
+    flyout: chromeScenarioSelectFlyout(),
+  });
+  // Fixed flyout uses a document click listener; stop trigger bubble so open is not toggled shut.
+  host.querySelector('.ri-ds-select')?.addEventListener('click', (event) => {
+    if (event.target.closest('.ri-ds-select__trigger')) event.stopPropagation();
+  });
+}
+
+function syncChromeScenarioSelect() {
+  if (!isPresentationModeRequested() || isConnectedBackendActive(getState())) return;
+  const host = document.getElementById('scenario-select-host');
+  if (!host) return;
+  if (!chromeScenarioSelectCtrl) {
+    mountChromeScenarioSelect();
+    return;
+  }
+  const sid = chromePresentationScenarioId();
+  if (getState().scenarioId !== sid) setScenario(sid);
+  if (chromeScenarioSelectCtrl.getValue() !== sid) chromeScenarioSelectCtrl.setValue(sid);
+}
+
 async function renderShell() {
   const gen = ++shellRenderGeneration;
   const route = getRoute();
@@ -566,6 +644,7 @@ async function renderShell() {
   document.title = routeSeg === 'dashboard' ? DOCUMENT_TITLE_RI : `${DOCUMENT_TITLE_RI} · ${routeSeg}`;
   bindViewHandlers();
   scrollToSourceHighlight();
+  syncChromeScenarioSelect();
   requestAnimationFrame(() => {
     syncShellChromeHeight();
     if (isConcept1DashboardRoute()) {
@@ -593,13 +672,11 @@ function renderChromeScenarioControls() {
     return '<span class="ri-chrome__connected-hint" title="Connected mode uses tenant-scoped staging APIs">Connected catalogue</span>';
   }
   if (isPresentationModeRequested()) {
-    return `<label class="ri-scenario" title="Presentation scenarios — fictional data only">
+    return `<div class="ri-scenario" title="Presentation scenarios — fictional data only">
             <span class="sr-only">Presentation scenario</span>
-            <span>Scenario:</span>
-            <select id="scenario-select">
-              ${SCENARIOS.map((s) => `<option value="${s.id}"${s.id === getState().scenarioId ? ' selected' : ''}>${s.label}</option>`).join('')}
-            </select>
-          </label>`;
+            <span class="ri-scenario__label">Scenario:</span>
+            <div class="ri-chrome-scenario-select-host" id="scenario-select-host"></div>
+          </div>`;
   }
   return '<span class="ri-chrome__connected-hint" title="Sign in to load live tenant data">Live tenant data</span>';
 }
@@ -733,11 +810,7 @@ function bindChromeHandlers() {
       closeAccountChromeMenu();
     }
   });
-  document.getElementById('scenario-select')?.addEventListener('change', (e) => {
-    setScenario(e.target.value);
-    showToast(`Scenario: ${e.target.selectedOptions[0].text} (filter applied where relevant)`);
-    renderShell();
-  });
+  mountChromeScenarioSelect();
   document.getElementById('reset-dialog')?.addEventListener('close', (e) => {
     if (e.target.returnValue === 'confirm') {
       resetStore();
@@ -3257,6 +3330,7 @@ function init() {
   // Explicit review URL: ?mode=presentation — labelled demo data only (no live tenant bypass).
   consumePresentationModeQuery();
   initStore();
+  if (isPresentationModeRequested()) normalizeChromePresentationScenario();
   initCreateChangePublicationComboboxHandlers();
   let bootstrapOptions = { hardReset: true };
   if (shouldAutoConnectToBackend()) {

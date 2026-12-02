@@ -16,7 +16,7 @@ import {
   getEvidence,
 } from './store.js';
 import { isConnectedBackendActive } from './platform/connected-mode.js';
-import { SCENARIOS } from './seed-data.js';
+import { PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL, SCENARIOS } from './seed-data.js';
 
 /** Primary demo anchor change per scenario theme */
 export const SCENARIO_ANCHOR_CHANGES = {
@@ -47,7 +47,11 @@ export function routeForRecord(type, id) {
 }
 
 export function filterByScenario(items, scenarioId) {
-  if (!scenarioId || scenarioId === 'all') return items;
+  if (!scenarioId) return items;
+  if (scenarioId === 'all') {
+    const excluded = new Set(PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL);
+    return items.filter((i) => !excluded.has(i.scenario));
+  }
   return items.filter((i) => i.scenario === scenarioId);
 }
 

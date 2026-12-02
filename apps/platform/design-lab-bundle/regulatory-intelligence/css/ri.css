@@ -390,6 +390,59 @@ html[data-theme="split"] body.ri-body {
   font-size: 12px;
 }
 
+/* RI-CHROME-SCENARIO-001 — DS-002 trigger (panel uses ri-reg-cal-select__panel from calendar CSS). */
+.ri-chrome-scenario-select-host {
+  flex: 0 1 auto;
+  min-width: 228px;
+  max-width: min(300px, 46vw);
+}
+
+.ri-scenario .ri-ds-select {
+  width: 100%;
+}
+
+.ri-scenario .ri-ds-select__trigger {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 10px;
+  background-color: rgba(6, 10, 18, 0.82);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 42%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(241, 243, 245, 0.96);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.ri-scenario .ri-ds-select__trigger:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(8, 12, 22, 0.9);
+}
+
+.ri-scenario .ri-ds-select__value.is-placeholder {
+  color: rgba(180, 188, 200, 0.92);
+}
+
+html.is-ri-chrome-scenario-open .ri-layout__workspace {
+  pointer-events: none;
+}
+
+html.is-ri-chrome-scenario-open .ri-chrome,
+html.is-ri-chrome-scenario-open .ri-scenario,
+html.is-ri-chrome-scenario-open .ri-chrome-scenario-select-host {
+  pointer-events: auto;
+}
+
+html.is-ri-chrome-scenario-open .ri-ds-select__panel[data-select-portal='scenario-select'] {
+  pointer-events: auto;
+}
+
+/* Scenario flyout width — option typography in ri-reg-calendar-page.css (loads after DS-002). */
+.ri-chrome-scenario-select__panel.ri-ds-select__panel {
+  min-width: 228px;
+}
+
 .ri-chrome__link {
   font-family: var(--ri-mono);
   font-size: 10px;

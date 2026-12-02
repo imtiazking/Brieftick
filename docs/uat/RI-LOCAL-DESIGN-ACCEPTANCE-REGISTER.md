@@ -1,7 +1,7 @@
 # RI local design — formal acceptance register
 
 **Status:** Formally approved (local presentation / Design Lab review)  
-**Approval date:** 1 December 2026  
+**Approval date:** 1 December 2026 (dashboard / calendar baseline); **2 December 2026** (RI-DS-029 presentation Scenario dropdown)  
 **Approver:** Product owner (manual review on port 3001)
 
 ## Approved scope (design & presentation only)
@@ -29,6 +29,7 @@ The following were reviewed and **approved** in the stable local review environm
 | Searchable regulator dropdown | Approved |
 | All five premium calendar dropdowns (layering, readability, selection) | Approved |
 | Stable local review workflow (PERF-006, port 3001) | Approved |
+| **RI-DS-029** — Presentation header Scenario dropdown (DS-002 fixed flyout, 11px compact options, four scenarios; Financial Crime demo track excluded from picker and “All Scenarios”) | **Approved 2 Dec 2026** |
 
 ## Baseline (local Git)
 
@@ -36,7 +37,17 @@ The following were reviewed and **approved** in the stable local review environm
 | --- | --- |
 | Tag | `ri-local-design-approved-2026-12-01` |
 | Commit | `5218a08` (`Formal local RI design approval baseline (2026-12-01).`) |
+| Supplementary checkpoint (RI-DS-029 Scenario only) | Tag `ri-scenario-ds029-approved-2026-12-01` — see table below after commit |
 | Prior concept dashboard tag | `ri-concept1-design-approved-2026-12-01` @ `180bcd9` |
+
+### RI-DS-029 — closed
+
+| Item | Detail |
+| --- | --- |
+| Work item | Presentation chrome Scenario control — native select replaced with DS-002; portaled glass panel; 11px / 26px rows; options: All Scenarios, Consumer Duty, Operational Resilience, Third-Party Risk / Outsourcing |
+| Evidence | Browser verification on port **3001** (`mode=presentation`); computed option **11px** / weight **400** |
+| Status | **Closed** — product owner approved **2 December 2026** |
+| Original dashboard/calendar baseline | **Unchanged** — remains `5218a08` / `ri-local-design-approved-2026-12-01` |
 
 ## Preserved evidence (unchanged by this register)
 

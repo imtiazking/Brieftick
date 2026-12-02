@@ -252,7 +252,14 @@ export function mountSelect(root, opts) {
     }
   }
 
-  el.addEventListener('click', (event) => {
+  function portaledPanelEl() {
+    if (opts.flyout?.mode !== 'fixed') return null;
+    return document.querySelector(`.ri-ds-select__panel[data-select-portal="${CSS.escape(opts.id)}"]`);
+  }
+
+  function handleSelectInteraction(event) {
+    const portaled = portaledPanelEl();
+    if (!el.contains(event.target) && !portaled?.contains(event.target)) return;
     const target = event.target.closest('[data-value], [data-action], [data-remove], .ri-ds-select__trigger');
     if (!target) return;
     if (target.matches('.ri-ds-select__trigger')) {
@@ -280,7 +287,12 @@ export function mountSelect(root, opts) {
     if (target.hasAttribute('data-value')) {
       toggleValue(target.getAttribute('data-value'));
     }
-  });
+  }
+
+  el.addEventListener('click', handleSelectInteraction);
+  if (opts.flyout?.mode === 'fixed') {
+    document.addEventListener('click', handleSelectInteraction);
+  }
 
   el.addEventListener('input', (event) => {
     if (event.target.matches('.ri-ds-select__search')) {
@@ -332,6 +344,9 @@ export function mountSelect(root, opts) {
       clearFlyoutListeners();
       restorePortaledPanel();
       document.removeEventListener('mousedown', onDoc);
+      if (opts.flyout?.mode === 'fixed') {
+        document.removeEventListener('click', handleSelectInteraction);
+      }
       el.remove();
     },
   };

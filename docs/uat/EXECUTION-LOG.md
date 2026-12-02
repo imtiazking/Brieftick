@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI-DS-029 closed: presentation Scenario dropdown (supplementary checkpoint)
+
+| Item | Outcome |
+|---|---|
+| Work item | RI-DS-029 — DS-002 Scenario header select; 11px compact flyout; four presentation scenarios; exclude Financial Crime from picker and “All Scenarios” filter |
+| Approval | Product owner formal sign-off **2 Dec 2026** |
+| Register | `docs/uat/RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md` (RI-DS-029 row) |
+| Baseline preserved | `5218a08` / `ri-local-design-approved-2026-12-01` unchanged |
+| Supplementary | Local commit + tag `ri-scenario-ds029-approved-2026-12-01` |
+| Deploy / push | **None** |
+
 ## 2026-12-01 — Formal local design approval (baseline tag)
 
 | Item | Outcome |

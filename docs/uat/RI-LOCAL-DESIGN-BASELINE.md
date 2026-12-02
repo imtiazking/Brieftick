@@ -1,6 +1,7 @@
 # RI local design baseline — regression guard
 
-**Baseline tag:** `ri-local-design-approved-2026-12-01`  
+**Baseline tag:** `ri-local-design-approved-2026-12-01` @ `5218a08`  
+**Supplementary (RI-DS-029 Scenario dropdown):** `ri-scenario-ds029-approved-2026-12-01` — additive only; does not move the 1 Dec baseline tag.  
 **Approval register:** [RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md](./RI-LOCAL-DESIGN-ACCEPTANCE-REGISTER.md)
 
 ## Intent

@@ -21,6 +21,7 @@ import {
   KIND_LABEL,
 } from './platform/connected-calendar.js';
 import { DEMO_TODAY } from './workflow-helpers.js';
+import { PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL } from './seed-data.js';
 import { tplToolbar, tplSegment, tplBtn, tplFilterChips } from './design-system/ops-layouts.js';
 import { mountSelect } from './design-system/components/select.js';
 import { dsIcons } from './design-system/icons.js';
@@ -193,7 +194,6 @@ function kindLabel(kind) {
 
 function filterCalendarEventsForScenario(events, state) {
   const sid = state.scenarioId;
-  if (!sid || sid === 'all') return events;
   const matchId = (e) => {
     const map = {
       Publication: () => getPublication(e.recordId)?.scenario,
@@ -205,6 +205,11 @@ function filterCalendarEventsForScenario(events, state) {
     };
     return map[e.recordType]?.();
   };
+  if (!sid) return events;
+  if (sid === 'all') {
+    const excluded = new Set(PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL);
+    return events.filter((ev) => !excluded.has(matchId(ev)));
+  }
   return events.filter((ev) => matchId(ev) === sid);
 }
 
