@@ -117,13 +117,64 @@ async function openRoute(page, route) {
   }));
   page.off('pageerror', onError);
   const signIn = /sign in required|backend unavailable|log in to vercel/i.test(heading);
+  const viewUnavailable = /view unavailable/i.test(heading);
   return {
     heading: heading.slice(0, 100),
     signIn,
+    viewUnavailable,
     errors,
     ...snapshot,
-    headingOk: route.heading.test(heading),
+    headingOk: route.heading.test(heading) && !viewUnavailable,
   };
+}
+
+async function assertDashboardLifecycle(page) {
+  const lab = designLabEntry(origin);
+  const phases = [];
+  const collect = async (phase) => {
+    const errors = [];
+    const onError = (err) => errors.push(String(err?.message || err).slice(0, 240));
+    page.on('pageerror', onError);
+    if (phase === 'refresh') {
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 90_000 });
+    } else if (phase === 'return') {
+      await page.goto(`${lab}#/obligations`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 20_000 }).catch(() => {});
+      await page.goto(`${lab}#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    } else {
+      await page.goto(`${lab}#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 20_000 }).catch(() => {});
+    await page.waitForSelector('[data-c1-operational] .ri-dash-c1-kpi__card', { timeout: 45_000 }).catch(() => {});
+    const snap = await page.evaluate(() => {
+      const heading = document.querySelector('h1')?.innerText?.trim() || '';
+      return {
+        heading,
+        viewUnavailable: /view unavailable/i.test(heading),
+        kpis: document.querySelectorAll('[data-c1-operational] .ri-dash-c1-kpi__card').length,
+        widgets: document.querySelectorAll('[data-c1-widget-key]').length,
+        widgetErrors: document.querySelectorAll('[data-c1-widget-error]').length,
+        operational: document.querySelector('[data-c1-operational]') != null,
+        positionTitle: document.querySelector('.ri-dash-c1__position')?.textContent?.trim() || '',
+      };
+    });
+    page.off('pageerror', onError);
+    phases.push({ phase, ...snap, errors });
+    return { ...snap, errors };
+  };
+  const initial = await collect('initial');
+  const refreshed = await collect('refresh');
+  const returned = await collect('return');
+  const ok =
+    phases.every(
+      (p) =>
+        !p.viewUnavailable &&
+        p.operational &&
+        p.kpis >= 8 &&
+        p.positionTitle.includes('Regulatory Position') &&
+        p.errors.length === 0,
+    );
+  return { ok, phases, initial, refreshed, returned };
 }
 
 async function sessionCaps(page) {
@@ -166,6 +217,7 @@ try {
         view.nav > 0 &&
         view.headingOk &&
         !view.signIn &&
+        !view.viewUnavailable &&
         view.text > 40 &&
         !view.bootFallback &&
         dashboardOk &&
@@ -190,6 +242,13 @@ try {
       detail: `obligationReview ${caps.obligationReview} api ${pending.status} count ${pending.count ?? '-'}`,
       apiStatus: pending.status,
       count: pending.count,
+    });
+    const dashLife = await assertDashboardLifecycle(page);
+    record({
+      persona: 'C',
+      name: 'Dashboard lifecycle (load, refresh, return)',
+      ok: dashLife.ok,
+      detail: dashLife.phases.map((p) => `${p.phase}: kpis=${p.kpis} widgets=${p.widgets} err=${p.errors.length}`).join(' · '),
     });
   });
 

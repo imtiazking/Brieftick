@@ -130,7 +130,7 @@ export function buildIntelCarouselSlides(m) {
     const obls = scenarioFilter(getState().obligations || []);
     obligationTrend = monthBuckets(obls, (o) => o.effectiveDate);
   } else {
-    const cat = getConnectedCatalogue();
+    const cat = getConnectedCatalogue(getState());
     const obls = cat?.obligations || [];
     const pickDate = (o) => o.effectiveDate || o.dueDate || o.effective_date || o.due_date || null;
     const dated = obls.filter((o) => pickDate(o));

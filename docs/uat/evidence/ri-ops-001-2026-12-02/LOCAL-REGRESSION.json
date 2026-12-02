@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-02T13:03:19.410Z",
+  "fail": 0,
+  "pass": 7,
+  "checks": [
+    {
+      "id": "obligation-trend-state",
+      "ok": true,
+      "detail": "connected obligation trend uses getState()"
+    },
+    {
+      "id": "widget-guard-module",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "workspace-guard-wired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "slide-index-isolated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "widget-catalog-35",
+      "ok": true,
+      "detail": "count=35"
+    },
+    {
+      "id": "catalogue-access-getState",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "obligations-empty-safe",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -2,6 +2,27 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI-OPS-001 P0 dashboard View unavailable (local fix)
+
+| Item | Outcome |
+|---|---|
+| Ref | User report `RI-ERR-mx64homi-9` on candidate `dpl_69qmx…` |
+| Root cause | `buildIntelCarouselSlides` called `getConnectedCatalogue()` without `state` (`da797bf`) → `TypeError` on connected re-render → `viewErrorBoundary` |
+| Fix | `getConnectedCatalogue(getState())` + acceptance regression guard |
+| Evidence | `docs/uat/RI-OPS-001-P0-DASHBOARD-VIEW-UNAVAILABLE.md` |
+| Deploy / push | **None** — candidate still serves broken bundle until authorised redeploy |
+
+## 2026-12-02 — RI ops authorised candidate deploy (da797bf chain)
+
+| Item | Outcome |
+|---|---|
+| Commits | `da797bf` (integration), `476ac51` (QA fixes), `333caa5` (deploy gate) |
+| Candidate | `dpl_69qmxdU9JRQMZZryjNYUAiSRmzFn` → https://candidate-staging.forgeniq.com |
+| Official | **Unchanged** `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| RI-OPS-004 | Git preview builds **Canceled**; one CLI production build |
+| Auth smoke | **19/19 PASS** on candidate (post-alias); phase85h exited on unauth smoke |
+| Report | `docs/uat/RI-OPS-RELEASE-ACCEPTANCE-2026-12-02.md` |
+
 ## 2026-12-02 — RI operational integration (local tranche 2 — release checkpoint)
 
 | Item | Outcome |

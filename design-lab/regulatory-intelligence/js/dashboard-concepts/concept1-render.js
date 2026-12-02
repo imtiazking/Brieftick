@@ -16,6 +16,7 @@ import {
 import { defaultConcept1Layout } from './concept1-widget-catalog.js';
 import { readConcept1LayoutPrefs } from './concept1-layout-prefs.js';
 import { renderConcept1Workspace } from './concept1-workspace.js';
+import { runConcept1WidgetRender } from './concept1-widget-render-guard.js';
 const PLATFORM_TAGLINE = 'Regulatory Intelligence — know what changed, understand what it means, prove what you did.';
 
 export function concept1Header(m) {
@@ -39,31 +40,41 @@ export function concept1Header(m) {
 }
 
 export function concept1KpiRow(m) {
-  const kpis = buildConcept1Kpis(m);
-  const recJson = m.kpiReconciliation ? JSON.stringify(m.kpiReconciliation) : '';
-  const recBlock = recJson
-    ? `<script type="application/json" data-kpi-reconciliation hidden>${recJson}</script>`
-    : '';
-  const items = kpis
-    .map((k) => {
-      const unavail = k.unavailable ? ' aria-label="Data unavailable for this scope"' : '';
-      const title = k.unavailable ? ' title="Data unavailable for this scope"' : '';
-      return `<a class="ri-dash-c1-kpi__card ri-dash-c1-kpi__card--${esc(k.border)}" href="${esc(k.href)}" data-c1-kpi="${esc(k.key)}"${title}${unavail}>
+  const block = runConcept1WidgetRender('kpi-journey', 'Regulatory compliance journey', () => {
+    const kpis = buildConcept1Kpis(m);
+    const recJson = m.kpiReconciliation ? JSON.stringify(m.kpiReconciliation) : '';
+    const recBlock = recJson
+      ? `<script type="application/json" data-kpi-reconciliation hidden>${recJson}</script>`
+      : '';
+    const items = kpis
+      .map((k) => {
+        const unavail = k.unavailable ? ' aria-label="Data unavailable for this scope"' : '';
+        const title = k.unavailable ? ' title="Data unavailable for this scope"' : '';
+        return `<a class="ri-dash-c1-kpi__card ri-dash-c1-kpi__card--${esc(k.border)}" href="${esc(k.href)}" data-c1-kpi="${esc(k.key)}"${title}${unavail}>
       <div class="ri-dash-c1-kpi__icon-wrap">${k.icon}</div>
       <p class="ri-dash-c1-kpi__label">${esc(k.label)}</p>
       <p class="ri-dash-c1-kpi__value ri-dash-c1-serif">${esc(String(k.value))}</p>
       ${formatConcept1Movement(k.movement)}
     </a>`;
-    })
-    .join('');
-  return `${recBlock}<section class="ri-dash-c1__row ri-dash-c1__row--kpi ri-dash-c1__row--journey" aria-label="Regulatory compliance journey" data-c1-kpi-journey>${items}</section>`;
+      })
+      .join('');
+    return {
+      html: `${recBlock}<section class="ri-dash-c1__row ri-dash-c1__row--kpi ri-dash-c1__row--journey" aria-label="Regulatory compliance journey" data-c1-kpi-journey>${items}</section>`,
+      ariaLabel: 'Regulatory compliance journey',
+    };
+  });
+  return block.html;
 }
 
 export function concept1CustomizeShell(m) {
   const layout = readConcept1LayoutPrefs() || defaultConcept1Layout();
+  const workspace = runConcept1WidgetRender('workspace', 'Customisable intelligence workspace', () => ({
+    html: renderConcept1Workspace(m, layout),
+    ariaLabel: 'Customisable intelligence workspace',
+  }));
   return `<div class="ri-dash-c1__customize-root" data-c1-customize-root>
     <div class="ri-dash-c1__customize-body" data-c1-customize-body>
-      <div data-c1-workspace-host>${renderConcept1Workspace(m, layout)}</div>
+      <div data-c1-workspace-host>${workspace.html}</div>
     </div>
   </div>`;
 }

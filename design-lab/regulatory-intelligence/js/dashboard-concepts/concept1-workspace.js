@@ -17,6 +17,7 @@ import {
 } from './concept1-row4-data.js';
 import { catalogWidgetByKey } from './concept1-widget-catalog.js';
 import { getConcept1Slide } from './concept1-slide-index.js';
+import { runConcept1WidgetRender } from './concept1-widget-render-guard.js';
 import { getState } from '../store.js';
 import { buildNotifications } from '../workflow-helpers.js';
 import { getConnectedNotifications } from '../platform/connected-notifications.js';
@@ -84,9 +85,10 @@ function renderReviewsBody(m) {
 }
 
 function carouselBlock(m, panelType, carouselKey) {
-  const slides = panelSlides(m, panelType);
-  const initialSub = slides?.[0]?.sub;
-  return { slides, initialSub, inner: renderConcept1Carousel(carouselKey, slides) };
+  const slides = panelSlides(m, panelType) || [];
+  const initialSub = slides[0]?.sub;
+  const inner = slides.length ? renderConcept1Carousel(carouselKey, slides) : '<p class="ri-muted">No charts available in this scope.</p>';
+  return { slides, initialSub, inner };
 }
 
 function renderPanelWidget(m, panelType, itemId) {
@@ -148,8 +150,13 @@ function renderSlideWidget(m, slideId, itemId) {
 export function renderConcept1WorkspaceItem(m, item) {
   const cat = catalogWidgetByKey(item.widgetKey);
   if (!cat) return null;
-  if (cat.kind === 'panel' && cat.panelType) return renderPanelWidget(m, cat.panelType, item.id);
-  if (cat.slideId) return renderSlideWidget(m, cat.slideId, item.id);
+  const label = cat.label || item.widgetKey;
+  if (cat.kind === 'panel' && cat.panelType) {
+    return runConcept1WidgetRender(item.widgetKey, label, () => renderPanelWidget(m, cat.panelType, item.id));
+  }
+  if (cat.slideId) {
+    return runConcept1WidgetRender(item.widgetKey, label, () => renderSlideWidget(m, cat.slideId, item.id));
+  }
   return null;
 }
 

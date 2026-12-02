@@ -2263,3 +2263,25 @@ button.ri-dash-c1-cal__cell {
     margin-left: 0;
   }
 }
+
+.ri-dash-c1-widget-error {
+  border: 1px solid color-mix(in srgb, var(--ri-danger, #ef6464) 55%, transparent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  background: color-mix(in srgb, var(--ri-danger, #ef6464) 8%, var(--c1-glass-bg, #0b1420));
+}
+
+.ri-dash-c1-widget-error__title {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.ri-dash-c1-widget-error__msg {
+  margin: 0 0 4px;
+}
+
+.ri-dash-c1-widget-error__diag {
+  font-size: 0.82rem;
+  word-break: break-word;
+}

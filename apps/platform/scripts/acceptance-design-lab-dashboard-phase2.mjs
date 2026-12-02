@@ -86,6 +86,12 @@ const carouselData = readFileSync(join(lab, 'js', 'dashboard-concepts', 'concept
 if (carouselData.includes('data-c1-title') && !carouselData.includes('data-c1-select')) {
   pass('concept1 minimalist carousel nav (title + chevrons)');
 } else failMsg('concept1 minimalist carousel nav');
+if (!carouselData.includes('getConnectedCatalogue()')) {
+  pass('connected obligation trend passes store into getConnectedCatalogue');
+} else failMsg('connected obligation trend must not call getConnectedCatalogue() without state (RI-OPS-001)');
+const guardJs = join(lab, 'js', 'dashboard-concepts', 'concept1-widget-render-guard.js');
+if (existsSync(guardJs)) pass('concept1 widget render guard (RI-OPS-001 resilience)');
+else failMsg('concept1 widget render guard missing');
 if (existsSync(join(lab, 'js', 'dashboard-concepts', 'concept1-notifications-bell.js'))) {
   pass('concept1 notification bell module present');
 } else failMsg('concept1 notification bell module');

@@ -27,7 +27,7 @@ Locally completed in this checkpoint:
 
 Per-widget register: `WIDGET-INTEGRATION-REGISTER.json`, `complete-ri-ops-integration-audit.mjs` output.
 
-**Obligation trend:** `concept1-carousel-data.js` uses `getConnectedCatalogue().obligations` with `monthBuckets` on `effectiveDate` then `dueDate`. Empty/sparse → `renderConcept1Unavailable` with explicit reason string.
+**Obligation trend:** `concept1-carousel-data.js` uses `getConnectedCatalogue(getState()).obligations` with `monthBuckets` on `effectiveDate` then `dueDate`. Empty/sparse → `renderConcept1Unavailable` with explicit reason string. (RI-OPS-001: bare `getConnectedCatalogue()` caused connected dashboard `View unavailable`.)
 
 ## 2. Eight KPIs (code reconciliation)
 

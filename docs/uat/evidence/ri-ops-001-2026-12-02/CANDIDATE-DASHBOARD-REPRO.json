@@ -1,0 +1,12 @@
+{
+  "issue": "RI-OPS-001",
+  "deployment": "dpl_69qmxdU9JRQMZZryjNYUAiSRmzFn",
+  "host": "https://candidate-staging.forgeniq.com",
+  "script": "staging-design-lab-authenticated-smoke.mjs",
+  "runs": 3,
+  "dashboardFailures": 3,
+  "symptom": "FAIL C Dashboard View unavailable api 200",
+  "apiNote": "/api/ri-lab/dashboard returned 200 — failure is client-side view render",
+  "expectedFixCommit": "local (uncommitted) getConnectedCatalogue(getState())",
+  "recordedAt": "2026-12-02T12:55:00Z"
+}
