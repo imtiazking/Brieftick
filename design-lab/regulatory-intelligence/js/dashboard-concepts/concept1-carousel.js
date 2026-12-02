@@ -33,6 +33,7 @@ function mountCarousel(root) {
   const titleEl = root.querySelector('[data-c1-title]');
   const panel = root.closest('.ri-dash-c1-panel');
   const panelSub = panel?.querySelector('[data-c1-panel-sub]');
+  const panelTitle = panel?.querySelector('[data-c1-panel-title]');
 
   let index = readIndex(panelKey, slideCount);
   let touchStartX = 0;
@@ -45,6 +46,7 @@ function mountCarousel(root) {
     if (slide) {
       const graphTitle = slide.getAttribute('data-slide-title');
       if (titleEl && graphTitle) titleEl.textContent = graphTitle;
+      if (panelTitle && graphTitle) panelTitle.textContent = graphTitle;
       if (panelSub) {
         const sub = slide.getAttribute('data-slide-sub');
         if (sub) panelSub.textContent = sub;

@@ -2,15 +2,38 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — WDG-DEF dashboard widgets (9) — investigation + local fixes
+
+| Item | Outcome |
+|---|---|
+| Candidate | `dpl_64JyuPkPiF7wLSwTVccKWeeG7wQ2` — User C probe counts in `wdg-def-dashboard-2026-12-02/` |
+| Finding | 5 integration/aggregation defects; 4 genuine zeros; 1 matrix data gap |
+| Fix | Zero states, `cat.policies`/`cat.evidence`, obligationIds linkage, watchlist hotspots, risk severity fallback |
+| Deploy | **None** — local bundle sync only |
+
+## 2026-12-02 — WDG-DEF correction checkpoint (5 items)
+
+| Item | Outcome |
+|---|---|
+| Consultations | Bootstrap `GET /consultations`; tracker month buckets (deduped) |
+| Obligation–control | “No obligations to assess”; % only with denominator |
+| Evidence | Inventory vs obligation linkage separated |
+| Risk | **Risk severity distribution** fallback (not 5×5) |
+| Scope | Org footnotes + `WIDGET-DATA-COUNTS-BY-ORG.json` probe |
+| Checkpoint | `wdg-def-dashboard-2026-12-02/WIDGET-CORRECTION-CHECKPOINT.md` |
+
 ## 2026-12-02 — Design-only candidate deploy (authorised)
 
 | Item | Outcome |
 |---|---|
-| Scope | **`69b773c`** + parity docs; **`b68e70d` reverted** (`b156fcc`) — release contents verified |
-| Push | One targeted GitHub push |
-| Deploy | `phase85h` candidate-only → `candidate-staging.forgeniq.com` |
-| Tests | Calendar 41/41; design-lab imports + adapter contract PASS |
-| Promotion | **None** — official staging unchanged |
+| Scope | **`69b773c`** + parity docs; **`b68e70d` reverted** (`b156fcc`) — release contents verified in git |
+| Push | `8b0be78` → `feature/ri-classification-triage` |
+| Deploy | **`dpl_64JyuPkPiF7wLSwTVccKWeeG7wQ2`** @ **https://candidate-staging.forgeniq.com** |
+| Pre-deploy local | Calendar 41/41; design-lab imports + adapter contract PASS |
+| Post-deploy | Auth smoke **20/20**; ops acceptance **117 LIVE**, 0 defects |
+| Unauth smoke | Advisory fail (expected); auth smoke authoritative |
+| Promotion | **None** — official `dpl_42muYo7EF68TiggQYoX7CQFkd72E` unchanged |
+| Evidence | `docs/uat/evidence/design-lab-candidate-deploy-2026-12-02/` |
 
 ## 2026-12-02 — RI ops integration closeout (local commit, no deploy)
 

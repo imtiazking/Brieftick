@@ -150,7 +150,7 @@ export function concept1Row4(m) {
     </section>
     <section class="ri-dash-c1-panel ri-dash-c1-panel--risk-matrix">
       <header class="ri-dash-c1-panel__head">
-        <h2 class="ri-dash-c1-serif">Risk heatmap</h2>
+        <h2 class="ri-dash-c1-serif" data-c1-panel-title>${esc(riskSlides[0]?.title || 'Risk heatmap')}</h2>
         <p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(riskSlides[0].sub)}</p>
       </header>
       ${renderConcept1Carousel('risk-matrix', riskSlides)}

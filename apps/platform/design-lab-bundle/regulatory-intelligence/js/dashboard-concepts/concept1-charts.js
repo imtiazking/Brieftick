@@ -147,6 +147,29 @@ export function renderConcept1Unavailable({ title, message, demo }) {
   </div>`;
 }
 
+/** Accurate zero / empty register — not a service fault. Optional chart rows show explicit 0 counts. */
+export function renderConcept1ZeroState({ title, message, rows, footnote, ariaLabel }) {
+  const chart =
+    rows?.length > 0
+      ? renderConcept1HBoxChart(rows, { footnote, ariaLabel: ariaLabel || title })
+      : '';
+  return `<div class="ri-dash-c1-chart-unavail ri-dash-c1-chart-zero" role="status">
+    <p class="ri-dash-c1-chart-unavail__title">${esc(title || 'No records')}</p>
+    <p class="ri-dash-c1-muted">${esc(message)}</p>
+    ${chart}
+    <p class="ri-dash-c1-demo-tag">0 records (accurate empty state)</p>
+  </div>`;
+}
+
+/** Fallback when 5×5 likelihood×impact numerics are unavailable — not a heatmap. */
+export function renderConcept1RiskSeverityDistribution(rows, { footnote } = {}) {
+  return `<div class="ri-dash-c1-severity-fallback" role="img" aria-label="Risk severity distribution">
+    <p class="ri-dash-c1-chart-unavail__title">Risk severity distribution</p>
+    <p class="ri-dash-c1-muted">Likelihood × impact matrix unavailable — showing inherent / residual severity labels only.</p>
+    ${renderConcept1HBoxChart(rows, { footnote, ariaLabel: 'Risk severity distribution' })}
+  </div>`;
+}
+
 export function renderConcept1HBoxChart(rows, { footnote, ariaLabel }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   const items = rows

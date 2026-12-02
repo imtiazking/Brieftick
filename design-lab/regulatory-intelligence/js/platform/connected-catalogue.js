@@ -84,6 +84,8 @@ const EMPTY = {
   dashboardMetrics: null,
   dashboardCalendar: null,
   watchlistMatches: [],
+  consultations: [],
+  consultationTotal: 0,
   loadedAt: null,
 };
 
@@ -504,7 +506,7 @@ async function loadConnectedCatalogueInner(state, cat) {
     cat.orgMembers =
       membersRes.ok && membersBody.ok && Array.isArray(membersBody.members) ? membersBody.members : [];
     try {
-      const [notifRes, dashRes, calRes, watchRes] = await Promise.all([
+      const [notifRes, dashRes, calRes, watchRes, consultRes] = await Promise.all([
         fetch(`${base}/notifications`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }),
         fetch(scopedApiUrl(base, '/dashboard'), { credentials: 'same-origin', headers: { Accept: 'application/json' } }),
         fetch(scopedApiUrl(base, '/calendar?window=90&dataScope=operational'), {
@@ -515,11 +517,13 @@ async function loadConnectedCatalogueInner(state, cat) {
           credentials: 'same-origin',
           headers: { Accept: 'application/json' },
         }),
+        fetch(`${base}/consultations`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }),
       ]);
       const notifBody = await notifRes.json().catch(() => ({}));
       const dashBody = await dashRes.json().catch(() => ({}));
       const calBody = await calRes.json().catch(() => ({}));
       const watchBody = await watchRes.json().catch(() => ({}));
+      const consultBody = await consultRes.json().catch(() => ({}));
       if (notifRes.ok && notifBody.ok) {
         cat.notifications = notifBody.notifications || [];
         cat.notificationsUnreadCount = notifBody.unreadCount ?? 0;
@@ -546,6 +550,15 @@ async function loadConnectedCatalogueInner(state, cat) {
         cat.watchlistMatches = Array.isArray(watchBody.matches) ? watchBody.matches : [];
       } else {
         cat.watchlistMatches = [];
+      }
+      if (consultRes.ok && consultBody.ok) {
+        cat.consultations = Array.isArray(consultBody.consultations) ? consultBody.consultations : [];
+        cat.consultationTotal = Number.isFinite(Number(consultBody.total))
+          ? Number(consultBody.total)
+          : cat.consultations.length;
+      } else {
+        cat.consultations = [];
+        cat.consultationTotal = 0;
       }
     } catch {
       /* dashboard/notifications optional until staging migration applied */

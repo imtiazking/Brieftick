@@ -15,8 +15,16 @@ import {
   renderConcept1ToneHBoxChart,
   renderConcept1RankedList,
   renderConcept1RiskHeatmap,
+  renderConcept1RiskSeverityDistribution,
   renderConcept1Unavailable,
+  renderConcept1ZeroState,
 } from './concept1-charts.js';
+import {
+  connectedAttentionHotspots,
+  inherentRiskDistribution,
+  materialOpenChanges,
+  organisationScopeFootnote,
+} from './concept1-connected-widgets.js';
 
 function countBy(items, keyFn) {
   const map = new Map();
@@ -201,15 +209,17 @@ export function buildHotspotsCarouselSlides(m) {
   const st = getState();
   const pubs = getViewPublications();
   const today = m.dataAsOfIso || DEMO_TODAY;
-  const hotspots = attentionHotspots(pubs);
   const cat = getConnectedCatalogue(st);
+  const hotspots = m.connected
+    ? connectedAttentionHotspots(cat, pubs, getViewChanges())
+    : attentionHotspots(pubs);
   const obls = m.connected ? cat.obligations || [] : scenarioFilter(st.obligations || []);
   const oblStatus = obls.length ? countBy(obls, (o) => o.status || 'Unknown') : null;
   const deadlines = m.connected ? connectedDeadlineBuckets(today) : deadlineBuckets(st, today);
   const changes = getViewChanges();
-  const material = (m.connected
-    ? changes.filter((c) => c.materiality === 'High' && !['Implemented', 'Closed', 'Complete'].includes(c.status))
-    : changes.filter((c) => c.materiality === 'High' && c.status !== 'Complete')
+  const material = (m.connected ? materialOpenChanges(changes) : changes.filter(
+      (c) => c.materiality === 'High' && c.status !== 'Complete',
+    )
   ).map((c) => ({
     label: c.title || c.id,
     value: 1,
@@ -231,11 +241,23 @@ export function buildHotspotsCarouselSlides(m) {
               hotspots.map((h) => ({ ...h, tone: h.tone })),
               { ariaLabel: 'Regulatory hotspots', footnote: m.connected ? 'Weights from catalogue priority and workflow flags only.' : demoFoot(m) },
             )
-          : renderConcept1Unavailable({
-              title: 'Regulatory hotspots',
-              message: 'No high-attention catalogue signals in the current view (distinct from zero catalogue records).',
-              demo: !m.connected,
-            }),
+          : m.connected
+            ? renderConcept1ZeroState({
+                title: 'Regulatory hotspots',
+                message:
+                  'No scored hotspot signals from watchlist matches, high-materiality open changes, or high-priority catalogue rows for this tenant.',
+                rows: [
+                  { label: 'Watchlist matches', value: (cat.watchlistMatches || []).length },
+                  { label: 'Open material changes', value: materialOpenChanges(changes).length },
+                  { label: 'Operational changes', value: changes.length },
+                ],
+                footnote: 'Signals use existing watchlist, change, and publication APIs only.',
+              })
+            : renderConcept1Unavailable({
+                title: 'Regulatory hotspots',
+                message: 'No high-attention catalogue signals in the current view (distinct from zero catalogue records).',
+                demo: !m.connected,
+              }),
     },
     {
       id: 'obligation-implementation',
@@ -276,11 +298,24 @@ export function buildHotspotsCarouselSlides(m) {
               ariaLabel: 'Material regulatory changes',
               footnote: m.connected ? 'From connected changes register materiality field.' : demoFoot(m),
             })
-          : renderConcept1Unavailable({
-              title: 'Material regulatory changes',
-              message: 'No open high-materiality changes in the current tenant view.',
-              demo: !m.connected,
-            }),
+          : m.connected
+            ? renderConcept1ZeroState({
+                title: 'Material regulatory changes',
+                message: '0 open high- or critical-materiality regulatory changes in tenant-work (operational scope).',
+                rows: [
+                  { label: 'All changes (operational)', value: changes.length },
+                  {
+                    label: 'High/Critical materiality (any status)',
+                    value: changes.filter((c) => /^(high|critical)/i.test(String(c.materiality || ''))).length,
+                  },
+                ],
+                footnote: 'From GET /api/ri-lab/tenant-work changes[].',
+              })
+            : renderConcept1Unavailable({
+                title: 'Material regulatory changes',
+                message: 'No open high-materiality changes in the current tenant view.',
+                demo: !m.connected,
+              }),
     },
   ];
 }
@@ -335,27 +370,48 @@ export function buildRiskMatrixCarouselSlides(m) {
       ]
     : null;
 
+  const severityRows = inherentRiskDistribution(risks);
+  const matrixAvailable = plotted > 0;
+  const severityFallback = !matrixAvailable && risks.length > 0 && m.connected;
+
   return [
     {
       id: 'risk-heatmap',
-      title: 'Risk heatmap',
-      sub: 'Likelihood × impact (5×5) where rated',
+      title: matrixAvailable ? 'Risk heatmap' : severityFallback ? 'Risk severity distribution' : 'Risk heatmap',
+      sub: matrixAvailable
+        ? 'Likelihood × impact (5×5) where rated'
+        : severityFallback
+          ? 'Severity labels only — not a 5×5 matrix'
+          : 'Likelihood × impact (5×5) where rated',
       body:
-        plotted > 0
+        matrixAvailable
           ? renderConcept1RiskHeatmap(grid, {
               ariaLabel: 'Risk heatmap',
-              footnote: m.connected ? 'Plotted from likelihood and impact fields on loaded risk rows.' : demoFoot(m),
+              footnote: m.connected
+                ? `Plotted from likelihood and impact fields on loaded risk rows. ${organisationScopeFootnote(st)}`
+                : demoFoot(m),
             })
-          : renderConcept1Unavailable({
-              title: 'Risk heatmap',
-              message:
-                risks.length > 0
-                  ? 'Risk register rows lack numeric likelihood and impact ratings — severity labels alone cannot populate a 5×5 matrix on this surface.'
-                  : m.connected
-                    ? 'Risk register detail not loaded for heatmap plotting.'
-                    : 'No scenario risks in the active demonstration portfolio.',
-              demo: !m.connected,
-            }),
+          : severityFallback
+            ? renderConcept1RiskSeverityDistribution(severityRows, {
+                footnote: `GET /api/ri-lab/tenant-governance · ${organisationScopeFootnote(st)}`,
+              })
+            : m.connected && risks.length === 0
+              ? renderConcept1ZeroState({
+                  title: 'Risk heatmap',
+                  message: '0 risks in operational governance register for this organisation.',
+                  rows: [{ label: 'Risks', value: cat.tenantGovernanceCounts?.risks ?? 0 }],
+                  footnote: organisationScopeFootnote(st),
+                })
+              : renderConcept1Unavailable({
+                  title: 'Risk heatmap',
+                  message:
+                    risks.length > 0
+                      ? 'Risk register rows lack numeric likelihood and impact ratings — severity labels alone cannot populate a 5×5 matrix on this surface.'
+                      : m.connected
+                        ? 'Risk register detail not loaded for heatmap plotting.'
+                        : 'No scenario risks in the active demonstration portfolio.',
+                  demo: !m.connected,
+                }),
     },
     {
       id: 'control-effectiveness',

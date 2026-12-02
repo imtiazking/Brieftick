@@ -87,12 +87,13 @@ function renderReviewsBody(m) {
 function carouselBlock(m, panelType, carouselKey) {
   const slides = panelSlides(m, panelType) || [];
   const initialSub = slides[0]?.sub;
+  const initialTitle = slides[0]?.title;
   const inner = slides.length ? renderConcept1Carousel(carouselKey, slides) : '<p class="ri-muted">No charts available in this scope.</p>';
-  return { slides, initialSub, inner };
+  return { slides, initialSub, initialTitle, inner };
 }
 
 function renderPanelWidget(m, panelType, itemId) {
-  const meta = PANEL_META[panelType];
+  let meta = PANEL_META[panelType];
   if (!meta) return { html: '', ariaLabel: panelType };
   const carouselKeys = {
     intelligence: 'intel',
@@ -108,6 +109,9 @@ function renderPanelWidget(m, panelType, itemId) {
     const block = carouselBlock(m, panelType, carouselKeys[panelType]);
     body = block.inner;
     initialSub = block.initialSub || meta.sub;
+    if (panelType === 'risk-matrix' && block.initialTitle) {
+      meta = { ...meta, title: block.initialTitle };
+    }
   } else if (panelType === 'timeline') {
     body = `<div class="ri-dash-c1-timeline">${timelineList(m)}</div>`;
   } else if (panelType === 'priority-actions') {
@@ -119,9 +123,10 @@ function renderPanelWidget(m, panelType, itemId) {
   } else if (panelType === 'reviews-approvals') {
     body = renderReviewsBody(m);
   }
+  const panelTitleAttr = panelType === 'risk-matrix' ? ' data-c1-panel-title' : '';
   const html = `<section class="ri-dash-c1-panel ri-dash-c1-panel--${esc(meta.class)}" data-c1-panel-item="${esc(itemId)}">
     <header class="ri-dash-c1-panel__head">
-      <h2 class="ri-dash-c1-serif">${esc(meta.title)}</h2>
+      <h2 class="ri-dash-c1-serif"${panelTitleAttr}>${esc(meta.title)}</h2>
       ${initialSub ? `<p class="ri-dash-c1-panel__sub" data-c1-panel-sub>${esc(initialSub)}</p>` : ''}
     </header>
     ${body}

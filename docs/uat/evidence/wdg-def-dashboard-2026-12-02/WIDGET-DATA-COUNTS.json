@@ -1,0 +1,175 @@
+{
+  "capturedAt": "2026-12-02T19:05:17.029Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "note": "Deprecated single-tenant file — use WIDGET-DATA-COUNTS-BY-ORG.json",
+  "organisations": [
+    {
+      "persona": "A",
+      "base": "https://candidate-staging.forgeniq.com",
+      "organisation": {
+        "id": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "name": "FORGENIQ AI Development",
+        "role": "COMPLIANCE_MANAGER"
+      },
+      "counts": {
+        "obligations": 0,
+        "obligationsWithEvidenceIds": 0,
+        "changes": 0,
+        "materialOpenHigh": 0,
+        "risks": 3,
+        "controls": 3,
+        "controlsWithObligationIds": 0,
+        "policies": 0,
+        "evidence": 10,
+        "assuranceReviews": 0,
+        "publicationsInView": 373,
+        "consultationTrackerTotal": 3,
+        "consultationTrackerWithClosingDate": 0,
+        "watchlistMatches": 3
+      },
+      "dashboardSummary": {
+        "publicationsNew30d": 175,
+        "publicationsAwaitingTriage": 2,
+        "changesOpen": 0,
+        "obligationsActive": 0,
+        "obligationsOverdue": 0,
+        "obligationsInReview": 0,
+        "actionsDueSoon": 9,
+        "actionsOverdue": 0,
+        "findingsOpen": 0,
+        "assuranceOpen": 0,
+        "impactsInProgress": 0,
+        "impactsInReview": 0,
+        "pendingApprovals": 0,
+        "risksOpen": 3,
+        "controlsTracked": 3,
+        "unreadNotifications": 40,
+        "upcomingDeadlines": 0,
+        "sourceHealth": {
+          "healthy": 39,
+          "degraded": 0,
+          "failing": 1,
+          "stale": 0
+        }
+      },
+      "http": {
+        "session": 200,
+        "work": 200,
+        "gov": 200,
+        "pubs": 200,
+        "dash": 200,
+        "consultations": 200
+      }
+    },
+    {
+      "persona": "B",
+      "base": "https://candidate-staging.forgeniq.com",
+      "organisation": {
+        "id": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "name": "FORGENIQ AI Development",
+        "role": "REVIEWER"
+      },
+      "counts": {
+        "obligations": 0,
+        "obligationsWithEvidenceIds": 0,
+        "changes": 0,
+        "materialOpenHigh": 0,
+        "risks": 3,
+        "controls": 3,
+        "controlsWithObligationIds": 0,
+        "policies": 0,
+        "evidence": 10,
+        "assuranceReviews": 0,
+        "publicationsInView": 373,
+        "consultationTrackerTotal": 3,
+        "consultationTrackerWithClosingDate": 0,
+        "watchlistMatches": 3
+      },
+      "dashboardSummary": {
+        "publicationsNew30d": 175,
+        "publicationsAwaitingTriage": 2,
+        "changesOpen": 0,
+        "obligationsActive": 0,
+        "obligationsOverdue": 0,
+        "obligationsInReview": 0,
+        "actionsDueSoon": 9,
+        "actionsOverdue": 0,
+        "findingsOpen": 0,
+        "assuranceOpen": 0,
+        "impactsInProgress": 0,
+        "impactsInReview": 0,
+        "pendingApprovals": 0,
+        "risksOpen": 3,
+        "controlsTracked": 3,
+        "unreadNotifications": 24,
+        "upcomingDeadlines": 0
+      },
+      "http": {
+        "session": 200,
+        "work": 200,
+        "gov": 200,
+        "pubs": 200,
+        "dash": 200,
+        "consultations": 200
+      }
+    },
+    {
+      "persona": "C",
+      "base": "https://candidate-staging.forgeniq.com",
+      "organisation": {
+        "id": "b8f5e3a1-00ad-4000-8000-000000000001",
+        "name": "FORGENIQ AI Development",
+        "role": "COMPLIANCE_MANAGER"
+      },
+      "counts": {
+        "obligations": 0,
+        "obligationsWithEvidenceIds": 0,
+        "changes": 0,
+        "materialOpenHigh": 0,
+        "risks": 3,
+        "controls": 3,
+        "controlsWithObligationIds": 0,
+        "policies": 0,
+        "evidence": 10,
+        "assuranceReviews": 0,
+        "publicationsInView": 373,
+        "consultationTrackerTotal": 3,
+        "consultationTrackerWithClosingDate": 0,
+        "watchlistMatches": 3
+      },
+      "dashboardSummary": {
+        "publicationsNew30d": 175,
+        "publicationsAwaitingTriage": 2,
+        "changesOpen": 0,
+        "obligationsActive": 0,
+        "obligationsOverdue": 0,
+        "obligationsInReview": 0,
+        "actionsDueSoon": 9,
+        "actionsOverdue": 0,
+        "findingsOpen": 0,
+        "assuranceOpen": 0,
+        "impactsInProgress": 0,
+        "impactsInReview": 0,
+        "pendingApprovals": 0,
+        "risksOpen": 3,
+        "controlsTracked": 3,
+        "unreadNotifications": 12,
+        "upcomingDeadlines": 0,
+        "sourceHealth": {
+          "healthy": 39,
+          "degraded": 0,
+          "failing": 1,
+          "stale": 0
+        }
+      },
+      "http": {
+        "session": 200,
+        "work": 200,
+        "gov": 200,
+        "pubs": 200,
+        "dash": 200,
+        "consultations": 200
+      }
+    }
+  ]
+}
