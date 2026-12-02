@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI-OPS-001 recovery deploy + hosted acceptance
+
+| Item | Outcome |
+|---|---|
+| Commit | `0461d48` — obligation trend state + widget render guards + regression scripts |
+| Candidate | **`dpl_HZwxiZGdK4RijVQjgUrc3247mxfo`** @ https://candidate-staging.forgeniq.com |
+| Builds | 1 production READY; 1 git preview **Canceled** (RI-OPS-004) |
+| Auth smoke | **3× 20/20 PASS** (incl. dashboard lifecycle) |
+| Official | **Unchanged** `dpl_42muYo7E…` |
+| Report | `docs/uat/RI-OPS-001-RECOVERY-ACCEPTANCE-2026-12-02.md` |
+
 ## 2026-12-02 — RI-OPS-001 P0 dashboard View unavailable (local fix)
 
 | Item | Outcome |
@@ -10,7 +21,7 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Root cause | `buildIntelCarouselSlides` called `getConnectedCatalogue()` without `state` (`da797bf`) → `TypeError` on connected re-render → `viewErrorBoundary` |
 | Fix | `getConnectedCatalogue(getState())` + acceptance regression guard |
 | Evidence | `docs/uat/RI-OPS-001-P0-DASHBOARD-VIEW-UNAVAILABLE.md` |
-| Deploy / push | **None** — candidate still serves broken bundle until authorised redeploy |
+| Deploy / push | Superseded by recovery tranche above |
 
 ## 2026-12-02 — RI ops authorised candidate deploy (da797bf chain)
 

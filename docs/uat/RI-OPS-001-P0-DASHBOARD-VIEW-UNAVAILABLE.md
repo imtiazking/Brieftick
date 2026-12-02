@@ -1,6 +1,6 @@
 # RI-OPS-001 (reopened P0) — Dashboard “View unavailable”
 
-**Status:** Root cause confirmed · local fix applied · **candidate `dpl_69qmx…` still broken** until authorised redeploy  
+**Status:** **RESOLVED** on candidate `dpl_HZwxiZGdK4RijVQjgUrc3247mxfo` (git `0461d48`) — 3× auth smoke 20/20 PASS  
 **User reference:** `RI-ERR-mx64homi-9`  
 **Symptom:** Connected catalogue ribbon active · full-page `View unavailable` · `FORGENIQ could not complete this action`  
 **Introduced:** `da797bf` (2026-12-02 obligation-trend connected path) on candidate `dpl_69qmxdU9JRQMZZryjNYUAiSRmzFn`  

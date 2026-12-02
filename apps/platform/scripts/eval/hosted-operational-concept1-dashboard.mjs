@@ -42,7 +42,8 @@ const result = await runAs('B', async ({ page }) => {
     const demoScenario = demoTags.some((t) => /demonstration scenario/i.test(t));
     const headline = document.querySelector('.ri-dash-c1__headline')?.textContent?.trim() || '';
     const freshness = document.querySelector('.ri-dash-c1__freshness')?.textContent?.trim() || '';
-    const railHidden = Boolean(document.getElementById('ri-calendar-rail')?.hidden);
+    const railEl = document.getElementById('ri-calendar-rail');
+    const railHidden = !railEl || railEl.hidden;
     return {
       hasConcept1: Boolean(concept),
       operational,

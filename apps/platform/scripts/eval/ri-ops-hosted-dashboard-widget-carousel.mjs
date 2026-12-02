@@ -24,7 +24,8 @@ await requireUatPersonas(['C'], { label: 'ri-ops-dashboard-widgets' });
 
 const payload = await runAs('C', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e?.message || e).slice(0, 240)));
+  const onPageError = (e) => errors.push(String(e?.message || e).slice(0, 240));
+  page.on('pageerror', onPageError);
   await page.goto(`${LAB}#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
   await page.waitForFunction(() => document.documentElement.dataset.riMounted === '1', null, { timeout: 60_000 });
   await page.waitForSelector('[data-c1-operational] .ri-dash-c1-kpi__card', { timeout: 45_000 }).catch(() => {});
@@ -50,7 +51,7 @@ const payload = await runAs('C', async ({ page }) => {
     };
   }, [...catalogTxt.matchAll(/slideId:\s*'([^']+)'/g)].map((m) => m[1]));
 
-  page.off('pageerror');
+  page.off('pageerror', onPageError);
   const ok =
     !probe.viewUnavailable &&
     probe.kpis >= 8 &&
