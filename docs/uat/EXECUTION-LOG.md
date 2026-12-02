@@ -2,6 +2,26 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI-CAL assurance tranche (migration review, scheduler, tests)
+
+| Item | Outcome |
+|---|---|
+| Migration | Assurance report — additive, audit, soft delete; not applied remotely |
+| Reminders | `/api/internal/ri-calendar/reminder-tick` + removed GET side-effects |
+| Tests | `acceptance-ri-lab-calendar-assurance.mjs` 76 code-level checks |
+| Visual | Presentation review on port 3001 — `VISUAL-REVIEW.md` |
+| Scheduler | Proposed Vercel cron in `SCHEDULER-PROPOSAL.md` (approval only) |
+
+## 2026-12-02 — RI-CAL-006–010 calendar enhancements (local, no deploy)
+
+| Item | Outcome |
+|---|---|
+| Programme | `docs/uat/RI-CAL-006-010-PROGRAMME.md` |
+| API | GET calendar merges manual events; POST/PATCH/DELETE `/calendar/events` |
+| Migration | `20261202160000_ri_manual_calendar_events.sql` — **approval only, not applied remotely** |
+| UI | `#/calendar` manual dialog, badges, edit/delete; design baseline preserved |
+| Tests | `acceptance-ri-lab-calendar.mjs` 41/41; `acceptance-ri-lab-calendar-manual.mjs` 6/6 |
+
 ## 2026-12-02 — RI ops integration closeout (local commit, no deploy)
 
 | Item | Outcome |

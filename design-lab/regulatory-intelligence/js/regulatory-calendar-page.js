@@ -32,6 +32,13 @@ import {
   eventMatchesRegulatorFilter,
   JURISDICTION_ALL,
 } from './regulatory-calendar-catalogue.js';
+import {
+  bindManualCalendarActions,
+  calendarEventMetaLine,
+  getDemoManualCalendarEvents,
+  openManualCalendarDialog,
+  renderManualEventActions,
+} from './platform/calendar-manual-events.js';
 
 const CATEGORY_FILTERS = [
   { id: 'ALL', label: 'All' },
@@ -42,6 +49,7 @@ const CATEGORY_FILTERS = [
   { id: 'assessment', label: 'Assessments' },
   { id: 'action', label: 'Actions' },
   { id: 'policy', label: 'Policy reviews' },
+  { id: 'manual', label: 'Manual' },
 ];
 
 const KIND_TO_CATEGORY = {
@@ -52,6 +60,7 @@ const KIND_TO_CATEGORY = {
   assessment: 'assessment',
   action: 'action',
   policy: 'policy',
+  manual: 'manual',
 };
 
 const DEFAULT_WINDOW = 365;
@@ -271,6 +280,8 @@ function normalizeConnectedEvents(events) {
     href: calendarEventHref(e),
     kindLabel: kindLabel(e.kind),
     regulator: e.regulator || e.regulatorAcronym || e.regulatorKey || e.acronym || '',
+    eventSource: e.eventSource || (String(e.id || '').startsWith('CAL-M-') ? 'manual' : 'derived'),
+    editable: e.editable ?? e.eventSource === 'manual',
   }));
 }
 
@@ -449,9 +460,11 @@ function renderDayDetail(selectedIso, events, { demo }) {
       const uat = e.dataProvenance === 'uat_authorised' ? ` ${badge('Authorised UAT', 'info')}` : '';
       const reg = e.regulator ? `<span class="ri-reg-cal-detail__reg">${esc(e.regulator)}</span>` : '';
       const st = e.status ? `<span class="ri-dash-c1-muted"> · ${esc(String(e.status))}</span>` : '';
-      return `<li>
+      const meta = calendarEventMetaLine(e);
+      return `<li data-cal-detail-item>
         <a class="ri-ds-link ri-ds-link--title" href="${esc(e.href)}">${esc(e.title)}</a>
-        <span class="ri-reg-cal-detail__meta">${esc(e.kindLabel)}${st}${uat}${reg}</span>
+        <span class="ri-reg-cal-detail__meta">${esc(e.kindLabel)}${st}${uat}${reg} ${meta}</span>
+        ${renderManualEventActions(e)}
       </li>`;
     })
     .join('');
@@ -1048,6 +1061,34 @@ function bindControls(root) {
 
   mountCalSelects(root);
 
+  const ui0 = readUiState(root);
+  if (ui0.connected || ui0.demo) {
+    bindManualCalendarActions(root, {
+      getEvents: () => pageStore.get(root)?.events || [],
+      reload: () => (ui0.connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+    });
+    root.querySelector('[data-ri-reg-cal-add-manual]')?.addEventListener('click', () => {
+      const ui = readUiState(root);
+      openManualCalendarDialog({
+        mode: 'create',
+        defaultDate: ui.selected || pageStore.get(root)?.todayIso || operationalTodayIso(),
+        onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+      });
+    });
+  }
+
+function reloadDemoCalendar(root) {
+  const state = getState();
+  const base = normalizeDemoEvents(state);
+  const manual = getDemoManualCalendarEvents();
+  pageStore.set(root, {
+    events: [...base, ...manual],
+    meta: { rangeText: 'Demonstration data · manual events stored in session only' },
+    todayIso: demoTodayIso(),
+  });
+  paint(root);
+}
+
   root.querySelector('[data-ri-reg-cal-prev]')?.addEventListener('click', () => {
     const ui = readUiState(root);
     const step = ui.view === 'year' ? 12 : 1;
@@ -1189,6 +1230,7 @@ export function renderRegulatoryCalendarPage(state = getState(), { banners = '' 
         'data-ri-reg-cal-view',
       )}
       ${tplBtn('Today', { variant: 'secondary', attrs: 'type="button" data-ri-reg-cal-today' })}
+      ${tplBtn('Add event', { variant: 'primary', attrs: 'type="button" data-ri-reg-cal-add-manual' })}
       ${tplBtn(dsIcons.chevronLeft, { variant: 'secondary', attrs: 'type="button" aria-label="Previous month" data-ri-reg-cal-prev' })}
       ${tplBtn(dsIcons.chevronRight, { variant: 'secondary', attrs: 'type="button" aria-label="Next month" data-ri-reg-cal-next' })}
       ${month}
@@ -1225,14 +1267,7 @@ export function hydrateRegulatoryCalendarPage(doc = document) {
     const ui = readUiState(root);
     const firstBind = root.dataset.riRegCalBound !== '1';
     if (ui.demo) {
-      const events = normalizeDemoEvents(state);
-      pageStore.set(root, {
-        events,
-        meta: {
-          rangeText: `Demonstration events · ${events.length} in scenario · anchored to ${formatDate(DEMO_TODAY)}`,
-        },
-        todayIso: demoTodayIso(),
-      });
+      reloadDemoCalendar(root);
     }
     bindControls(root);
     if (ui.connected && firstBind) loadConnectedEvents(root);

@@ -22,6 +22,7 @@ const isSignOutAppSessionRoute = createRouteMatcher(['/api/sign-out/app-session'
 const isHostedSchedulerRoute = createRouteMatcher([
   '/api/internal/ri-ingestion/scheduler-tick',
   '/api/internal/ri-ingestion/corpus-snapshot-tick',
+  '/api/internal/ri-calendar/reminder-tick',
 ]);
 
 /** Stripe webhook verifies its own signature; must bypass Clerk. */

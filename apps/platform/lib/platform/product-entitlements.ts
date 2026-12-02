@@ -122,6 +122,8 @@ const RI_ONLY_ACTIONS: RiAction[] = [
   'ai:review',
   'ai:governance',
   'ask-ri:read',
+  'calendar:read',
+  'calendar:write',
 ];
 
 /** Which product licence is required (any-of) for an API permission. */

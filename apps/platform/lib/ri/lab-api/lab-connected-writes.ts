@@ -148,6 +148,14 @@ export function assertLabActionWritesEnabled(role: PlatformRole): void {
   assertLabConnectedWrite(role, 'action:write');
 }
 
+export function resolveLabCalendarWritesEnabled(role: PlatformRole): boolean {
+  return resolveLabWrite(role, 'calendar:write');
+}
+
+export function assertLabCalendarWritesEnabled(role: PlatformRole): void {
+  assertLabConnectedWrite(role, 'calendar:write');
+}
+
 export function assertLabFindingWritesEnabled(role: PlatformRole): void {
   assertLabConnectedWrite(role, 'finding:write');
 }
@@ -171,6 +179,7 @@ export function buildLabWriteCapabilities(role: PlatformRole, organisationId?: s
     applicabilityWorkflow: resolveLabApplicabilityWorkflowEnabled(role),
     policies: resolveLabPolicyWritesEnabled(role),
     actions: resolveLabActionWritesEnabled(role),
+    calendar: resolveLabCalendarWritesEnabled(role),
     aiReview: resolveLabAiReviewWritesEnabled(role),
     aiRequest: resolveLabAiRequestWritesEnabled(role, organisationId),
   };

@@ -5,7 +5,7 @@
  * Proves: window parsing fails closed; the provenance scope is applied exactly as for every other register
  * (operational hides UAT / synthetic / unverified rows, scope=all shows them labelled); out-of-window and undated records are
  * excluded; real titles replace record-id placeholders; events are sorted; the client renderer escapes every dynamic value,
- * links to existing routes, reports empty/error states honestly; and the route is wired to tenant (RLS) listers behind ri:read.
+ * links to existing routes, reports empty/error states honestly; and the route is wired to tenant (RLS) listers behind calendar:read.
  * Deterministic. No network, no provider call, no paid AI.
  */
 import { readFileSync } from 'node:fs';
@@ -146,7 +146,7 @@ check('client: API refusal surfaces as an error, never an empty calendar', err =
 // ------------------------------------------------------------------------------------------------ wiring
 const read = (...p) => readFileSync(join(...p), 'utf8');
 const route = read(platformRoot, 'app', 'api', 'ri-lab', 'calendar', 'route.ts');
-check('route: requires ri:read', /requireRiContext\('ri:read'\)/.test(route));
+check('route: requires calendar:read', /requireRiContext\('calendar:read'\)/.test(route));
 check('route: uses RLS-scoped tenant listers, not a privileged client', /listObligations\(ctx\.supabase/.test(route) && /listImpactAssessments\(ctx\.supabase/.test(route) && /listRiActions\(ctx\.supabase/.test(route) && !/service[_-]?role|admin/i.test(route));
 check('route: applies the lab data scope and window parsers', /parseLabDataScope\(url\)/.test(route) && /parseCalendarWindow/.test(route));
 check('route: dynamic (never cached across users)', /dynamic = 'force-dynamic'/.test(route));
