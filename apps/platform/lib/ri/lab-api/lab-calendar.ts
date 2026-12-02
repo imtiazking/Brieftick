@@ -26,12 +26,6 @@ export type LabCalendarEvent = {
   dataProvenance: 'catalogue' | 'operational' | 'uat_authorised';
   /** Workflow status of the underlying record, so a completed item is not mistaken for an open deadline. */
   status: string | null;
-  /** Derived register deadlines vs tenant manual entries (RI-CAL-006+). */
-  eventSource?: 'derived' | 'manual';
-  editable?: boolean;
-  manualEventId?: string;
-  description?: string | null;
-  ownerUserId?: string | null;
 };
 
 type Row = Record<string, unknown> & { id: string };
@@ -154,18 +148,7 @@ export function buildLabCalendar(
       status = str(a?.status);
       dataProvenance = uatIds.has(e.recordId) ? 'uat_authorised' : 'operational';
     }
-    return {
-      id: e.id,
-      date: e.date,
-      kind: e.kind,
-      title,
-      recordId: e.recordId,
-      recordType: e.recordType,
-      dataProvenance,
-      status,
-      eventSource: 'derived',
-      editable: false,
-    };
+    return { id: e.id, date: e.date, kind: e.kind, title, recordId: e.recordId, recordType: e.recordType, dataProvenance, status };
   });
 
   events.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));

@@ -45,9 +45,7 @@ export type RiAction =
   | 'ai:request'
   | 'ai:review'
   | 'ai:governance'
-  | 'ask-ri:read'
-  | 'calendar:read'
-  | 'calendar:write';
+  | 'ask-ri:read';
 
 const MATRIX: Record<RiAction, PlatformRole> = {
   'ri:read': 'VIEWER',
@@ -94,8 +92,6 @@ const MATRIX: Record<RiAction, PlatformRole> = {
   'ai:review': 'REVIEWER',
   'ai:governance': 'COMPLIANCE_MANAGER',
   'ask-ri:read': 'VIEWER',
-  'calendar:read': 'VIEWER',
-  'calendar:write': 'ANALYST',
 };
 
 export function canRi(role: PlatformRole | null | undefined, action: RiAction): boolean {

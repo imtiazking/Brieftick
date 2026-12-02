@@ -11,8 +11,7 @@ export type TenantNotificationType =
   | 'WORKFLOW'
   | 'OPERATIONAL'
   | 'AI_REVIEW'
-  | 'WATCHLIST'
-  | 'CALENDAR_REMINDER';
+  | 'WATCHLIST';
 
 export type TenantNotificationSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 

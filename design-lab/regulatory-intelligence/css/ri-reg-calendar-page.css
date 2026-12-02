@@ -737,21 +737,3 @@
   width: 12px;
   flex-shrink: 0;
 }
-
-.ri-reg-cal-manual-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-[data-ri-cal-manual-dialog] {
-  max-width: 28rem;
-  padding: 1rem;
-  border: none;
-  border-radius: 12px;
-  background: var(--ri-dash-c1-panel-bg, rgba(12, 18, 28, 0.96));
-}
-
-[data-ri-cal-manual-dialog]::backdrop {
-  background: rgba(0, 0, 0, 0.45);
-}

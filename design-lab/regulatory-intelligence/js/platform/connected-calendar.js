@@ -19,7 +19,6 @@ export const KIND_LABEL = {
   implementation: 'Obligation',
   assessment: 'Assessment due',
   action: 'Action due',
-  manual: 'Manual event',
 };
 
 function apiBase(state) {
@@ -27,13 +26,6 @@ function apiBase(state) {
 }
 
 export function calendarEventHref(e) {
-  if (e?.eventSource === 'manual') {
-    if (e.linkedRecordType && e.linkedRecordId) {
-      const seg = SEGMENT[e.linkedRecordType];
-      if (seg) return `#/${seg}/${encodeURIComponent(e.linkedRecordId)}`;
-    }
-    return '#/calendar';
-  }
   const seg = SEGMENT[e?.recordType];
   return seg && e.recordId ? `#/${seg}/${encodeURIComponent(e.recordId)}` : '#/calendar';
 }
@@ -73,12 +65,11 @@ export function renderConnectedCalendarEvents(events) {
     .map((e) => {
       const kind = KIND_LABEL[e.kind] || e.kind || 'Event';
       const uat = e.dataProvenance === 'uat_authorised' ? ` ${badge('Authorised UAT', 'info')}` : '';
-      const manual = e.eventSource === 'manual' ? ` ${badge('Manual', 'info')}` : '';
       const status = e.status ? ` <span class="ri-muted">· ${esc(String(e.status))}</span>` : '';
-      return `<li data-cal-item data-cal-date="${esc(e.date)}" data-cal-kind="${esc(e.kind)}" data-cal-source="${esc(e.eventSource || 'derived')}">
+      return `<li data-cal-item data-cal-date="${esc(e.date)}" data-cal-kind="${esc(e.kind)}">
         <span class="ri-cal-date">${esc(formatDate(e.date))}</span>
         <span class="ri-cal-kind">${esc(kind)}</span>
-        <a href="${calendarEventHref(e)}">${esc(e.title)}</a>${status}${uat}${manual}
+        <a href="${calendarEventHref(e)}">${esc(e.title)}</a>${status}${uat}
       </li>`;
     })
     .join('');
