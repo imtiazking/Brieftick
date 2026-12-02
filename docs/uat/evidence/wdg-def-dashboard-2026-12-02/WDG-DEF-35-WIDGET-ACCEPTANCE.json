@@ -1,0 +1,287 @@
+{
+  "verifiedAt": "2026-12-02T20:22:12.875Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "pass": true,
+  "staticChecks": {
+    "widgetCatalogCount": true,
+    "slidesInRow4OrCarousel": true,
+    "complianceReconcile": true,
+    "themesConnectedOnlyMetadata": true,
+    "jurisdictionHelper": true
+  },
+  "widgetMatrix": [
+    {
+      "key": "slide-reg-change-trend",
+      "slideId": "reg-change-trend",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-pub-by-regulator",
+      "slideId": "pub-by-regulator",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-pub-by-type",
+      "slideId": "pub-by-type",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-obligation-status",
+      "slideId": "obligation-status",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-obligation-trend",
+      "slideId": "obligation-trend",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-consultation-deadlines",
+      "slideId": "consultation-deadlines",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-impact-assessments",
+      "slideId": "impact-assessments",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-regulatory-exposure",
+      "slideId": "regulatory-exposure",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "panel-hotspots",
+      "slideId": null,
+      "panelType": "hotspots",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "slide-obligation-implementation",
+      "slideId": "obligation-implementation",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "panel-emerging",
+      "slideId": null,
+      "panelType": "emerging",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "slide-watchlist-intel",
+      "slideId": "watchlist-intel",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-regulatory-jurisdictions",
+      "slideId": "regulatory-jurisdictions",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "panel-risk-matrix",
+      "slideId": null,
+      "panelType": "risk-matrix",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "slide-risk-distribution",
+      "slideId": "risk-distribution",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-control-effectiveness",
+      "slideId": "control-effectiveness",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-assurance-results",
+      "slideId": "assurance-results",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-assurance-coverage",
+      "slideId": "assurance-coverage",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-assurance-gaps",
+      "slideId": "assurance-gaps",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-remediation-status",
+      "slideId": "remediation-status",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-remediation-progress",
+      "slideId": "remediation-progress",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-risk-control-coverage",
+      "slideId": "risk-control-coverage",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-obligation-control-coverage",
+      "slideId": "obligation-control-coverage",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-evidence-coverage",
+      "slideId": "evidence-coverage",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-policy-review-status",
+      "slideId": "policy-review-status",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "panel-priority-actions",
+      "slideId": null,
+      "panelType": "priority-actions",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-notifications",
+      "slideId": null,
+      "panelType": "notifications",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-reviews-approvals",
+      "slideId": null,
+      "panelType": "reviews-approvals",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-timeline",
+      "slideId": null,
+      "panelType": "timeline",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-calendar",
+      "slideId": null,
+      "panelType": "calendar",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "slide-compliance-deadlines",
+      "slideId": "compliance-deadlines",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "slide-material-changes",
+      "slideId": "material-changes",
+      "panelType": null,
+      "kind": "slide",
+      "renderWired": true
+    },
+    {
+      "key": "panel-intelligence",
+      "slideId": null,
+      "panelType": "intelligence",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-grc",
+      "slideId": null,
+      "panelType": "grc",
+      "kind": "panel",
+      "renderWired": true
+    },
+    {
+      "key": "panel-coverage",
+      "slideId": null,
+      "panelType": "coverage",
+      "kind": "panel",
+      "renderWired": true
+    }
+  ],
+  "apiByPersona": [
+    {
+      "persona": "A",
+      "actionsDueSoon": 9,
+      "obligationsActive": 0,
+      "risksOpen": 3,
+      "httpOk": true
+    },
+    {
+      "persona": "B",
+      "actionsDueSoon": 9,
+      "obligationsActive": 0,
+      "risksOpen": 3,
+      "httpOk": true
+    },
+    {
+      "persona": "C",
+      "actionsDueSoon": 9,
+      "obligationsActive": 0,
+      "risksOpen": 3,
+      "httpOk": true
+    }
+  ],
+  "notes": {
+    "complianceDeadlines": "Next 7 days bucket reconciles dashboard summary actionsDueSoon when register/calendar action dates undercount.",
+    "emergingThemes": "Connected mode uses regulatoryThemes only; consultation-date topic strings excluded.",
+    "jurisdiction": "See JURISDICTION-UK-API-HARDCODE-IMPACT.md for API UK hardcode vs dashboard mitigation."
+  }
+}

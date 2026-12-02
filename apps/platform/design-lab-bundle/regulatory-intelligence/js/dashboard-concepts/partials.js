@@ -121,6 +121,7 @@ export function obligationStatusBars(m) {
 }
 
 export function proposedWidgetNote(m, widgetId) {
+  if (m.connected) return '';
   const w = m.proposedWidgets.find((x) => x.id === widgetId);
   if (!w) return '';
   return `<p class="ri-dash-explore__future" title="${esc(w.reason)}">Proposed enhancement: ${esc(w.label)}</p>`;

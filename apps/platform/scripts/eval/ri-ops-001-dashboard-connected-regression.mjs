@@ -77,6 +77,22 @@ else failMsg('catalogue-access-getState');
 if (/obligations \|\| \[\]|cat\?\.obligations/.test(joined)) pass('obligations-empty-safe');
 else failMsg('obligations-empty-safe');
 
+const connectedWidgets = readFileSync(join(labJs, 'dashboard-concepts/concept1-connected-widgets.js'), 'utf8');
+if (connectedWidgets.includes('reconciledNext7') && connectedWidgets.includes('collectComplianceDueDates')) {
+  pass('compliance-deadlines-reconcile');
+} else failMsg('compliance-deadlines-reconcile', 'missing actionsDueSoon bucket reconciliation');
+{
+  const themeFn = connectedWidgets.match(
+    /export function regulatoryThemeCounts[\s\S]*?export function connectedAttentionHotspotsWeighted/,
+  )?.[0];
+  const connectedBranch = themeFn?.split('if (connected) {')[1]?.split('return [')[0] || '';
+  if (connectedBranch && connectedBranch.includes('regulatoryThemes') && !connectedBranch.includes('p.topic')) {
+    pass('emerging-themes-connected-metadata-only');
+  } else failMsg('emerging-themes-connected-metadata-only');
+}
+if (connectedWidgets.includes('publicationJurisdictionLabel')) pass('jurisdiction-reference-mapping');
+else failMsg('jurisdiction-reference-mapping');
+
 const result = {
   generatedAt: new Date().toISOString(),
   fail,

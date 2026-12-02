@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Post-deploy verification — WDG-DEF nine widgets (API counts + bundle markers + risk panel title).
+ * Post-deploy verification — WDG-DEF 001–018 (API counts + bundle markers + compliance/themes/jurisdiction).
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { runAs } from '../uat/staging-user-sessions.mjs';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const platformRoot = join(repo, 'apps/platform');
 dotenv.config({ path: join(platformRoot, '.env.local') });
 
@@ -34,6 +34,9 @@ const BUNDLE_MARKERS = [
   'Risk severity distribution',
   'data-c1-panel-title',
   'register inventory',
+  'reconciledNext7',
+  'publicationJurisdictionLabel',
+  'regulatoryThemes metadata only',
 ];
 
 async function probeApi(page) {
@@ -48,6 +51,7 @@ async function probeApi(page) {
   const work = await get('/tenant-work?dataScope=operational');
   const gov = await get('/tenant-governance?dataScope=operational');
   const consult = await get('/consultations');
+  const dash = await get('/dashboard?dataScope=operational');
   const watch = await get('/watchlists/matches?limit=12');
   const w = work.body || {};
   const g = gov.body || {};
@@ -71,11 +75,13 @@ async function probeApi(page) {
     controlsWithObligationIds: (w.controls || g.controls || []).filter((c) => (c.obligationIds || []).length).length,
     watchlistMatches: Array.isArray(watch.body?.matches) ? watch.body.matches.length : 0,
     risks: g.riskCount ?? (g.risks || w.risks || []).length,
+    actionsDueSoon: dash.body?.summary?.actionsDueSoon ?? null,
     httpOk:
       session.status === 200 &&
       work.status === 200 &&
       gov.status === 200 &&
-      consult.status === 200,
+      consult.status === 200 &&
+      dash.status === 200,
   };
 }
 
@@ -97,11 +103,21 @@ async function probeUi(page) {
 }
 
 async function probeBundle(page) {
-  const indexHtml = await page.evaluate(async (origin) => {
-    const r = await fetch(`${origin}/design-lab/regulatory-intelligence`, { credentials: 'include' });
-    return r.text();
-  }, base);
-  const jsMatch = indexHtml.match(/\/design-lab-bundle\/regulatory-intelligence\/js\/dist\/[^"']+\.js/);
+  const jsFromDom = await page.evaluate(() => {
+    const nodes = [...document.querySelectorAll('script[src*="regulatory-intelligence"]')];
+    const hit = nodes.map((n) => n.getAttribute('src') || '').find((s) => /\/js\/dist\/.+\.js/.test(s));
+    return hit || null;
+  });
+  const indexHtml = jsFromDom
+    ? ''
+    : await page.evaluate(async (origin) => {
+        const r = await fetch(`${origin}/design-lab/regulatory-intelligence`, { credentials: 'include' });
+        return r.text();
+      }, base);
+  const jsMatch =
+    jsFromDom ||
+    indexHtml.match(/\/design-lab-bundle\/regulatory-intelligence\/js\/dist\/[^"'\s]+\.js/)?.[0] ||
+    indexHtml.match(/\/design-lab\/regulatory-intelligence\/js\/dist\/[^"'\s]+\.js/)?.[0];
   if (!jsMatch) return { found: false, markers: {} };
   const jsUrl = `${base}${jsMatch[0]}`;
   const jsText = await page.evaluate(async (url) => {
@@ -124,12 +140,17 @@ const payload = await runAs('C', async ({ page }) => {
   const riskHeadingOk =
     ui.riskPanelHeading === 'Risk severity distribution' ||
     (api.risks > 0 && ui.hasSeverityDistribution);
+  const uiSignalsOk =
+    ui.hasObligationAssessCopy && ui.hasEvidenceInventoryCopy && ui.hasConsultationTrackerCopy && ui.hasSeverityDistribution;
+  const bundleOk = bundle.found && bundle.allMarkers;
   const pass =
     api.httpOk &&
-    bundle.allMarkers &&
     widgets.every((w) => w.dataAvailable) &&
-    riskHeadingOk;
-  return { base, api, ui, bundle, widgets, pass, riskHeadingOk };
+    riskHeadingOk &&
+    uiSignalsOk &&
+    bundleOk &&
+    (api.actionsDueSoon === 0 || typeof api.actionsDueSoon === 'number');
+  return { base, api, ui, bundle, widgets, pass, riskHeadingOk, bundleOk };
 });
 
 const outPath = join(outDir, 'POST-DEPLOY-WIDGET-VERIFY.json');

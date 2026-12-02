@@ -20,6 +20,7 @@ import {
   renderConcept1ZeroState,
 } from './concept1-charts.js';
 import {
+  buildConnectedObligationStatusModel,
   consultationDeadlineBuckets,
   consultationDeadlineBucketsFromTracker,
   evidenceCoverageRows,
@@ -27,7 +28,6 @@ import {
   organisationScopeFootnote,
   policyStatusRows,
 } from './concept1-connected-widgets.js';
-import { proposedWidgetNote } from './partials.js';
 import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
 
 function countBy(items, keyFn) {
@@ -316,11 +316,13 @@ export function buildIntelCarouselSlides(m) {
 export function buildGrcCarouselSlides(m) {
   const blocked = operationalUnavailableSlides(m, 'Risk, Controls and Assurance');
   if (blocked) return blocked;
-  const obligSegments = buildConcept1ObligationSegments(m);
-  const obligFootnote =
-    m.connected && obligSegments.every((s) => s.value === 0)
-      ? 'Tenant obligation breakdown unavailable as zero counts — doughnut reflects API summary fields only.'
-      : demoFoot(m);
+  const obligModel = buildConnectedObligationStatusModel(m);
+  const obligSegments = m.connected ? obligModel.segments : buildConcept1ObligationSegments(m);
+  const obligFootnote = m.connected
+    ? obligModel.zero
+      ? 'Operational obligation register empty — see zero state.'
+      : `Lifecycle status/statusCode from tenant-work obligations (${obligModel.count} rows). ${organisationScopeFootnote(getState())}`
+    : demoFoot(m);
 
   const st = getState();
   const cat = getConnectedCatalogue(st);
@@ -334,8 +336,16 @@ export function buildGrcCarouselSlides(m) {
     {
       id: 'obligation-status',
       title: 'Obligation status',
-      sub: 'Portfolio distribution · centre total',
-      body: renderConcept1ObligationDoughnut(obligSegments, { footnote: obligFootnote }),
+      sub: m.connected ? 'Operational obligation lifecycle statuses' : 'Portfolio distribution · centre total',
+      body:
+        m.connected && obligModel.zero
+          ? renderConcept1ZeroState({
+              title: 'Obligation status',
+              message: '0 operational obligations — doughnut requires obligation lifecycle rows (not findings, impacts or approvals).',
+              rows: [{ label: 'Operational obligations', value: 0 }],
+              footnote: obligFootnote,
+            })
+          : renderConcept1ObligationDoughnut(obligSegments, { footnote: obligFootnote }),
     },
     {
       id: 'risk-distribution',
@@ -455,7 +465,7 @@ export function buildCoverageCarouselSlides(m) {
   if (blocked) return blocked;
   const exposureRows = buildConcept1ExposureRows(m);
   const exposureNote = m.connected
-    ? 'Register counts below — composite regulatory exposure index not computed on operational dashboard.'
+    ? `Operational register indicators only (no composite exposure index on API). ${organisationScopeFootnote(getState())}`
     : 'Demonstration register linkage counts — not a composite exposure score.';
 
   const st = getState();
@@ -503,8 +513,8 @@ export function buildCoverageCarouselSlides(m) {
     {
       id: 'regulatory-exposure',
       title: 'Regulatory exposure',
-      sub: 'Operational register indicators',
-      body: `${proposedWidgetNote(m, 'regulatory-exposure')}${renderConcept1ExposureBars(exposureRows, { footnote: exposureNote })}`,
+      sub: 'Operational register indicators (not a composite index)',
+      body: renderConcept1ExposureBars(exposureRows, { footnote: exposureNote }),
     },
     {
       id: 'obligation-control-coverage',

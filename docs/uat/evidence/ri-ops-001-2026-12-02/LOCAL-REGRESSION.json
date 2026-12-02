@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-02T19:22:10.095Z",
+  "generatedAt": "2026-12-02T20:21:11.598Z",
   "fail": 0,
-  "pass": 7,
+  "pass": 10,
   "checks": [
     {
       "id": "obligation-trend-state",
@@ -35,6 +35,21 @@
     },
     {
       "id": "obligations-empty-safe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "compliance-deadlines-reconcile",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "emerging-themes-connected-metadata-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "jurisdiction-reference-mapping",
       "ok": true,
       "detail": ""
     }
