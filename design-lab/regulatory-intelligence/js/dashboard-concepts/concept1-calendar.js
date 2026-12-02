@@ -262,6 +262,28 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       });
     }
 
+    if (!root.dataset.c1CalFilterBound) {
+      root.dataset.c1CalFilterBound = '1';
+      root.addEventListener(
+        'click',
+        (ev) => {
+          const chip = ev.target.closest('[data-c1-cal-filter]');
+          if (!chip || !root.contains(chip)) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          const id = chip.getAttribute('data-c1-cal-filter') || 'ALL';
+          root.dataset.c1CalFilter = id;
+          root.querySelectorAll('[data-c1-cal-filter]').forEach((b) => {
+            const on = b === chip;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          repaintCalendarRoot(root, events);
+        },
+        true,
+      );
+    }
+
     root.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-c1-cal-prev]')) {
         root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, -1);
@@ -287,18 +309,6 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
         const today = root.dataset.c1CalToday;
         root.dataset.c1CalYm = ymFromIso(today);
         setSelected(today);
-        return;
-      }
-      const chip = ev.target.closest('[data-c1-cal-filter]');
-      if (chip && root.contains(chip)) {
-        const id = chip.getAttribute('data-c1-cal-filter') || 'ALL';
-        root.dataset.c1CalFilter = id;
-        root.querySelectorAll('[data-c1-cal-filter]').forEach((b) => {
-          const on = b === chip;
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        repaintCalendarRoot(root, events);
       }
     });
 

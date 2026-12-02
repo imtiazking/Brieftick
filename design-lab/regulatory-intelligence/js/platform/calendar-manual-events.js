@@ -473,7 +473,8 @@ export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
     const btn = ev.target.closest('[data-ri-cal-add-menu]');
     if (!btn || !root.contains(btn)) return;
     ev.stopPropagation();
-    let menu = btn.querySelector('.ri-cal-add-menu');
+    let menu =
+      btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
     if (!menu) {
       menu = document.createElement('div');
       menu.className = 'ri-cal-add-menu ri-ds-menu__panel';
@@ -481,7 +482,7 @@ export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
       menu.innerHTML = `<button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="note">Add note</button>
         <button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="event">Add event</button>
         <button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="reminder">Add reminder</button>`;
-      btn.after(menu);
+      btn.insertAdjacentElement('afterend', menu);
     }
     const open = !menu.classList.contains('is-open');
     document.querySelectorAll('.ri-cal-add-menu.is-open').forEach((m) => m.classList.remove('is-open'));
@@ -500,11 +501,18 @@ export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
       };
     });
   });
-  document.addEventListener('pointerdown', (ev) => {
-    if (ev.target.closest('[data-ri-cal-add-menu]') || ev.target.closest('.ri-cal-add-menu')) return;
-    document.querySelectorAll('.ri-cal-add-menu.is-open').forEach((m) => m.classList.remove('is-open'));
-    root.querySelectorAll('[data-ri-cal-add-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-  });
+  if (!root.dataset.riCalAddMenuDismissBound) {
+    root.dataset.riCalAddMenuDismissBound = '1';
+    document.addEventListener(
+      'pointerdown',
+      (ev) => {
+        if (ev.target.closest('[data-ri-cal-add-menu]') || ev.target.closest('.ri-cal-add-menu')) return;
+        document.querySelectorAll('.ri-cal-add-menu.is-open').forEach((m) => m.classList.remove('is-open'));
+        root.querySelectorAll('[data-ri-cal-add-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      },
+      true,
+    );
+  }
 }
 
 export { calendarEventHref };

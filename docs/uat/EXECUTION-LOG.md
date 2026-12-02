@@ -2,6 +2,15 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — RI calendar add-menu and dashboard filter corrections (candidate)
+
+| Item | Outcome |
+|---|---|
+| Scope | Dashboard `+ Add` menu sibling binding; filter chips (capture phase); add-menu positioning CSS; browser interaction verify |
+| Local | `concept1-calendar-enhancement-regression` PASS; `browser-calendar-interaction-verify` presentation PASS on filters/add menu (port 3001) |
+| Official staging | unchanged |
+| Deploy | candidate-only — see milestone report after push |
+
 ## 2026-12-02 — WDG-DEF-001–018 candidate deploy (pre-deploy gate + 35 widgets)
 
 | Item | Outcome |
@@ -1903,3 +1912,10 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 - Scope: shared `calendar-intelligence-shared.js`; interactive dashboard calendar (selection, Today, year step, filters, hover, grouped detail, + Add); `#/calendar` parity; recovered `calendar-manual-events.js` from `b68e70d` (notes/events/reminders; demo session store). No deploy, push, remote migration, or staging promotion.
 - Persistence: tenant manual CRUD APIs remain reverted at HEAD — connected create surfaces migration requirement; demo uses `sessionStorage` only.
 - Local review: `http://127.0.0.1:3001/design-lab/regulatory-intelligence/index.html#/dashboard` and `#/calendar`. Report `docs/uat/evidence/ri-cal-enhancement-2026-12-02/REGULATORY-CALENDAR-ENHANCEMENT-REPORT.md`. Regression `concept1-calendar-enhancement-regression.mjs` PASS after `sync:design-lab`.
+
+## 2026-12-02 — RI-CAL calendar intelligence candidate deploy
+
+- Commit: `700ec3b` — `feat(ri-cal): interactive calendar intelligence and dashboard hydration fix` (full tranche + masonry hydration fix).
+- Candidate-only: `https://candidate-staging.forgeniq.com` → `dpl_Cip6ocVF2uCFQcai73saN7xqmEfE`. Official staging unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E`.
+- Post-deploy authenticated smoke: **PASS** (20 checks). Browser calendar harness: dashboard selection/today/nav/hover/sync **PASS**; dashboard **publication filter** and **+ Add menu** **FAIL** on candidate (add-menu DOM attach bug — fix prepared locally, not deployed).
+- Manual persistence: **not enabled** (`tenant_calendar_events` migration / b68e70d write APIs not on HEAD).

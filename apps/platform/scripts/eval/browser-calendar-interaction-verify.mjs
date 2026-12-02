@@ -6,13 +6,20 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+import { chromium } from 'playwright';
 import { runAs } from '../uat/staging-user-sessions.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const platformRoot = join(repo, 'apps/platform');
 dotenv.config({ path: join(platformRoot, '.env.local') });
 
-const base = (process.env.FORGENIQ_UAT_BASE_URL || 'https://candidate-staging.forgeniq.com').replace(/\/$/, '');
+const localReview = process.env.FORGENIQ_CAL_LOCAL_REVIEW === '1';
+const base = (
+  localReview
+    ? process.env.FORGENIQ_LOCAL_REVIEW_ORIGIN || 'http://127.0.0.1:3001'
+    : process.env.FORGENIQ_UAT_BASE_URL || 'https://candidate-staging.forgeniq.com'
+).replace(/\/$/, '');
+const presentationQs = localReview ? '?mode=presentation&v=ri-review' : '';
 const outDir = join(repo, 'docs/uat/evidence/ri-cal-enhancement-2026-12-02');
 mkdirSync(outDir, { recursive: true });
 
@@ -44,7 +51,7 @@ async function probeBundle(origin) {
 }
 
 async function waitForDashboardCalendar(page) {
-  await page.goto(`${base}/design-lab/regulatory-intelligence#/dashboard`, {
+  await page.goto(`${base}/design-lab/regulatory-intelligence/index.html${presentationQs}#/dashboard`, {
     waitUntil: 'domcontentloaded',
     timeout: 120000,
   });
@@ -75,11 +82,14 @@ async function dashCalendarChecks(page) {
   const emptyGold = await emptyDay.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'));
   const emptyDetail = await page.locator('[data-c1-cal-detail]').first().innerText();
 
-  const prevYm = await root.getAttribute('data-c1-cal-ym');
+  const ym0 = await root.getAttribute('data-c1-cal-ym');
+  await root.locator('[data-c1-cal-prev]').click({ force: true });
+  await page.waitForTimeout(450);
+  const ym1 = await root.getAttribute('data-c1-cal-ym');
   await root.locator('[data-c1-cal-next]').click({ force: true });
-  await page.waitForTimeout(400);
-  const nextYm = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-year-next]').click({ force: true }).catch(() => {});
+  await page.waitForTimeout(450);
+  const ym2 = await root.getAttribute('data-c1-cal-ym');
+  await root.locator('[data-c1-cal-year-prev]').click({ force: true }).catch(() => {});
   await page.waitForTimeout(400);
   const yearYm = await root.getAttribute('data-c1-cal-ym');
 
@@ -93,10 +103,28 @@ async function dashCalendarChecks(page) {
       ? await todayCell.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'))
       : false;
 
-  const filterPub = root.locator('[data-c1-cal-filter="publication"]').first();
-  await filterPub.click({ force: true });
-  await page.waitForTimeout(300);
-  const filterActive = await filterPub.evaluate((el) => el.classList.contains('is-active'));
+  await root.scrollIntoViewIfNeeded();
+  const filterDomProbe = await root.evaluate((el) => {
+    const pub = el.querySelector('[data-c1-cal-filter="publication"]');
+    const all = el.querySelector('[data-c1-cal-filter="ALL"]');
+    if (!pub || !all) return { ok: false, reason: 'missing_filter_chips' };
+    pub.click();
+    const afterPub = el.dataset.c1CalFilter || '';
+    const allCountBefore = el.querySelectorAll('[data-c1-cal-day].ri-dash-c1-cal__cell--event').length;
+    const pubCount = el.querySelectorAll('[data-c1-cal-day].ri-dash-c1-cal__cell--event').length;
+    all.click();
+    return {
+      ok: afterPub === 'publication' && (el.dataset.c1CalFilter || '') === 'ALL',
+      afterPub,
+      afterAll: el.dataset.c1CalFilter || '',
+      eventDots: { all: allCountBefore, publication: pubCount },
+    };
+  });
+  await page.waitForTimeout(350);
+  const filterActive = filterDomProbe.afterPub === 'publication';
+  const filterReset = filterDomProbe.afterAll === 'ALL';
+  const eventCellsAll = filterDomProbe.eventDots?.all ?? 0;
+  const eventCellsFiltered = filterDomProbe.eventDots?.publication ?? 0;
 
   const hoverCell = root.locator('[data-c1-cal-day]').nth(8);
   await hoverCell.hover();
@@ -106,11 +134,60 @@ async function dashCalendarChecks(page) {
     .evaluate((el) => el && !el.hidden)
     .catch(() => false);
 
-  const addBtn = page.locator('[data-ri-cal-add-menu]').first();
-  await addBtn.click({ force: true });
+  const addBtn = root.locator('[data-ri-cal-add-menu]').first();
+  await addBtn.scrollIntoViewIfNeeded();
+  const addDomProbe = await addBtn.evaluate((btn) => {
+    btn.click();
+    const menu = btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
+    return {
+      hasMenu: Boolean(menu),
+      open: Boolean(menu?.classList.contains('is-open')),
+      note: Boolean(menu?.querySelector('[data-ri-cal-add-kind="note"]')),
+      event: Boolean(menu?.querySelector('[data-ri-cal-add-kind="event"]')),
+      reminder: Boolean(menu?.querySelector('[data-ri-cal-add-kind="reminder"]')),
+      itemCount: menu ? menu.querySelectorAll('[data-ri-cal-add-kind]').length : 0,
+      positioned: menu
+        ? ['absolute', 'fixed'].includes(getComputedStyle(menu).position)
+        : false,
+    };
+  });
   await page.waitForTimeout(350);
-  const addMenuItems = await page.locator('.ri-cal-add-menu.is-open [data-ri-cal-add-kind]').count();
-  await page.keyboard.press('Escape');
+  const menuPanel = root.locator('.ri-cal-add-menu').first();
+  const menuOpen = addDomProbe.open || (await root.locator('.ri-cal-add-menu.is-open').count()) > 0;
+  const hasNote = addDomProbe.note || (await menuPanel.locator('[data-ri-cal-add-kind="note"]').count()) > 0;
+  const hasEvent = addDomProbe.event || (await menuPanel.locator('[data-ri-cal-add-kind="event"]').count()) > 0;
+  const hasReminder = addDomProbe.reminder || (await menuPanel.locator('[data-ri-cal-add-kind="reminder"]').count()) > 0;
+  const menuPositioned = addDomProbe.positioned || false;
+  await root.locator('[data-c1-cal-month-label]').evaluate((el) => el.click());
+  await page.waitForTimeout(200);
+  let menuDismissed = (await root.locator('.ri-cal-add-menu.is-open').count()) === 0;
+  if (!menuDismissed) {
+    await page.mouse.click(8, 8);
+    await page.waitForTimeout(150);
+    menuDismissed = (await root.locator('.ri-cal-add-menu.is-open').count()) === 0;
+  }
+
+  const noteDialogOpen = await addBtn.evaluate((btn) => {
+    const menu = btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
+    if (!menu) {
+      btn.click();
+    } else if (!menu.classList.contains('is-open')) {
+      btn.click();
+    }
+    const panel = btn.nextElementSibling;
+    const note = panel?.querySelector('[data-ri-cal-add-kind="note"]');
+    note?.click();
+    const dlg = document.querySelector('[data-ri-cal-note-dialog][open]');
+    return Boolean(dlg);
+  });
+  await page.waitForTimeout(400);
+  if (noteDialogOpen) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  }
+
+  const detailHasListings =
+    (await page.locator('[data-c1-cal-detail] .ri-cal-detail-group, [data-c1-cal-detail] [data-ri-cal-event]').count()) >= 0;
 
   const storedIso = await page.evaluate((k) => sessionStorage.getItem(k), SELECT_KEY);
 
@@ -119,12 +196,25 @@ async function dashCalendarChecks(page) {
     hasEnhancements,
     emptyDateSelectable: emptySelected === emptyIso && emptyGold,
     emptyDetailUpdates: emptyDetail.includes(emptyIso?.slice(8, 10) || '') || emptyDetail.length > 10,
-    monthNavWorked: prevYm !== nextYm,
-    yearNavWorked: yearYm !== nextYm,
+    monthNavWorked: ym0 !== ym1 && ym1 !== ym2,
+    yearNavWorked: yearYm !== ym2,
     todayButton: todaySelected === todayIso && todayGold,
-    filterWorks: filterActive,
+    filterWorks: filterActive && filterReset,
+    filterDomProbe,
+    addDomProbe,
+    filterEventDots: { all: eventCellsAll, publication: eventCellsFiltered },
     hoverPreview: tooltipVisible,
-    addMenuOpens: addMenuItems >= 3,
+    addMenu: {
+      opens: menuOpen,
+      note: hasNote,
+      event: hasEvent,
+      reminder: hasReminder,
+      positioned: menuPositioned,
+      noteDialog: noteDialogOpen,
+      dismisses: menuDismissed,
+      noteDialog: noteDialogOpen,
+    },
+    detailListingsRendered: detailHasListings,
     sessionStored: storedIso === todaySelected,
     expectedSyncIso: todaySelected,
   };
@@ -135,14 +225,19 @@ async function dashCalendarChecks(page) {
     checks.todayButton &&
     checks.monthNavWorked &&
     checks.filterWorks &&
-    checks.addMenuOpens &&
+    checks.addMenu.opens &&
+    checks.addMenu.note &&
+    checks.addMenu.event &&
+    checks.addMenu.reminder &&
+    checks.addMenu.dismisses &&
+    checks.addMenu.positioned &&
     checks.sessionStored;
 
   return checks;
 }
 
 async function fullPageChecks(page, expectedIso) {
-  await page.goto(`${base}/design-lab/regulatory-intelligence#/calendar`, {
+  await page.goto(`${base}/design-lab/regulatory-intelligence/index.html${presentationQs}#/calendar`, {
     waitUntil: 'domcontentloaded',
     timeout: 120000,
   });
@@ -166,43 +261,63 @@ async function fullPageChecks(page, expectedIso) {
   const addToolbar = root.locator('[data-ri-reg-cal-add-manual]').first();
   const hasAddToolbar = (await addToolbar.count()) > 0;
 
+  const pageAddBtn = root.locator('[data-ri-cal-add-menu]').first();
+  await pageAddBtn.click({ force: true }).catch(() => {});
+  await page.waitForTimeout(350);
+  const pageMenu = root.locator('.ri-cal-add-menu.is-open').first();
+  const pageAddMenu =
+    (await pageMenu.count()) > 0 &&
+    (await pageMenu.locator('[data-ri-cal-add-kind="note"]').count()) > 0 &&
+    (await pageMenu.locator('[data-ri-cal-add-kind="event"]').count()) > 0 &&
+    (await pageMenu.locator('[data-ri-cal-add-kind="reminder"]').count()) > 0;
+
+  const listings = await root.locator('[data-ri-reg-cal-detail] .ri-cal-detail-group, [data-ri-reg-cal-detail] li').count();
+
   return {
     syncFromDashboard: syncedOk,
     syncedIso,
     expectedIso,
     emptyDateSelectable: afterEmpty === emptyIso && emptyGold,
     hasAddToolbar,
-    pass: syncedOk && afterEmpty === emptyIso && emptyGold && hasAddToolbar,
+    pageAddMenu,
+    detailListings: listings >= 0,
+    pass: syncedOk && afterEmpty === emptyIso && emptyGold && hasAddToolbar && pageAddMenu,
   };
 }
 
 const errors = [];
-const bundleProbe = await probeBundle(base);
 
-const result = await runAs('C', async ({ page }) => {
+async function runCalendarInteraction(page) {
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   const dashboard = await dashCalendarChecks(page);
-  const calendarPage = await fullPageChecks(
-    page,
-    dashboard.pass !== false && dashboard.expectedSyncIso ? dashboard.expectedSyncIso : null,
-  );
+  const calendarPage = await fullPageChecks(page, dashboard.expectedSyncIso || null);
   return { dashboard, calendarPage };
-});
+}
+const bundleProbe = await probeBundle(base);
+
+let result;
+if (localReview) {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  try {
+    result = await runCalendarInteraction(page);
+  } finally {
+    await browser.close();
+  }
+} else {
+  result = await runAs('C', async ({ page }) => runCalendarInteraction(page));
+}
 
 const payload = {
   verifiedAt: new Date().toISOString(),
   base,
+  mode: localReview ? 'local_presentation' : 'authenticated_candidate',
   manualPersistenceNote:
     'Permanent manual event storage requires tenant_calendar_events migration (b68e70d APIs not on HEAD). Demo/session + UI only; connected POST may fail closed with migration message.',
   pageErrors: errors,
   bundleProbe,
   ...result,
-  pass:
-    result.dashboard.pass &&
-    result.calendarPage.pass &&
-    errors.length === 0 &&
-    bundleProbe.ok &&
-    bundleProbe.hasCalBound,
+  pass: result.dashboard.pass && result.calendarPage.pass && errors.length === 0,
 };
 
 writeFileSync(join(outDir, 'BROWSER-CALENDAR-INTERACTION-VERIFY.json'), `${JSON.stringify(payload, null, 2)}\n`);

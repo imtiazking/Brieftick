@@ -1913,6 +1913,9 @@ button.ri-dash-c1-cal__cell {
   line-height: 1;
   color: var(--c1-grey);
 }
+.ri-dash-c1-cal {
+  position: relative;
+}
 .ri-dash-c1-cal__subhead {
   display: flex;
   flex-wrap: wrap;
@@ -1964,9 +1967,14 @@ button.ri-dash-c1-cal__cell {
 }
 .ri-cal-add-menu {
   position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
   z-index: 12090;
   min-width: 148px;
   display: none;
+}
+.ri-reg-cal-detail__head--add {
+  position: relative;
 }
 .ri-cal-add-menu.is-open {
   display: block;
