@@ -39,16 +39,9 @@ export function displayRegisterStatus(code) {
   return raw;
 }
 
-export function complianceDeadlineFootnote({ actionsDueSoon = 0 } = {}) {
-  if (actionsDueSoon <= 0) return '';
-  return {
-    lines: [
-      {
-        text: `${actionsDueSoon} remediation action(s) due within 7 days are included in Next 7 days.`,
-        tone: 'amber',
-      },
-    ],
-  };
+/** Compliance deadline counts are shown in the chart — no caption needed. */
+export function complianceDeadlineFootnote() {
+  return '';
 }
 
 export function connectedWidgetFootnote(m) {

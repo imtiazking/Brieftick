@@ -143,28 +143,10 @@ export function analysePublicationPublishedDates(pubs) {
   };
 }
 
-export function publicationTypeChartFootnote(rec) {
-  const miss = rec.publicationDateInvestigation?.withoutPublishedDate;
-  if (!miss) return '';
-  return {
-    lines: [
-      {
-        text: `${miss} catalogue item(s) have no published date (affects the monthly trend chart only).`,
-        tone: 'amber',
-      },
-    ],
-  };
+export function publicationTypeChartFootnote() {
+  return '';
 }
 
-export function publicationTrendChartFootnote(rec) {
-  const miss = rec.publicationDateInvestigation?.withoutPublishedDate;
-  if (!miss) return '';
-  return {
-    lines: [
-      {
-        text: `${miss} publication(s) omitted from monthly bars — no published date on the catalogue record.`,
-        tone: 'amber',
-      },
-    ],
-  };
+export function publicationTrendChartFootnote() {
+  return '';
 }

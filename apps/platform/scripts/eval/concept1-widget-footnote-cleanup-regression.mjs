@@ -12,6 +12,8 @@ const css = readFileSync(join(repo, 'design-lab/regulatory-intelligence/css/dash
 const charts = readFileSync(join(lab, 'concept1-charts.js'), 'utf8');
 const carousel = readFileSync(join(lab, 'concept1-carousel-data.js'), 'utf8');
 const row4 = readFileSync(join(lab, 'concept1-row4-data.js'), 'utf8');
+const business = readFileSync(join(lab, 'concept1-business-copy.js'), 'utf8');
+const analytics = readFileSync(join(lab, 'concept1-publication-analytics.js'), 'utf8');
 
 let fail = 0;
 const checks = [];
@@ -41,6 +43,16 @@ else failMsg('no-withOrganisationNote-in-slides');
 
 if (!combined.includes('REGISTER_FOOTNOTES')) pass('no-register-footnote-constants-in-slides');
 else failMsg('no-register-footnote-constants-in-slides');
+
+if (business.match(/complianceDeadlineFootnote[\s\S]*tone:\s*'amber'/))
+  failMsg('compliance-deadline-amber-caption');
+else pass('compliance-deadline-no-amber-caption');
+
+if (analytics.includes("tone: 'amber'")) failMsg('publication-footnote-amber');
+else pass('publication-footnote-no-amber');
+
+if (combined.includes('complianceDeadlineFootnote(')) failMsg('compliance-deadline-footnote-call');
+else pass('no-compliance-deadline-footnote-call');
 
 if (carousel.includes('renderWidgetCaption') || charts.includes('renderWidgetCaption')) pass('caption-pipeline');
 

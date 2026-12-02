@@ -10,7 +10,7 @@ import {
 } from '../store.js';
 import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
 import { DEMO_TODAY, daysBetween, slaStatus } from '../workflow-helpers.js';
-import { complianceDeadlineFootnote, connectedWidgetFootnote } from './concept1-business-copy.js';
+import { connectedWidgetFootnote } from './concept1-business-copy.js';
 import {
   renderConcept1HBoxChart,
   renderConcept1ToneHBoxChart,
@@ -306,11 +306,7 @@ export function buildHotspotsCarouselSlides(m) {
       body: deadlines
         ? renderConcept1ToneHBoxChart(deadlines, {
             ariaLabel: 'Compliance deadlines',
-            footnote: m.connected
-              ? complianceDeadlineFootnote({
-                  actionsDueSoon: deadlinePack?.actionsDueSoon ?? actionsDueSoon,
-                })
-              : demoFoot(m),
+            footnote: demoFoot(m),
           })
         : m.connected
           ? renderConcept1ZeroState({
@@ -323,7 +319,7 @@ export function buildHotspotsCarouselSlides(m) {
                 { label: 'Remediation actions due within 7 days', value: actionsDueSoon },
                 { label: 'Dated compliance events', value: deadlinePack?.eventCount ?? 0 },
               ],
-              footnote: complianceDeadlineFootnote({ actionsDueSoon }),
+              footnote: '',
             })
           : renderConcept1Unavailable({
               title: 'Compliance deadlines',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:42:44.896Z",
+  "generatedAt": "2026-12-02T22:21:53.754Z",
   "pass": true,
   "fail": 0,
   "checks": [
@@ -30,6 +30,21 @@
     },
     {
       "id": "no-register-footnote-constants-in-slides",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "compliance-deadline-no-amber-caption",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "publication-footnote-no-amber",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-compliance-deadline-footnote-call",
       "ok": true,
       "detail": ""
     },

@@ -28,11 +28,7 @@ import {
   policyStatusRows,
 } from './concept1-connected-widgets.js';
 import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
-import {
-  buildPublicationTypeDoughnutSegments,
-  publicationTrendChartFootnote,
-  publicationTypeChartFootnote,
-} from './concept1-publication-analytics.js';
+import { buildPublicationTypeDoughnutSegments } from './concept1-publication-analytics.js';
 import { businessDemoFootnote, connectedWidgetFootnote, displayRegisterStatus } from './concept1-business-copy.js';
 
 function countBy(items, keyFn) {
@@ -115,7 +111,7 @@ export function buildIntelCarouselSlides(m) {
   const rec = m.kpiReconciliation || buildKpiReconciliationEvidence(m);
   const pubRec = rec.publications || {};
   const catalogueTotal = pubRec.kpiValue ?? m.catalogueCount ?? pubs.length;
-  const trendFootnote = m.connected ? publicationTrendChartFootnote(pubRec) : demoFoot(m);
+  const trendFootnote = demoFoot(m);
 
   const regulators = countBy(pubs, (p) => p.regulator || p.display?.regulator || p.metadata?.regulator);
   const typePack = buildPublicationTypeDoughnutSegments(pubs, { topN: 5, catalogueTotal });
@@ -212,7 +208,7 @@ export function buildIntelCarouselSlides(m) {
           ? renderConcept1ObligationDoughnut(typePack.segments, {
               ariaLabel: 'Publications by type',
               percentDenominator: typePack.catalogueTotal,
-              footnote: m.connected ? publicationTypeChartFootnote(pubRec) : demoFoot(m),
+              footnote: demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Publications by type',
