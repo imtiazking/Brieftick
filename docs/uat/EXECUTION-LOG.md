@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-02 — Design-only candidate deploy (authorised)
+
+| Item | Outcome |
+|---|---|
+| Scope | **`69b773c`** + parity docs; **`b68e70d` reverted** (`b156fcc`) — release contents verified |
+| Push | One targeted GitHub push |
+| Deploy | `phase85h` candidate-only → `candidate-staging.forgeniq.com` |
+| Tests | Calendar 41/41; design-lab imports + adapter contract PASS |
+| Promotion | **None** — official staging unchanged |
+
 ## 2026-12-02 — RI ops integration closeout (local commit, no deploy)
 
 | Item | Outcome |
