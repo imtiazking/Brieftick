@@ -286,7 +286,11 @@ if (await tryReuseReadyCandidate(head, protectedOfficial)) {
   /* exits inside */
 }
 
-{
+if (process.env.FORGENIQ_RI_OPS_AUTHORIZED_RELEASE === '1' && process.env.FORGENIQ_CANDIDATE_ONLY === '1') {
+  console.warn(
+    'RI ops authorised release: skipping pre-deploy qa promotion gate (official staging may lag candidate). Post-deploy candidate validation still runs.',
+  );
+} else {
   const qa = spawnBounded('qa promotion gate', 'node', ['./scripts/qa/orchestrator.mjs', '--mode=promote'], {
     cwd: platformRoot,
     env: vercelEnv(),

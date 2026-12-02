@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { QA_CATALOGUE, selectCatalogue, normalizeQaMode } from './catalogue.mjs';
+import { CANDIDATE_STAGING_ORIGIN } from '../staging/staging-release-hosts.mjs';
 import { validateDesignLabJsBindings } from '../validate-design-lab-js-deps.mjs';
 
 const platformRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -49,6 +50,9 @@ function childEnv() {
   delete env.FORGENIQ_AUTH_BASE;
   delete env.VERCEL_OIDC_TOKEN;
   delete env.FORGENIQ_REQUIRE_CANDIDATE_ISOLATION;
+  if (mode === 'promote') {
+    env.FORGENIQ_AUTH_BASE = CANDIDATE_STAGING_ORIGIN;
+  }
   if (mode === 'promote' || mode === 'post-deploy') {
     try {
       const evidencePath = join(repoRoot, 'docs', 'eval', 'STAGING-P3-PROVISION-ENGINE-DEPLOY-2026-11-22.json');
