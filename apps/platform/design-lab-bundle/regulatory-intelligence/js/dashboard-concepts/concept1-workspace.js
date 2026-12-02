@@ -33,7 +33,7 @@ const PANEL_META = {
   hotspots: { title: 'Regulatory hotspots', class: 'hotspots' },
   'risk-matrix': { title: 'Risk heatmap', class: 'risk-matrix' },
   emerging: { title: 'Emerging regulatory themes', class: 'emerging' },
-  notifications: { title: 'Notifications', sub: 'Recent items in your tenant scope', class: 'notify-feed' },
+  notifications: { title: 'Notifications', sub: 'Recent updates for your organisation', class: 'notify-feed' },
   'reviews-approvals': { title: 'Reviews and approvals', sub: 'Pending human review', class: 'reviews' },
 };
 

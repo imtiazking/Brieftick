@@ -99,8 +99,7 @@ export function dashboardOrganisationScope(state = getState()) {
 
 export function organisationScopeFootnote(state = getState()) {
   const s = dashboardOrganisationScope(state);
-  const id = s.organisationId ? s.organisationId.slice(0, 8) : '—';
-  return `Organisation: ${s.organisationName} · ${id}… · dataScope=${s.dataScope}`;
+  return s.organisationName ? `Organisation: ${s.organisationName}.` : '';
 }
 
 export function policyStatusRows(policies) {

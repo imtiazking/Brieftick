@@ -21,10 +21,10 @@ const PLATFORM_TAGLINE = 'Regulatory Intelligence — know what changed, underst
 
 export function concept1Header(m) {
   const freshness = m.connected
-    ? `Data as of ${esc(m.dataAsOf)} · Connected staging`
+    ? `Data as of ${esc(m.dataAsOf)} · Live organisation data`
     : m.operational || m.suppressDemo
-      ? 'Authorised tenant data required · demonstration fixtures hidden'
-      : `Data as of ${esc(m.dataAsOf)} · ${esc(m.scenarioLabel)} demonstration`;
+      ? 'Sign in to view live data for your organisation'
+      : `Data as of ${esc(m.dataAsOf)} · ${esc(m.scenarioLabel)} preview`;
   return `<header class="ri-dash-c1__header">
     <div class="ri-dash-c1__header-copy">
       <p class="ri-dash-c1__platform">Regulatory Intelligence Platform</p>

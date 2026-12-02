@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-02T21:03:05.732Z",
+  "fail": 0,
+  "pass": 12,
+  "checks": [
+    {
+      "id": "type-doughnut-other-slice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "type-label-normalisation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "published-date-survey",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "doughnut-a11y-and-pct-base",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-hardcoded-obligation-aria-on-shared-chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "pub-by-type-wired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "type-percent-of-full-catalogue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fixture-reconcile",
+      "ok": true,
+      "detail": "sum=7"
+    },
+    {
+      "id": "fixture-percent-rounding",
+      "ok": true,
+      "detail": "pctSum=101"
+    },
+    {
+      "id": "large-catalogue-kpi-reconcile",
+      "ok": true,
+      "detail": "center=100 pctSum=100"
+    },
+    {
+      "id": "fixture-govuk-label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "fixture-date-survey",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "note": "Missing publication_date counts are computed at runtime via analysePublicationPublishedDates on loaded catalogue rows."
+}

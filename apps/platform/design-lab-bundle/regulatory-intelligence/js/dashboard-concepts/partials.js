@@ -16,8 +16,8 @@ export function exploreBanner(conceptTitle, conceptId) {
 
 export function dataProvenance(m) {
   const mode = m.connected
-    ? 'Connected staging · tenant-scoped operational metrics'
-    : `Presentation scenario · ${esc(m.scenarioLabel)} (demonstration data)`;
+    ? 'Live data for your organisation'
+    : `Preview scenario · ${esc(m.scenarioLabel)}`;
   return `<p class="ri-dash-explore__provenance"><strong>Data as of ${esc(m.dataAsOf)}</strong> · ${mode}</p>`;
 }
 

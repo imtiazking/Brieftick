@@ -29,6 +29,12 @@ import {
   policyStatusRows,
 } from './concept1-connected-widgets.js';
 import { buildKpiReconciliationEvidence } from './concept1-kpi-reconciliation.js';
+import {
+  buildPublicationTypeDoughnutSegments,
+  publicationTrendChartFootnote,
+  publicationTypeChartFootnote,
+} from './concept1-publication-analytics.js';
+import { businessDemoFootnote, withOrganisationNote, REGISTER_FOOTNOTES } from './concept1-business-copy.js';
 
 function countBy(items, keyFn) {
   const map = new Map();
@@ -81,11 +87,7 @@ function statusRows(items, field = 'status') {
   return countBy(items, (r) => r[field] || 'Unknown');
 }
 
-function demoFoot(m) {
-  if (m.connected) return '';
-  if (m.suppressDemo || m.operational) return 'Authorised tenant data required — demonstration fixtures hidden.';
-  return 'Demonstration scenario data — labelled for layout review.';
-}
+const demoFoot = businessDemoFootnote;
 
 function operationalUnavailableSlides(m, panelTitle) {
   if (m.connected || !(m.suppressDemo || m.operational)) return null;
@@ -93,11 +95,11 @@ function operationalUnavailableSlides(m, panelTitle) {
     {
       id: 'tenant-data-required',
       title: panelTitle,
-      sub: 'Authorised tenant data required',
+      sub: 'Sign in required',
       body: renderConcept1Unavailable({
         title: panelTitle,
         message:
-          'Connect to staging with an authorised organisation session. Demonstration fixtures are not shown on the operational dashboard.',
+          'Sign in with an authorised organisation session to view live operational data.',
         demo: false,
       }),
       demo: false,
@@ -109,26 +111,22 @@ export function buildIntelCarouselSlides(m) {
   const blocked = operationalUnavailableSlides(m, 'Regulatory Intelligence');
   if (blocked) return blocked;
   const pubs = getViewPublications();
+  const st = getState();
   const monthly = concept1MonthlySeries();
   const rec = m.kpiReconciliation || buildKpiReconciliationEvidence(m);
   const pubRec = rec.publications || {};
-  const scopeNote = m.connected
-    ? `Publications KPI ${pubRec.kpiValue} (full catalogue). Six-month bar sum ${pubRec.chartSixMonthBarSum}; missing publication_date on ${pubRec.publicationsWithoutPublishedDate} row(s); top-6 types sum ${pubRec.chartTop6TypeSum}.`
-    : '';
-  const trendFootnote = monthly.sparse
-    ? m.connected
-      ? `${scopeNote} Sparse timestamps in range — bars and line show zero counts from catalogue (not illustrative filler).`.trim()
-      : demoFoot(m)
-    : m.connected
-      ? scopeNote || demoFoot(m)
+  const orgLine = m.connected ? organisationScopeFootnote(st) : '';
+  const trendFootnote = m.connected
+    ? publicationTrendChartFootnote(pubRec, { sparse: monthly.sparse, orgLine })
+    : monthly.sparse
+      ? demoFoot(m)
       : demoFoot(m);
 
   const regulators = countBy(pubs, (p) => p.regulator || p.display?.regulator || p.metadata?.regulator);
-  const types = countBy(pubs, (p) => p.publicationType || p.display?.documentType || p.metadata?.documentType || 'Unspecified');
+  const typePack = buildPublicationTypeDoughnutSegments(pubs, { topN: 5 });
 
   const stats = m.stats || computeDashboardStats();
-  const st = getState();
-  const cat = m.connected ? getConnectedCatalogue(getState()) : null;
+  const cat = m.connected ? getConnectedCatalogue(st) : null;
   const scopeFn = () => organisationScopeFootnote(st);
 
   const consult = m.connected
@@ -157,7 +155,7 @@ export function buildIntelCarouselSlides(m) {
       const sparse = !obligationTrend.some((x) => x.value > 0);
       if (sparse) {
         obligationTrend = null;
-        obligationTrendGap = `${dated.length} obligation(s) include date fields but none fall in the last six UTC months.`;
+        obligationTrendGap = `${dated.length} obligation(s) have dates but none fall in the last six months.`;
       }
     } else if (obls.length) {
       obligationTrendGap = `${obls.length} obligation(s) loaded — effective_date and due_date are unset on all rows.`;
@@ -166,7 +164,7 @@ export function buildIntelCarouselSlides(m) {
       obligationTrendGap =
         n === 0
           ? '0 operational obligations for this organisation (verified obligation findings live in triage, not this register).'
-          : 'No obligation rows in tenant-work catalogue.';
+          : 'No obligations in the current register.';
     }
   }
 
@@ -196,12 +194,12 @@ export function buildIntelCarouselSlides(m) {
     {
       id: 'pub-by-regulator',
       title: 'Publications by regulator',
-      sub: 'Catalogue counts grouped by regulator field',
+      sub: 'Publications grouped by regulator',
       body:
         regulators.length > 0
           ? renderConcept1HBoxChart(regulators, {
               ariaLabel: 'Publications by regulator',
-              footnote: m.connected ? 'Staging catalogue regulators from tenant view.' : demoFoot(m),
+              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.publications) : demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Publications by regulator',
@@ -212,24 +210,19 @@ export function buildIntelCarouselSlides(m) {
     {
       id: 'pub-by-type',
       title: 'Publications by type',
-      sub: 'Catalogue counts grouped by publication type',
+      sub: 'Share of catalogue by document type (includes Other)',
       body:
-        types.length > 0
-          ? renderConcept1ObligationDoughnut(
-              types.slice(0, 6).map((r, i) => ({
-                label: r.label,
-                value: r.value,
-                color: ['#10D99B', '#14B8A6', '#F5C451', '#FFBE45', '#94A3B8', '#EF6464'][i % 6],
-              })),
-              {
-                footnote: m.connected
-                  ? `Top publication types in catalogue (slice may sum below KPI total ${pubRec.kpiValue ?? m.catalogueCount ?? pubs.length}).`
-                  : demoFoot(m),
-              },
-            )
+        typePack.segments.length > 0
+          ? renderConcept1ObligationDoughnut(typePack.segments, {
+              ariaLabel: 'Publications by type',
+              percentDenominator: typePack.catalogueTotal,
+              footnote: m.connected
+                ? publicationTypeChartFootnote(pubRec, orgLine)
+                : demoFoot(m),
+            })
           : renderConcept1Unavailable({
               title: 'Publications by type',
-              message: 'Publication type is not populated on catalogue rows in this tenant view.',
+              message: 'Publication type is not recorded on items in your catalogue.',
               demo: !m.connected,
             }),
     },
@@ -238,12 +231,12 @@ export function buildIntelCarouselSlides(m) {
       title: 'Obligation trend',
       sub: m.connected
         ? 'Scheduled effective and due dates by month (not historical creation volume)'
-        : 'Effective dates by month (demonstration scenario only)',
+        : 'Effective dates by month (preview scenario only)',
       body: obligationTrend
         ? renderConcept1LineSeries(obligationTrend, {
             ariaLabel: 'Obligation effective dates by month',
             footnote: m.connected
-              ? 'Aggregated from tenant-work obligation effectiveDate and dueDate (UTC month buckets, last six months).'
+              ? 'Monthly counts from obligation effective and due dates (last six months).'
               : demoFoot(m),
           })
         : m.connected && (cat?.tenantWorkCounts?.obligations ?? 0) === 0 && !obligationTrend
@@ -251,14 +244,14 @@ export function buildIntelCarouselSlides(m) {
               title: 'Obligation trend',
               message: obligationTrendGap,
               rows: [{ label: 'Operational obligations', value: 0 }],
-              footnote: 'From GET /api/ri-lab/tenant-work (operational scope).',
+              footnote: 'Operational obligations register.',
             })
           : renderConcept1Unavailable({
               title: 'Obligation trend',
               message: m.connected
                 ? obligationTrendGap ||
                   'Monthly obligation trend unavailable — obligation rows lack populated effective or due dates.'
-                : 'Demonstration scenario only — connect for tenant obligation dates.',
+                : 'Preview scenario only — sign in for live obligation dates.',
               demo: false,
             }),
     },
@@ -272,7 +265,7 @@ export function buildIntelCarouselSlides(m) {
         ? renderConcept1VBoxChart(consultMonths, {
             ariaLabel: 'Consultation deadlines by month',
             footnote: m.connected
-              ? `GET /api/ri-lab/consultations — regulatory closing dates, deduplicated by publication. ${scopeFn()}`
+              ? `Consultation closing dates (one row per publication). ${scopeFn()}`
               : demoFoot(m),
           })
         : m.connected && (consult.trackerTotal ?? 0) === 0
@@ -281,17 +274,17 @@ export function buildIntelCarouselSlides(m) {
               message:
                 '0 consultation-type publications in Consultation Tracker for this organisation (not inferred from general catalogue rows).',
               rows: consultMonths,
-              footnote: `GET /api/ri-lab/consultations · 12-month UTC window. ${scopeFn()}`,
+              footnote: `Consultation deadlines over the next 12 months. ${scopeFn()}`,
             })
           : m.connected && !consultHasData
             ? renderConcept1ZeroState({
                 title: 'Consultation deadlines',
-                message: `${consult.withClosingDate ?? 0} consultation publication(s) carry closing dates; none fall in the last 12 UTC months.`,
+                message: `${consult.withClosingDate ?? 0} consultation(s) have closing dates; none fall in the next 12 months.`,
                 rows: [
                   { label: 'Consultations (tracker)', value: consult.trackerTotal ?? 0 },
                   { label: 'With closing date', value: consult.withClosingDate ?? 0 },
                 ],
-                footnote: `Consultation Tracker only — does not duplicate Regulatory Calendar buckets. ${scopeFn()}`,
+                footnote: withOrganisationNote(st, 'Consultation deadlines only — separate from the regulatory calendar.'),
               })
             : renderConcept1Unavailable({
                 title: 'Consultation deadlines',
@@ -306,7 +299,7 @@ export function buildIntelCarouselSlides(m) {
       sub: 'Impact assessment workflow status',
       body: renderConcept1HBoxChart(iaRows, {
         ariaLabel: 'Impact assessment status',
-        footnote: m.connected ? 'Counts from connected dashboard summary.' : demoFoot(m),
+        footnote: m.connected ? withOrganisationNote(st, 'Impact assessment summary for your organisation.') : demoFoot(m),
       }),
     },
   ];
@@ -320,8 +313,8 @@ export function buildGrcCarouselSlides(m) {
   const obligSegments = m.connected ? obligModel.segments : buildConcept1ObligationSegments(m);
   const obligFootnote = m.connected
     ? obligModel.zero
-      ? 'Operational obligation register empty — see zero state.'
-      : `Lifecycle status/statusCode from tenant-work obligations (${obligModel.count} rows). ${organisationScopeFootnote(getState())}`
+      ? 'No operational obligations in the current register.'
+      : `Status breakdown for ${obligModel.count} operational obligation(s). ${organisationScopeFootnote(getState())}`
     : demoFoot(m);
 
   const st = getState();
@@ -341,11 +334,14 @@ export function buildGrcCarouselSlides(m) {
         m.connected && obligModel.zero
           ? renderConcept1ZeroState({
               title: 'Obligation status',
-              message: '0 operational obligations — doughnut requires obligation lifecycle rows (not findings, impacts or approvals).',
+              message: 'No operational obligations to show by status.',
               rows: [{ label: 'Operational obligations', value: 0 }],
               footnote: obligFootnote,
             })
-          : renderConcept1ObligationDoughnut(obligSegments, { footnote: obligFootnote }),
+          : renderConcept1ObligationDoughnut(obligSegments, {
+              ariaLabel: 'Obligation status distribution',
+              footnote: obligFootnote,
+            }),
     },
     {
       id: 'risk-distribution',
@@ -355,12 +351,12 @@ export function buildGrcCarouselSlides(m) {
         risks.length > 0
           ? renderConcept1HBoxChart(aggregateSeverity(risks), {
               ariaLabel: 'Risk severity distribution',
-              footnote: m.connected ? 'Connected risks register.' : demoFoot(m),
+              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.risks) : demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Risk distribution',
               message: m.connected
-                ? 'Risks summary count is available but severity breakdown requires loaded register rows.'
+                ? 'Risk summary is available; severity breakdown needs individual risk records with ratings.'
                 : 'No scenario risks in the active demonstration portfolio.',
               demo: !m.connected,
             }),
@@ -373,11 +369,11 @@ export function buildGrcCarouselSlides(m) {
         controls.length > 0
           ? renderConcept1HBoxChart(countBy(controls, (c) => c.effectiveness || c.testingStatus || 'Unrated'), {
               ariaLabel: 'Control effectiveness',
-              footnote: m.connected ? 'Connected controls register.' : demoFoot(m),
+              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.controls) : demoFoot(m),
             })
           : renderConcept1Unavailable({
               title: 'Control effectiveness',
-              message: 'Control effectiveness breakdown not available — only aggregate controls count on connected dashboard.',
+              message: 'Control count is available; effectiveness ratings are not yet on individual control records.',
               demo: !m.connected,
             }),
     },
@@ -389,15 +385,15 @@ export function buildGrcCarouselSlides(m) {
         assurance.length > 0
           ? renderConcept1HBoxChart(statusRows(assurance, 'outcome'), {
               ariaLabel: 'Assurance results',
-              footnote: m.connected ? 'Connected assurance reviews.' : demoFoot(m),
+              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.assurance) : demoFoot(m),
             })
           : m.connected
             ? renderConcept1ZeroState({
                 title: 'Assurance results',
                 message:
                   (cat?.tenantGovernanceCounts?.assuranceReviews ?? 0) === 0
-                    ? '0 assurance reviews in tenant governance register (operational scope).'
-                    : 'Assurance reviews exist but were not hydrated on dashboard bootstrap.',
+                    ? 'No assurance reviews in your register.'
+                    : 'Assurance reviews exist but detail is still loading.',
                 rows: [
                   {
                     label: 'Assurance reviews',
@@ -405,11 +401,11 @@ export function buildGrcCarouselSlides(m) {
                   },
                   { label: 'Findings', value: cat?.tenantGovernanceCounts?.findings ?? 0 },
                 ],
-                footnote: 'From GET /api/ri-lab/tenant-governance.',
+                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.assurance),
               })
             : renderConcept1Unavailable({
                 title: 'Assurance results',
-                message: 'Assurance outcome distribution is not exposed on the dashboard API for this tenant.',
+                message: 'Assurance outcomes are not available for this view.',
                 demo: !m.connected,
               }),
     },
@@ -426,7 +422,7 @@ export function buildGrcCarouselSlides(m) {
           : renderConcept1Unavailable({
               title: 'Remediation status',
               message: m.connected
-                ? 'Remediation actions are not loaded in the dashboard preview model for connected mode.'
+                ? 'No remediation actions in your register.'
                 : 'No open remediation actions in the scenario portfolio.',
               demo: !m.connected,
             }),
@@ -439,7 +435,7 @@ export function buildGrcCarouselSlides(m) {
         findings.length > 0
           ? renderConcept1HBoxChart(statusRows(findings), {
               ariaLabel: 'Findings and triage status',
-              footnote: m.connected ? 'Connected findings register.' : demoFoot(m),
+              footnote: m.connected ? withOrganisationNote(st, REGISTER_FOOTNOTES.findings) : demoFoot(m),
             })
           : m.connected
             ? renderConcept1HBoxChart(
@@ -448,7 +444,7 @@ export function buildGrcCarouselSlides(m) {
                   { label: 'Not triaged (catalogue)', value: m.stats?.notTriaged ?? 0 },
                   { label: 'Triage persisted', value: m.stats?.triagePersisted ?? 0 },
                 ],
-                { ariaLabel: 'Findings and triage summary counts', footnote: 'Summary counts only — no findings status breakdown loaded.' },
+                { ariaLabel: 'Findings and triage summary counts', footnote: withOrganisationNote(st, 'Summary counts — detailed finding status is not loaded.') },
               )
             : renderConcept1Unavailable({
                 title: 'Findings & triage',
@@ -463,12 +459,11 @@ export function buildGrcCarouselSlides(m) {
 export function buildCoverageCarouselSlides(m) {
   const blocked = operationalUnavailableSlides(m, 'Coverage and Traceability');
   if (blocked) return blocked;
+  const st = getState();
   const exposureRows = buildConcept1ExposureRows(m);
   const exposureNote = m.connected
-    ? `Operational register indicators only (no composite exposure index on API). ${organisationScopeFootnote(getState())}`
-    : 'Demonstration register linkage counts — not a composite exposure score.';
-
-  const st = getState();
+    ? withOrganisationNote(st, 'Register activity indicators — not a composite exposure score.')
+    : 'Illustrative linkage counts — not a composite exposure score.';
   const cat = getConnectedCatalogue(st);
   const obls = m.connected ? cat.obligations || [] : scenarioFilter(st.obligations || []);
   const risks = m.connected ? (getConnectedCatalogue(st).risks || []) : scenarioFilter(st.risks || []);
@@ -523,8 +518,8 @@ export function buildCoverageCarouselSlides(m) {
       body: oblControl
         ? renderConcept1HBoxChart(oblControl, {
             ariaLabel: 'Obligation to control coverage',
-            footnote: m.connected
-              ? `Percentages use operational obligations as denominator. ${organisationScopeFootnote(st)}`
+              footnote: m.connected
+              ? withOrganisationNote(st, 'Percentages are based on operational obligations.')
               : demoFoot(m),
           })
         : m.connected && oblCov.noObligationsToAssess
@@ -532,19 +527,19 @@ export function buildCoverageCarouselSlides(m) {
               title: 'Obligation-to-control coverage',
               message: 'No obligations to assess.',
               rows: oblCov.rows.filter((r) => !String(r.label).includes('%')),
-              footnote: `Mapping via control.obligationIds and risk.obligationIds. ${organisationScopeFootnote(st)}`,
+              footnote: withOrganisationNote(st, 'Control and risk mappings to obligations.'),
             })
         : m.connected
           ? renderConcept1ZeroState({
               title: 'Obligation-to-control coverage',
               message:
-                'No operational obligations; control/risk obligationIds may still reference UAT rows outside operational scope.',
+                'No operational obligations; controls and risks may still reference other obligations.',
               rows: oblCov.rows,
-              footnote: `Linkage from control.obligationIds and risk.obligationIds. ${organisationScopeFootnote(st)}`,
+              footnote: withOrganisationNote(st, 'Links between obligations, controls and risks.'),
             })
           : renderConcept1Unavailable({
               title: 'Obligation-to-control coverage',
-              message: 'Connected tenant does not load obligation mapping rows on this dashboard preview.',
+              message: 'Obligation mapping is not available in this view.',
               demo: !m.connected,
             }),
     },
@@ -556,7 +551,7 @@ export function buildCoverageCarouselSlides(m) {
         ? renderConcept1HBoxChart(riskControl, { ariaLabel: 'Risk to control coverage', footnote: demoFoot(m) })
         : renderConcept1Unavailable({
             title: 'Risk-to-control coverage',
-            message: 'Risk-to-control linkage not available without loaded risk register rows.',
+            message: 'Risk-to-control linkage requires risk records with control mappings.',
             demo: !m.connected,
           }),
     },
@@ -568,7 +563,7 @@ export function buildCoverageCarouselSlides(m) {
         ? renderConcept1HBoxChart(assuranceCov, { ariaLabel: 'Assurance coverage', footnote: demoFoot(m) })
         : renderConcept1Unavailable({
             title: 'Assurance coverage',
-            message: 'Assurance coverage requires controls register detail not loaded for connected preview.',
+            message: 'Assurance coverage requires control testing detail on individual records.',
             demo: !m.connected,
           }),
     },
@@ -580,28 +575,28 @@ export function buildCoverageCarouselSlides(m) {
         ? evidenceCov.inventoryOnly && m.connected
           ? renderConcept1ZeroState({
               title: 'Evidence coverage',
-              message: `${evidenceCov.evidenceInventory} evidence artefact(s) in register — obligation evidence linkage requires operational obligations (0 loaded).`,
+              message: `${evidenceCov.evidenceInventory} evidence item(s) on file — obligation linkage needs operational obligations (none loaded).`,
               rows: evidenceCov.rows,
-              footnote: `Inventory is not obligation coverage. ${organisationScopeFootnote(st)}`,
+              footnote: withOrganisationNote(st, 'Evidence inventory — not the same as obligation coverage.'),
             })
           : renderConcept1HBoxChart(evidenceCov.rows, {
-              ariaLabel: evidenceCov.inventoryOnly ? 'Evidence register inventory' : 'Evidence and obligation linkage',
+              ariaLabel: evidenceCov.inventoryOnly ? 'Evidence inventory' : 'Evidence and obligation linkage',
               footnote: m.connected
                 ? evidenceCov.inventoryOnly
                   ? organisationScopeFootnote(st)
-                  : `Direct obligation evidence counts use obligation list evidenceIds when present. ${organisationScopeFootnote(st)}`
+                  : withOrganisationNote(st, 'Evidence linked to obligations where recorded.')
                 : demoFoot(m),
             })
         : m.connected
           ? renderConcept1ZeroState({
               title: 'Evidence coverage',
-              message: '0 evidence artefacts in tenant governance register for operational dashboard scope.',
+              message: 'No evidence items in your register.',
               rows: evidenceCoverageRows(cat, obls).rows,
-              footnote: `GET /api/ri-lab/tenant-governance. ${organisationScopeFootnote(st)}`,
+              footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.evidence),
             })
           : renderConcept1Unavailable({
               title: 'Evidence coverage',
-              message: 'Evidence linkage not available on the connected dashboard summary.',
+              message: 'Evidence linkage is not available in this view.',
               demo: !m.connected,
             }),
     },
@@ -617,14 +612,14 @@ export function buildCoverageCarouselSlides(m) {
                 title: 'Policy review status',
                 message:
                   (cat?.tenantGovernanceCounts?.policies ?? 0) === 0
-                    ? '0 policies in tenant governance register.'
-                    : 'Policies are loaded but status fields are empty.',
+                    ? 'No policies in your register.'
+                    : 'Policies are present but review status is not recorded.',
                 rows: [{ label: 'Policies', value: cat?.tenantGovernanceCounts?.policies ?? 0 }],
-                footnote: 'From GET /api/ri-lab/tenant-governance policies.',
+                footnote: withOrganisationNote(st, REGISTER_FOOTNOTES.policies),
               })
             : renderConcept1Unavailable({
                 title: 'Policy review status',
-                message: 'Policy review distribution not available for this tenant on the dashboard preview.',
+                message: 'Policy review distribution is not available in this view.',
                 demo: !m.connected,
               }),
     },

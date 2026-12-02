@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-02T20:21:11.598Z",
+  "generatedAt": "2026-12-02T21:03:05.881Z",
   "fail": 0,
-  "pass": 10,
+  "pass": 12,
   "checks": [
     {
       "id": "obligation-trend-state",
       "ok": true,
-      "detail": "connected obligation trend uses getState()"
+      "detail": "connected catalogue uses explicit state"
     },
     {
       "id": "widget-guard-module",
@@ -50,6 +50,16 @@
     },
     {
       "id": "jurisdiction-reference-mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "publication-type-doughnut-module",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "doughnut-aria-parameterised",
       "ok": true,
       "detail": ""
     }

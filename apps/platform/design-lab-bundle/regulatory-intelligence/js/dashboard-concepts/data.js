@@ -93,8 +93,8 @@ export function buildDashboardExplorationModel() {
 
   const headline = connected
     ? stats.catalogueLoading && catalogueCount == null
-      ? 'Loading staging catalogue…'
-      : `${catalogueCount} publication${catalogueCount === 1 ? '' : 's'} in staging catalogue`
+      ? 'Loading publications…'
+      : `${catalogueCount} publication${catalogueCount === 1 ? '' : 's'} in your catalogue`
     : materialOpen.length > 0
       ? `${materialOpen.length} material change${materialOpen.length === 1 ? '' : 's'} require attention`
       : 'Regulatory implementation remains broadly controlled';
@@ -258,15 +258,15 @@ export function buildOperationalDashboardModel() {
   }
   m.suppressDemo = true;
   m.headline = m.connectedIntent
-    ? 'Authorised tenant data is required for the operational dashboard'
-    : 'Connect to staging to load authorised tenant metrics';
+    ? 'Sign in to view live data for your organisation'
+    : 'Sign in to load your organisation metrics';
   m.catalogueCount = null;
   m.materialOpenCount = null;
   m.kpis = (m.kpis || []).map((k) => ({
     ...k,
     value: '—',
     unavailable: true,
-    hint: 'Unavailable until connected',
+    hint: 'Available when signed in',
   }));
   m.secondary = (m.secondary || []).map((k) => ({
     ...k,

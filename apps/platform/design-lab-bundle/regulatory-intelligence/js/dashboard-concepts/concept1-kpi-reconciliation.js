@@ -4,11 +4,16 @@
 import { getState, getViewPublications, getViewChanges } from '../store.js';
 import { getConnectedCatalogue } from '../platform/connected-catalogue.js';
 import { concept1MonthlySeries, countOpenRemediation, countOpenChanges } from './concept1-metrics.js';
+import {
+  analysePublicationPublishedDates,
+  buildPublicationTypeDoughnutSegments,
+  publicationTypeDisplayLabel,
+} from './concept1-publication-analytics.js';
 
 function countByType(pubs) {
   const map = new Map();
   for (const p of pubs) {
-    const k = p.publicationType || p.display?.publicationType || 'Unspecified';
+    const k = publicationTypeDisplayLabel(p);
     map.set(k, (map.get(k) || 0) + 1);
   }
   return [...map.entries()].sort((a, b) => b[1] - a[1]);
@@ -34,21 +39,24 @@ export function buildKpiReconciliationEvidence(m) {
   const cat = getConnectedCatalogue(getState());
   const pubEvidence = pubsWithDateInLastSixMonths();
   const catalogueTotal = m.catalogueCount ?? stats.catalogueCount ?? pubs.length;
-  const pubsMissingPublishedDate = pubs.filter((p) => !p.publishedDate).length;
+  const publicationDateInvestigation = analysePublicationPublishedDates(pubs);
+  const typeDoughnut = buildPublicationTypeDoughnutSegments(pubs, { topN: 5 });
   return {
     publications: {
       kpiValue: catalogueTotal,
-      source: 'connectedCatalogue.publicationTotal | catalogue rows in memory',
+      source: 'In-scope catalogue',
       registerHref: '#/library',
       chartSixMonthBarSum: pubEvidence.sumBars,
       chartSixMonthWindow: pubEvidence.monthLabels,
-      publicationsWithoutPublishedDate: pubsMissingPublishedDate,
+      publicationsWithoutPublishedDate: publicationDateInvestigation.withoutPublishedDate,
+      publicationDateInvestigation,
+      typeDoughnutReconciled: typeDoughnut.reconciled,
+      typeDoughnutTotal: typeDoughnut.catalogueTotal,
+      typeDoughnutOtherCount: typeDoughnut.otherCount,
       chartTop6TypeSum: sumTopTypes(pubs, 6),
       chartFullTypeSum: countByType(pubs).reduce((s, [, v]) => s + v, 0),
-      reconciled:
-        pubEvidence.sumBars <= catalogueTotal && sumTopTypes(pubs, 6) <= catalogueTotal,
-      note:
-        'KPI counts all in-scope catalogue publications. Intelligence carousel bars count only publications with publication_date in the last six calendar months; doughnut shows top six publication_type values.',
+      reconciled: typeDoughnut.reconciled && pubEvidence.sumBars <= catalogueTotal,
+      note: 'Publications KPI is the full catalogue. Type doughnut includes an Other slice so values sum to the KPI. Monthly trend uses published dates only.',
     },
     changes: {
       kpiValue: m.connected ? ts?.changesOpen ?? countOpenChanges() : countOpenChanges(),

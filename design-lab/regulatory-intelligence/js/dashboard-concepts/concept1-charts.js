@@ -78,19 +78,23 @@ export function renderConcept1ComboChart(series, { barLegend, lineLegend, footno
   </div>`;
 }
 
-export function renderConcept1ObligationDoughnut(segments, { footnote }) {
-  const total = segments.reduce((s, x) => s + x.value, 0);
+export function renderConcept1ObligationDoughnut(
+  segments,
+  { footnote, ariaLabel = 'Status distribution', percentDenominator = null } = {},
+) {
+  const sliceTotal = segments.reduce((s, x) => s + x.value, 0);
+  const total = percentDenominator != null && percentDenominator > 0 ? percentDenominator : sliceTotal;
   const cx = 92;
   const cy = 92;
   const rOut = 72;
   const rIn = 50;
   let start = -90;
   const slices =
-    total > 0
+    sliceTotal > 0
       ? segments
           .filter((s) => s.value > 0)
           .map((seg) => {
-            const sweep = (seg.value / total) * 360;
+            const sweep = (seg.value / sliceTotal) * 360;
             const d = donutSlice(cx, cy, rOut, rIn, start, start + sweep);
             start += sweep;
             return `<path d="${d}" fill="${seg.color}"><title>${esc(seg.label)}: ${seg.value}</title></path>`;
@@ -109,7 +113,7 @@ export function renderConcept1ObligationDoughnut(segments, { footnote }) {
 
   return `<div class="ri-dash-c1-doughnut">
     <div class="ri-dash-c1-doughnut__chart">
-      <svg viewBox="0 0 184 184" role="img" aria-label="Obligation status doughnut">
+      <svg viewBox="0 0 184 184" role="img" aria-label="${esc(ariaLabel)}">
         ${slices}
       </svg>
       <div class="ri-dash-c1-doughnut__center">

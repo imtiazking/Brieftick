@@ -44,8 +44,9 @@ for (const file of dashFiles) {
 }
 
 const carousel = readFileSync(join(labJs, 'dashboard-concepts/concept1-carousel-data.js'), 'utf8');
-if (carousel.includes('getConnectedCatalogue(getState())')) pass('obligation-trend-state', 'connected obligation trend uses getState()');
-else failMsg('obligation-trend-state', 'missing getConnectedCatalogue(getState())');
+if (/getConnectedCatalogue\((getState\(\)|st)\)/.test(carousel)) {
+  pass('obligation-trend-state', 'connected catalogue uses explicit state');
+} else failMsg('obligation-trend-state', 'missing getConnectedCatalogue(getState()|st)');
 
 const guardPath = join(labJs, 'dashboard-concepts/concept1-widget-render-guard.js');
 if (statSync(guardPath).isFile()) pass('widget-guard-module');
@@ -92,6 +93,17 @@ if (connectedWidgets.includes('reconciledNext7') && connectedWidgets.includes('c
 }
 if (connectedWidgets.includes('publicationJurisdictionLabel')) pass('jurisdiction-reference-mapping');
 else failMsg('jurisdiction-reference-mapping');
+
+const pubAnalytics = join(labJs, 'dashboard-concepts/concept1-publication-analytics.js');
+if (statSync(pubAnalytics).isFile()) {
+  const txt = readFileSync(pubAnalytics, 'utf8');
+  if (txt.includes('buildPublicationTypeDoughnutSegments') && txt.includes('Other')) pass('publication-type-doughnut-module');
+  else failMsg('publication-type-doughnut-module');
+} else failMsg('publication-type-doughnut-module', 'missing concept1-publication-analytics.js');
+
+const chartsSrc = readFileSync(join(labJs, 'dashboard-concepts/concept1-charts.js'), 'utf8');
+if (chartsSrc.includes('ariaLabel') && !chartsSrc.includes('Obligation status doughnut')) pass('doughnut-aria-parameterised');
+else failMsg('doughnut-aria-parameterised');
 
 const result = {
   generatedAt: new Date().toISOString(),
