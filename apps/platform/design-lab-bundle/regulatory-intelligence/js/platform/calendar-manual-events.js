@@ -469,10 +469,12 @@ function openReminderDialog({ defaultDate, onSaved }) {
 export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
   if (root.dataset.riCalAddMenuBound === '1') return;
   root.dataset.riCalAddMenuBound = '1';
-  root.addEventListener('click', (ev) => {
+  root.addEventListener(
+    'click',
+    (ev) => {
     const btn = ev.target.closest('[data-ri-cal-add-menu]');
     if (!btn || !root.contains(btn)) return;
-    ev.stopPropagation();
+    ev.preventDefault();
     let menu =
       btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
     if (!menu) {
@@ -500,7 +502,9 @@ export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
         else openManualCalendarDialog({ mode: 'create', defaultDate: date, onSaved });
       };
     });
-  });
+    },
+    true,
+  );
   if (!root.dataset.riCalAddMenuDismissBound) {
     root.dataset.riCalAddMenuDismissBound = '1';
     document.addEventListener(
