@@ -32,6 +32,11 @@ export type LabCalendarEvent = {
   manualEventId?: string;
   description?: string | null;
   ownerUserId?: string | null;
+  entryKind?: 'note' | 'event' | 'reminder' | string;
+  visibility?: 'personal' | 'organisation' | string;
+  linkedRecordType?: string | null;
+  linkedRecordId?: string | null;
+  recurrenceRule?: { frequency?: string; interval?: number; count?: number; until?: string } | null;
 };
 
 type Row = Record<string, unknown> & { id: string };
