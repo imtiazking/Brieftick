@@ -35,6 +35,7 @@ import {
 } from './concept1-masonry.js';
 import { mountConcept1CustomizeChrome } from './concept1-customize-chrome.js';
 import { hydrateConcept1DashboardCalendar } from './concept1-calendar.js';
+import { subscribe, getState } from '../store.js';
 
 const LIB_PORTAL_ID = 'c1-widget-lib-portal';
 
@@ -696,7 +697,20 @@ function startCustomizeObserver() {
   bootObs.observe(bootHost, { childList: true, subtree: true });
 }
 
+let lastDashboardConnMode = null;
+
+function watchDashboardConnectivity() {
+  subscribe(() => {
+    if (!isConcept1DashboardRoute()) return;
+    const mode = getState().connectivity?.mode;
+    if (mode === lastDashboardConnMode) return;
+    lastDashboardConnMode = mode;
+    requestAnimationFrame(() => paintWorkspace({ force: true }));
+  });
+}
+
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCustomizeObserver);
   else startCustomizeObserver();
+  watchDashboardConnectivity();
 }

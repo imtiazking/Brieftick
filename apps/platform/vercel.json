@@ -8,12 +8,16 @@
     { "path": "/api/internal/ri-ingestion/scheduler-tick", "schedule": "0 0 * * *" },
     { "path": "/api/internal/ri-ingestion/scheduler-tick", "schedule": "0 4 * * *" },
     { "path": "/api/internal/ri-ingestion/scheduler-tick", "schedule": "0 12 * * *" },
-    { "path": "/api/internal/ri-ingestion/scheduler-tick", "schedule": "0 20 * * *" }
+    { "path": "/api/internal/ri-ingestion/scheduler-tick", "schedule": "0 20 * * *" },
+    { "path": "/api/internal/ri-calendar/reminder-tick", "schedule": "0 7 * * *" }
   ],
   "functions": {
     "app/api/internal/ri-ingestion/scheduler-tick/route.ts": {
       "maxDuration": 300,
       "includeFiles": "../../../../../../../integrations/regulatory-sources/certs/**,../../../../../../../integrations/regulatory-sources/core/**,../../../../../../../integrations/regulatory-sources/connectors/**"
+    },
+    "app/api/internal/ri-calendar/reminder-tick/route.ts": {
+      "maxDuration": 120
     },
     "app/api/ri-lab/ai-analysis-runs/route.ts": {
       "maxDuration": 300

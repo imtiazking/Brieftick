@@ -693,8 +693,8 @@ function syncMonthYearSelects(root) {
   ensureYearSelectOptions(root);
   const ctrls = calSelectControllers.get(root);
   if (!ctrls) return;
-  if (ctrls.month?.getValue() !== String(p.m)) ctrls.month.setValue(String(p.m));
-  if (ctrls.year?.getValue() !== String(p.y)) ctrls.year.setValue(String(p.y));
+  if (ctrls.month && ctrls.month.getValue() !== String(p.m)) ctrls.month.setValue(String(p.m));
+  if (ctrls.year && ctrls.year.getValue() !== String(p.y)) ctrls.year.setValue(String(p.y));
 }
 
 function regulatorSelectOptions(state, jurisdiction) {
@@ -817,16 +817,20 @@ function paint(root, { closePopover = true } = {}) {
   if (status && store.meta.rangeText) status.textContent = store.meta.rangeText;
 }
 
-/** Delegated clicks on the month host — grid HTML is replaced on paint; dots do not gate selection. */
+/** Delegated day clicks on the page root — month grid HTML is replaced on every paint. */
 function bindMonthGridDelegation(root) {
-  const host = root.querySelector('[data-ri-reg-cal-month-host]');
-  if (!host || host.dataset.riRegCalGridBound === '1') return;
-  host.dataset.riRegCalGridBound = '1';
-  host.addEventListener('click', (ev) => {
-    const btn = ev.target.closest('[data-ri-reg-cal-day]');
-    if (!btn || !host.contains(btn)) return;
-    activateDayFromCell(root, btn);
-  });
+  if (root.dataset.riRegCalGridBound === '1') return;
+  root.dataset.riRegCalGridBound = '1';
+  root.addEventListener(
+    'click',
+    (ev) => {
+      const btn = ev.target.closest('[data-ri-reg-cal-day]');
+      if (!btn || !root.contains(btn)) return;
+      if (root.classList.contains('is-reg-cal-select-open') && !ev.target.closest('.ri-reg-cal-select__panel')) return;
+      activateDayFromCell(root, btn);
+    },
+    true,
+  );
 }
 
 
@@ -1041,10 +1045,8 @@ async function loadConnectedEvents(root) {
 }
 
 function bindControls(root) {
-  if (root.dataset.riRegCalBound === '1') return;
-  root.dataset.riRegCalBound = '1';
-
-  mountCalSelects(root);
+  calSelectFlyoutOpenCount.set(root, 0);
+  root.classList.remove('is-reg-cal-select-open');
 
   const ui0 = readUiState(root);
   bindManualCalendarActions(root, {
@@ -1055,6 +1057,11 @@ function bindControls(root) {
     getSelectedDate: () => readUiState(root).selected,
     onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
   });
+
+  if (root.dataset.riRegCalBound === '1') return;
+  root.dataset.riRegCalBound = '1';
+
+  mountCalSelects(root);
   root.querySelector('[data-ri-reg-cal-add-manual]')?.addEventListener('click', () => {
     const ui = readUiState(root);
     openManualCalendarDialog({

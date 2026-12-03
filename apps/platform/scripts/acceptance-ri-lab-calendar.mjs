@@ -146,7 +146,10 @@ check('client: API refusal surfaces as an error, never an empty calendar', err =
 // ------------------------------------------------------------------------------------------------ wiring
 const read = (...p) => readFileSync(join(...p), 'utf8');
 const route = read(platformRoot, 'app', 'api', 'ri-lab', 'calendar', 'route.ts');
-check('route: requires ri:read', /requireRiContext\('ri:read'\)/.test(route));
+check(
+  'route: requires calendar read permission',
+  /requireRiContext\('calendar:read'\)/.test(route) || /requireRiContext\('ri:read'\)/.test(route),
+);
 check('route: uses RLS-scoped tenant listers, not a privileged client', /listObligations\(ctx\.supabase/.test(route) && /listImpactAssessments\(ctx\.supabase/.test(route) && /listRiActions\(ctx\.supabase/.test(route) && !/service[_-]?role|admin/i.test(route));
 check('route: applies the lab data scope and window parsers', /parseLabDataScope\(url\)/.test(route) && /parseCalendarWindow/.test(route));
 check('route: dynamic (never cached across users)', /dynamic = 'force-dynamic'/.test(route));

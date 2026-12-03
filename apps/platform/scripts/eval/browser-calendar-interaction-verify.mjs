@@ -16,7 +16,7 @@ dotenv.config({ path: join(platformRoot, '.env.local') });
 const localReview = process.env.FORGENIQ_CAL_LOCAL_REVIEW === '1';
 const base = (
   localReview
-    ? process.env.FORGENIQ_LOCAL_REVIEW_ORIGIN || 'http://127.0.0.1:3001'
+    ? process.env.FORGENIQ_LOCAL_REVIEW_ORIGIN || 'http://127.0.0.1:3000'
     : process.env.FORGENIQ_UAT_BASE_URL || 'https://candidate-staging.forgeniq.com'
 ).replace(/\/$/, '');
 const presentationQs = localReview ? '?mode=presentation&v=ri-review' : '';
@@ -76,13 +76,18 @@ async function dashCalendarChecks(page) {
 
   const emptyDay = root.locator('[data-c1-cal-day]').filter({ hasText: '3' }).first();
   const emptyIso = await emptyDay.getAttribute('data-c1-cal-day');
-  await emptyDay.click({ force: true });
+  await emptyDay.scrollIntoViewIfNeeded();
+  const emptyBox = await emptyDay.boundingBox();
+  if (!emptyBox) return { pass: false, reason: 'empty_day_not_visible' };
+  await page.mouse.click(emptyBox.x + emptyBox.width / 2, emptyBox.y + emptyBox.height / 2);
   await page.waitForTimeout(500);
   const emptySelected = await root.getAttribute('data-c1-cal-selected');
   const emptyGold = await emptyDay.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'));
   const emptyDetail = await page.locator('[data-c1-cal-detail]').first().innerText();
 
-  await root.locator('[data-c1-cal-today]').click({ force: true });
+  const todayBtn = root.locator('[data-c1-cal-today]').first();
+  const todayBox = await todayBtn.boundingBox();
+  if (todayBox) await page.mouse.click(todayBox.x + todayBox.width / 2, todayBox.y + todayBox.height / 2);
   await page.waitForTimeout(800);
   const todayIso = await root.getAttribute('data-c1-cal-today');
   const todaySelected = await root.getAttribute('data-c1-cal-selected');
@@ -93,33 +98,43 @@ async function dashCalendarChecks(page) {
       : false;
 
   const ym0Nav = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-prev]').evaluate((el) => el.click());
+  const prevBtn = root.locator('[data-c1-cal-prev]').first();
+  const prevBox = await prevBtn.boundingBox();
+  if (prevBox) await page.mouse.click(prevBox.x + prevBox.width / 2, prevBox.y + prevBox.height / 2);
   await page.waitForTimeout(500);
   const ym1 = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-next]').evaluate((el) => el.click());
+  const nextBtn = root.locator('[data-c1-cal-next]').first();
+  const nextBox = await nextBtn.boundingBox();
+  if (nextBox) await page.mouse.click(nextBox.x + nextBox.width / 2, nextBox.y + nextBox.height / 2);
   await page.waitForTimeout(500);
   const ym2 = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-year-prev]').evaluate((el) => el.click()).catch(() => {});
+  const yearPrev = root.locator('[data-c1-cal-year-prev]').first();
+  const yearBox = await yearPrev.boundingBox().catch(() => null);
+  if (yearBox) await page.mouse.click(yearBox.x + yearBox.width / 2, yearBox.y + yearBox.height / 2);
   await page.waitForTimeout(400);
   const yearYm = await root.getAttribute('data-c1-cal-ym');
 
   await root.scrollIntoViewIfNeeded();
-  const filterDomProbe = await root.evaluate((el) => {
-    const pub = el.querySelector('[data-c1-cal-filter="publication"]');
-    const all = el.querySelector('[data-c1-cal-filter="ALL"]');
-    if (!pub || !all) return { ok: false, reason: 'missing_filter_chips' };
-    pub.click();
-    const afterPub = el.dataset.c1CalFilter || '';
-    const allCountBefore = el.querySelectorAll('[data-c1-cal-day].ri-dash-c1-cal__cell--event').length;
-    const pubCount = el.querySelectorAll('[data-c1-cal-day].ri-dash-c1-cal__cell--event').length;
-    all.click();
-    return {
-      ok: afterPub === 'publication' && (el.dataset.c1CalFilter || '') === 'ALL',
+  let filterDomProbe = { ok: false, reason: 'missing_filter_chips' };
+  const pubChip = root.locator('[data-c1-cal-filter="publication"]').first();
+  const allChip = root.locator('[data-c1-cal-filter="ALL"]').first();
+  if ((await pubChip.count()) && (await allChip.count())) {
+    const pubBox = await pubChip.boundingBox();
+    if (pubBox) await page.mouse.click(pubBox.x + pubBox.width / 2, pubBox.y + pubBox.height / 2);
+    await page.waitForTimeout(250);
+    const afterPub = await root.getAttribute('data-c1-cal-filter');
+    const allBox = await allChip.boundingBox();
+    if (allBox) await page.mouse.click(allBox.x + allBox.width / 2, allBox.y + allBox.height / 2);
+    await page.waitForTimeout(250);
+    const afterAll = await root.getAttribute('data-c1-cal-filter');
+    const eventCellsAll = await root.locator('[data-c1-cal-day].ri-dash-c1-cal__cell--event').count();
+    filterDomProbe = {
+      ok: afterPub === 'publication' && afterAll === 'ALL',
       afterPub,
-      afterAll: el.dataset.c1CalFilter || '',
-      eventDots: { all: allCountBefore, publication: pubCount },
+      afterAll,
+      eventDots: { all: eventCellsAll },
     };
-  });
+  }
   await page.waitForTimeout(350);
   const filterActive = filterDomProbe.afterPub === 'publication';
   const filterReset = filterDomProbe.afterAll === 'ALL';
@@ -141,8 +156,9 @@ async function dashCalendarChecks(page) {
       ? root.locator('[data-ri-cal-add-menu]').first()
       : page.locator('[data-c1-cal-root] [data-ri-cal-add-menu]').first();
   await addBtn.scrollIntoViewIfNeeded();
+  const addTriggerBox = await addBtn.boundingBox();
+  if (addTriggerBox) await page.mouse.click(addTriggerBox.x + addTriggerBox.width / 2, addTriggerBox.y + addTriggerBox.height / 2);
   const addDomProbe = await addBtn.evaluate((btn) => {
-    btn.click();
     const menu = btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
     return {
       hasMenu: Boolean(menu),
@@ -151,9 +167,7 @@ async function dashCalendarChecks(page) {
       event: Boolean(menu?.querySelector('[data-ri-cal-add-kind="event"]')),
       reminder: Boolean(menu?.querySelector('[data-ri-cal-add-kind="reminder"]')),
       itemCount: menu ? menu.querySelectorAll('[data-ri-cal-add-kind]').length : 0,
-      positioned: menu
-        ? ['absolute', 'fixed'].includes(getComputedStyle(menu).position)
-        : false,
+      positioned: menu ? ['absolute', 'fixed'].includes(getComputedStyle(menu).position) : false,
     };
   });
   await page.waitForTimeout(350);
@@ -172,19 +186,19 @@ async function dashCalendarChecks(page) {
     menuDismissed = (await root.locator('.ri-cal-add-menu.is-open').count()) === 0;
   }
 
-  const noteDialogOpen = await addBtn.evaluate((btn) => {
-    const menu = btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
-    if (!menu) {
-      btn.click();
-    } else if (!menu.classList.contains('is-open')) {
-      btn.click();
-    }
-    const panel = btn.nextElementSibling;
-    const note = panel?.querySelector('[data-ri-cal-add-kind="note"]');
-    note?.click();
-    const dlg = document.querySelector('[data-ri-cal-note-dialog][open]');
-    return Boolean(dlg);
-  });
+  let noteDialogOpen = false;
+  const noteItem = root.locator('.ri-cal-add-menu.is-open [data-ri-cal-add-kind="note"]').first();
+  if (!(await noteItem.count())) {
+    const addBox2 = await addBtn.boundingBox();
+    if (addBox2) await page.mouse.click(addBox2.x + addBox2.width / 2, addBox2.y + addBox2.height / 2);
+    await page.waitForTimeout(200);
+  }
+  const noteBox = await noteItem.boundingBox().catch(() => null);
+  if (noteBox) {
+    await page.mouse.click(noteBox.x + noteBox.width / 2, noteBox.y + noteBox.height / 2);
+    await page.waitForTimeout(300);
+    noteDialogOpen = (await page.locator('[data-ri-cal-note-dialog][open]').count()) > 0;
+  }
   await page.waitForTimeout(400);
   if (noteDialogOpen) {
     await page.keyboard.press('Escape');
@@ -261,19 +275,24 @@ async function fullPageChecks(page, expectedIso) {
 
   const emptyCell = root.locator('[data-ri-reg-cal-day]').filter({ hasText: '4' }).first();
   const emptyIso = await emptyCell.getAttribute('data-ri-reg-cal-day');
-  await emptyCell.click({ force: true });
+  const emptyBox = await emptyCell.boundingBox();
+  if (!emptyBox) return { pass: false, reason: 'calendar_day_not_visible' };
+  await page.mouse.click(emptyBox.x + emptyBox.width / 2, emptyBox.y + emptyBox.height / 2);
   await page.waitForTimeout(500);
   const afterEmpty = await root.getAttribute('data-ri-reg-selected');
   const emptyGold = await emptyCell.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'));
 
-  await root.locator('[data-ri-reg-cal-today]').click({ force: true });
+  const regToday = root.locator('[data-ri-reg-cal-today]').first();
+  const regTodayBox = await regToday.boundingBox();
+  if (regTodayBox) await page.mouse.click(regTodayBox.x + regTodayBox.width / 2, regTodayBox.y + regTodayBox.height / 2);
   await page.waitForTimeout(400);
 
   const addToolbar = root.locator('[data-ri-reg-cal-add-manual]').first();
   const hasAddToolbar = (await addToolbar.count()) > 0;
 
   const pageAddBtn = root.locator('[data-ri-cal-add-menu]').first();
-  await pageAddBtn.click({ force: true }).catch(() => {});
+  const pageAddBox = await pageAddBtn.boundingBox().catch(() => null);
+  if (pageAddBox) await page.mouse.click(pageAddBox.x + pageAddBox.width / 2, pageAddBox.y + pageAddBox.height / 2);
   await page.waitForTimeout(350);
   const pageMenu = root.locator('.ri-cal-add-menu.is-open').first();
   const pageAddMenu =

@@ -12,6 +12,8 @@ import {
   cellIndicatorHtml,
   CALENDAR_DASHBOARD_FILTERS,
 } from '../calendar-intelligence-shared.js';
+import { requestConcept1MasonryRelayout } from './concept1-masonry.js';
+import { onCalendarAddMenuKindClick, onCalendarAddMenuTriggerClick } from '../calendar-add-menu-delegation.js';
 
 const TOOLTIP_ID = 'ri-dash-c1-cal-tooltip';
 
@@ -194,6 +196,7 @@ function repaintCalendarRoot(root, events) {
   const detailHtml = renderGroupedDayDetail(selectedIso, dayEvents, { demo, compact: true });
   if (detail) detail.outerHTML = detailHtml;
   else root.insertAdjacentHTML('beforeend', detailHtml);
+  requestConcept1MasonryRelayout(root);
 }
 
 function ensureDashCalTooltip() {
@@ -225,8 +228,6 @@ function hideDashCalTooltip() {
 
 export function hydrateConcept1DashboardCalendar(doc = document) {
   doc.querySelectorAll('[data-c1-cal-root]').forEach((root) => {
-    if (root.dataset.c1CalBound === '1') return;
-    root.dataset.c1CalBound = '1';
     let events = readCalendarEventsFromRoot(root);
     if (root.dataset.c1CalDemo === '1') {
       events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
@@ -246,71 +247,78 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       onSaved: reloadEvents,
     });
 
+    if (root.dataset.c1CalBound === '1') return;
+    root.dataset.c1CalBound = '1';
+
     const setSelected = (iso) => {
       root.dataset.c1CalSelected = iso || '';
       writePersistedCalendarSelection(iso);
       repaintCalendarRoot(root, events);
     };
 
-    const gridHost = root;
-    if (!gridHost.dataset.c1CalGridBound) {
-      gridHost.dataset.c1CalGridBound = '1';
-      gridHost.addEventListener('click', (ev) => {
-        const dayBtn = ev.target.closest('[data-c1-cal-day]');
-        if (!dayBtn || !root.contains(dayBtn)) return;
-        setSelected(dayBtn.getAttribute('data-c1-cal-day'));
-      });
-    }
-
-    if (!root.dataset.c1CalFilterBound) {
-      root.dataset.c1CalFilterBound = '1';
+    if (!root.dataset.c1CalClickBound) {
+      root.dataset.c1CalClickBound = '1';
       root.addEventListener(
         'click',
         (ev) => {
+          if (onCalendarAddMenuKindClick(ev, root)) return;
+          const addMenuBtn = ev.target.closest('[data-ri-cal-add-menu]');
+          if (addMenuBtn && root.contains(addMenuBtn)) {
+            onCalendarAddMenuTriggerClick(addMenuBtn);
+            ev.stopPropagation();
+            return;
+          }
+          const dayBtn = ev.target.closest('[data-c1-cal-day]');
+          if (dayBtn && root.contains(dayBtn)) {
+            const iso = dayBtn.getAttribute('data-c1-cal-day');
+            if (iso) {
+              setSelected(iso);
+              return;
+            }
+          }
           const chip = ev.target.closest('[data-c1-cal-filter]');
-          if (!chip || !root.contains(chip)) return;
-          ev.preventDefault();
-          ev.stopPropagation();
-          const id = chip.getAttribute('data-c1-cal-filter') || 'ALL';
-          root.dataset.c1CalFilter = id;
-          root.querySelectorAll('[data-c1-cal-filter]').forEach((b) => {
-            const on = b === chip;
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          });
-          repaintCalendarRoot(root, events);
+          if (chip && root.contains(chip)) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const id = chip.getAttribute('data-c1-cal-filter') || 'ALL';
+            root.dataset.c1CalFilter = id;
+            root.querySelectorAll('[data-c1-cal-filter]').forEach((b) => {
+              const on = b === chip;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            repaintCalendarRoot(root, events);
+            return;
+          }
+          if (ev.target.closest('[data-c1-cal-prev]')) {
+            root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, -1);
+            repaintCalendarRoot(root, events);
+            return;
+          }
+          if (ev.target.closest('[data-c1-cal-next]')) {
+            root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, 1);
+            repaintCalendarRoot(root, events);
+            return;
+          }
+          if (ev.target.closest('[data-c1-cal-year-prev]')) {
+            root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, -1);
+            repaintCalendarRoot(root, events);
+            return;
+          }
+          if (ev.target.closest('[data-c1-cal-year-next]')) {
+            root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, 1);
+            repaintCalendarRoot(root, events);
+            return;
+          }
+          if (ev.target.closest('[data-c1-cal-today]')) {
+            const today = root.dataset.c1CalToday;
+            root.dataset.c1CalYm = ymFromIso(today);
+            setSelected(today);
+          }
         },
         true,
       );
     }
-
-    root.addEventListener('click', (ev) => {
-      if (ev.target.closest('[data-c1-cal-prev]')) {
-        root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, -1);
-        repaintCalendarRoot(root, events);
-        return;
-      }
-      if (ev.target.closest('[data-c1-cal-next]')) {
-        root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, 1);
-        repaintCalendarRoot(root, events);
-        return;
-      }
-      if (ev.target.closest('[data-c1-cal-year-prev]')) {
-        root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, -1);
-        repaintCalendarRoot(root, events);
-        return;
-      }
-      if (ev.target.closest('[data-c1-cal-year-next]')) {
-        root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, 1);
-        repaintCalendarRoot(root, events);
-        return;
-      }
-      if (ev.target.closest('[data-c1-cal-today]')) {
-        const today = root.dataset.c1CalToday;
-        root.dataset.c1CalYm = ymFromIso(today);
-        setSelected(today);
-      }
-    });
 
     let hoverTimer = null;
     root.addEventListener('pointerover', (ev) => {

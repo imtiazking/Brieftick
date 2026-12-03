@@ -31,6 +31,13 @@ function apiBase(state) {
 }
 
 export function calendarEventHref(e) {
+  if (e?.eventSource === 'manual') {
+    if (e.linkedRecordType && e.linkedRecordId) {
+      const seg = SEGMENT[e.linkedRecordType];
+      if (seg) return `#/${seg}/${encodeURIComponent(e.linkedRecordId)}`;
+    }
+    return '#/calendar';
+  }
   const seg = SEGMENT[e?.recordType];
   return seg && e.recordId ? `#/${seg}/${encodeURIComponent(e.recordId)}` : '#/calendar';
 }

@@ -1,4 +1,5 @@
 import './platform/clerk-session.js';
+import './calendar-add-menu-delegation.js';
 import { telemetry } from './platform/telemetry.js';
 import {
   initStore,
@@ -124,6 +125,7 @@ import { hydrateConnectedTriage } from './platform/connected-triage.js';
 import { hydrateConnectedMyTasks } from './platform/connected-my-tasks.js';
 import { hydrateConnectedCalendar } from './platform/connected-calendar.js';
 import { hydrateRegulatoryCalendarPage } from './regulatory-calendar-page.js';
+import { hydrateConcept1DashboardCalendar } from './dashboard-concepts/concept1-calendar.js';
 import { hydrateConnectedWatchlists } from './platform/connected-watchlists.js';
 import { hydrateConnectedConsultations } from './platform/connected-consultations.js';
 import {
@@ -1139,6 +1141,7 @@ function bindViewHandlers() {
   hydrateConnectedTriage(document);
   hydrateConnectedMyTasks(document);
   hydrateConnectedCalendar(document);
+  hydrateConcept1DashboardCalendar(document);
   hydrateRegulatoryCalendarPage(document);
   hydrateConnectedWatchlists(document);
   hydrateConnectedConsultations(document);

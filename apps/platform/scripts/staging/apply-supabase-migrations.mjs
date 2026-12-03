@@ -125,6 +125,9 @@ const PREFLIGHT = {
   '20261125200000_impact_assessment_risk_links_rls': `select exists (
     select 1 from pg_policies where schemaname='public' and tablename='impact_assessment_risk_links'
   ) as ok`,
+  '20261202160000_ri_manual_calendar_events': `select exists (
+    select 1 from information_schema.tables where table_schema='public' and table_name='tenant_calendar_events'
+  ) as ok`,
 };
 
 async function preflightOk(name) {

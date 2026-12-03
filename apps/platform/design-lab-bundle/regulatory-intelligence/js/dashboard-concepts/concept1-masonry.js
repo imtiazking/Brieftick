@@ -158,6 +158,13 @@ function schedule(grid) {
   });
 }
 
+/** Re-pack masonry after in-widget layout changes (e.g. calendar day detail repaints). */
+export function requestConcept1MasonryRelayout(fromEl) {
+  const grid = fromEl?.closest?.('[data-c1-grid]');
+  if (!grid || !grids.has(grid)) return;
+  layoutConcept1Grid(grid, grids.get(grid)?.preview ?? null);
+}
+
 /** Idempotent: one ResizeObserver per live grid; positions synchronously on first mount. */
 export function mountConcept1Masonry(grid) {
   if (!grid) return;

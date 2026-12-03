@@ -1915,6 +1915,8 @@ button.ri-dash-c1-cal__cell {
 }
 .ri-dash-c1-cal {
   position: relative;
+  z-index: 2;
+  isolation: isolate;
 }
 .ri-dash-c1-cal__subhead {
   display: flex;

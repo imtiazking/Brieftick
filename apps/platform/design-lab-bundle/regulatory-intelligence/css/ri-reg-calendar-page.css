@@ -176,6 +176,29 @@
   pointer-events: none;
 }
 
+/* Legend + detail tones — not scoped to event cells (dashboard-only rules in dashboard-concepts.css). */
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--emerald {
+  background: var(--c1-emerald);
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--orange {
+  background: #e08a3a;
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--blue {
+  background: #4a8fd4;
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--red {
+  background: #d05a5a;
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--gold {
+  background: var(--c1-gold);
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--purple {
+  background: #9b7ed8;
+}
+.ri-reg-calendar-page .ri-cal-item-tone.ri-cal-tone--muted {
+  background: #6b7a88;
+}
+
 .ri-reg-cal-select__panel.ri-ds-select__panel {
   pointer-events: auto;
 }

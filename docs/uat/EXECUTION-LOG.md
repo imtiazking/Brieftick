@@ -2,6 +2,19 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — RI calendar consolidated tranche complete (local gates; deploy blocked)
+
+| Item | Outcome |
+|---|---|
+| Trigger | Manual UAT **FAIL** on `dpl_9FAjuxtrAxpzcAqrBrUKF9fwkUEd`; invalid prior verifier (forced/JS clicks) |
+| Interaction | Dashboard Add: root capture + `calendar-add-menu-delegation` (document capture for full page); static dialog open; note/reminder dialog DOM fix |
+| Backend | `b68e70d` calendar APIs/services + `entry_kind` / `visibility` migration extension; embedded PG RLS **PASS** |
+| Local UAT | `browser-calendar-real-click-uat` **PASS** (dashboard + `#/calendar`, Add menu + note/reminder modals, real clicks) |
+| Acceptance | `acceptance-ri-lab-calendar*` + `acceptance-ri-lab-calendar-persistence-local` **PASS** |
+| Evidence | `docs/uat/evidence/ri-cal-enhancement-2026-12-03/CALENDAR-READINESS-AND-APPROVAL-REPORT.md` |
+| Approvals pending | Migration `20261202160000_ri_manual_calendar_events.sql`; scheduler cron — **not applied remotely** |
+| Deploy | **None** until migration + scheduler + single staging candidate approved |
+
 ## 2026-12-02 — RI calendar add-menu and dashboard filter corrections (candidate)
 
 | Item | Outcome |

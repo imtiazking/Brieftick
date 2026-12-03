@@ -6,6 +6,7 @@ import { getState } from '../store.js';
 import { calendarEventHref, KIND_LABEL } from './connected-calendar.js';
 import { tplBtn } from '../design-system/ops-layouts.js';
 import { isConnectedBackendActive } from './connected-mode.js';
+import { registerCalendarAddMenuRoot } from '../calendar-add-menu-delegation.js';
 
 const DEMO_STORAGE_KEY = 'ri-cal-demo-manual-v1';
 
@@ -388,15 +389,12 @@ function buildReminderDialog({ defaultDate = '' } = {}) {
   </dialog>`;
 }
 
-function openNoteDialog({ defaultDate, onSaved }) {
-  let dlg = document.querySelector('[data-ri-cal-note-dialog]');
-  if (!dlg) {
-    const w = document.createElement('div');
-    w.innerHTML = buildNoteDialog();
-    dlg = w.firstElementChild;
-    document.body.appendChild(dlg);
-  }
-  dlg.innerHTML = buildNoteDialog({ defaultDate }).trim();
+export function openNoteDialog({ defaultDate, onSaved }) {
+  document.querySelector('[data-ri-cal-note-dialog]')?.remove();
+  const w = document.createElement('div');
+  w.innerHTML = buildNoteDialog({ defaultDate });
+  const dlg = w.firstElementChild;
+  document.body.appendChild(dlg);
   const form = dlg.querySelector('[data-ri-cal-note-form]');
   const err = dlg.querySelector('[data-ri-cal-note-error]');
   dlg.querySelector('[data-ri-cal-note-cancel]')?.addEventListener('click', () => dlg.close());
@@ -427,15 +425,12 @@ function openNoteDialog({ defaultDate, onSaved }) {
   dlg.showModal?.();
 }
 
-function openReminderDialog({ defaultDate, onSaved }) {
-  let dlg = document.querySelector('[data-ri-cal-reminder-dialog]');
-  if (!dlg) {
-    const w = document.createElement('div');
-    w.innerHTML = buildReminderDialog();
-    dlg = w.firstElementChild;
-    document.body.appendChild(dlg);
-  }
-  dlg.innerHTML = buildReminderDialog({ defaultDate }).trim();
+export function openReminderDialog({ defaultDate, onSaved }) {
+  document.querySelector('[data-ri-cal-reminder-dialog]')?.remove();
+  const w = document.createElement('div');
+  w.innerHTML = buildReminderDialog({ defaultDate });
+  const dlg = w.firstElementChild;
+  document.body.appendChild(dlg);
   const form = dlg.querySelector('[data-ri-cal-reminder-form]');
   const err = dlg.querySelector('[data-ri-cal-reminder-error]');
   dlg.querySelector('[data-ri-cal-reminder-cancel]')?.addEventListener('click', () => dlg.close());
@@ -466,57 +461,8 @@ function openReminderDialog({ defaultDate, onSaved }) {
   dlg.showModal?.();
 }
 
-export function bindCalendarAddMenu(root, { getSelectedDate, onSaved }) {
-  if (root.dataset.riCalAddMenuBound === '1') return;
-  root.dataset.riCalAddMenuBound = '1';
-  root.addEventListener(
-    'click',
-    (ev) => {
-    const btn = ev.target.closest('[data-ri-cal-add-menu]');
-    if (!btn || !root.contains(btn)) return;
-    ev.preventDefault();
-    let menu =
-      btn.nextElementSibling?.matches?.('.ri-cal-add-menu') ? btn.nextElementSibling : null;
-    if (!menu) {
-      menu = document.createElement('div');
-      menu.className = 'ri-cal-add-menu ri-ds-menu__panel';
-      menu.setAttribute('role', 'menu');
-      menu.innerHTML = `<button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="note">Add note</button>
-        <button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="event">Add event</button>
-        <button type="button" class="ri-ds-menu__item" role="menuitem" data-ri-cal-add-kind="reminder">Add reminder</button>`;
-      btn.insertAdjacentElement('afterend', menu);
-    }
-    const open = !menu.classList.contains('is-open');
-    document.querySelectorAll('.ri-cal-add-menu.is-open').forEach((m) => m.classList.remove('is-open'));
-    menu.classList.toggle('is-open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (!open) return;
-    menu.querySelectorAll('[data-ri-cal-add-kind]').forEach((item) => {
-      item.onclick = () => {
-        menu.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
-        const kind = item.getAttribute('data-ri-cal-add-kind');
-        const date = getSelectedDate?.() || '';
-        if (kind === 'note') openNoteDialog({ defaultDate: date, onSaved });
-        else if (kind === 'reminder') openReminderDialog({ defaultDate: date, onSaved });
-        else openManualCalendarDialog({ mode: 'create', defaultDate: date, onSaved });
-      };
-    });
-    },
-    true,
-  );
-  if (!root.dataset.riCalAddMenuDismissBound) {
-    root.dataset.riCalAddMenuDismissBound = '1';
-    document.addEventListener(
-      'pointerdown',
-      (ev) => {
-        if (ev.target.closest('[data-ri-cal-add-menu]') || ev.target.closest('.ri-cal-add-menu')) return;
-        document.querySelectorAll('.ri-cal-add-menu.is-open').forEach((m) => m.classList.remove('is-open'));
-        root.querySelectorAll('[data-ri-cal-add-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      },
-      true,
-    );
-  }
+export function bindCalendarAddMenu(root, opts) {
+  registerCalendarAddMenuRoot(root, opts);
 }
 
 export { calendarEventHref };

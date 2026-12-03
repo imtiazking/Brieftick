@@ -84,6 +84,10 @@ export const STAGING_MIGRATION_STEPS = [
     name: '20261128150000_commercial_platform',
     path: join(migrationsDir, '20261128150000_commercial_platform.sql'),
   },
+  {
+    name: '20261202160000_ri_manual_calendar_events',
+    path: join(migrationsDir, '20261202160000_ri_manual_calendar_events.sql'),
+  },
 ];
 
 /** Legacy MCP names that may exist without full DDL — do not treat as complete. */

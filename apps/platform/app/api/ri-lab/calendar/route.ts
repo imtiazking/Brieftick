@@ -2,10 +2,16 @@ import { NextResponse } from 'next/server';
 import { requireRiContext } from '@/lib/ri/context';
 import { labApiErrorResponse } from '@/lib/ri/lab-api/errors';
 import { buildLabCalendar, parseCalendarWindow } from '@/lib/ri/lab-api/lab-calendar';
+import {
+  calendarRangeFromWindow,
+  expandManualEventsToLabCalendar,
+  mergeDerivedAndManualEvents,
+} from '@/lib/ri/lab-api/lab-calendar-manual';
 import { emptyLabScopeMeta, mergeExcluded, parseLabDataScope } from '@/lib/ri/lab-api/lab-data-scope';
 import { listImpactAssessments } from '@/lib/ri/services/impact';
 import { listObligations } from '@/lib/ri/services/obligations';
 import { listRiActions } from '@/lib/ri/services/ri-actions';
+import { listTenantCalendarEvents } from '@/lib/ri/services/tenant-calendar-events';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +23,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   try {
-    const ctx = await requireRiContext('ri:read');
+    const ctx = await requireRiContext('calendar:read');
     const url = new URL(request.url);
     const scope = parseLabDataScope(url);
     const window = parseCalendarWindow(url.searchParams.get('window'));
@@ -44,6 +50,24 @@ export async function GET(request: Request) {
       { organisationId: ctx.organisationId, scope, from, window },
     );
 
+    let manualMerged = calendar.events;
+    let manualCount = 0;
+    try {
+      const range = calendarRangeFromWindow(from, window);
+      const manualRows = await listTenantCalendarEvents(
+        ctx.supabase,
+        ctx.organisationId,
+        range,
+        ctx.userId,
+      );
+      manualCount = manualRows.length;
+      const manualEvents = expandManualEventsToLabCalendar(manualRows, range);
+      manualMerged = mergeDerivedAndManualEvents(calendar.events, manualEvents);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!message.includes('calendar_manual_events_migration_required')) throw err;
+    }
+
     const scopeMeta = emptyLabScopeMeta(scope);
     if (scope === 'operational') {
       mergeExcluded(scopeMeta, 'calendarUatAuthorised', calendar.provenance.uatAuthorised);
@@ -55,9 +79,10 @@ export async function GET(request: Request) {
       window: calendar.window,
       from: calendar.from,
       to: calendar.to,
-      total: calendar.events.length,
-      events: calendar.events,
+      total: manualMerged.length,
+      events: manualMerged,
       calendarProvenance: calendar.provenance,
+      manualEventDefinitions: manualCount,
     });
   } catch (err) {
     return labApiErrorResponse(err);
