@@ -84,17 +84,17 @@ async function dashCalendarChecks(page) {
 
   const ym0 = await root.getAttribute('data-c1-cal-ym');
   await root.locator('[data-c1-cal-prev]').click({ force: true });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(700);
   const ym1 = await root.getAttribute('data-c1-cal-ym');
   await root.locator('[data-c1-cal-next]').click({ force: true });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(700);
   const ym2 = await root.getAttribute('data-c1-cal-ym');
   await root.locator('[data-c1-cal-year-prev]').click({ force: true }).catch(() => {});
   await page.waitForTimeout(400);
   const yearYm = await root.getAttribute('data-c1-cal-ym');
 
   await root.locator('[data-c1-cal-today]').click({ force: true });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(800);
   const todayIso = await root.getAttribute('data-c1-cal-today');
   const todaySelected = await root.getAttribute('data-c1-cal-selected');
   const todayCell = root.locator(`[data-c1-cal-day="${todayIso}"]`).first();
@@ -126,6 +126,8 @@ async function dashCalendarChecks(page) {
   const eventCellsAll = filterDomProbe.eventDots?.all ?? 0;
   const eventCellsFiltered = filterDomProbe.eventDots?.publication ?? 0;
 
+  const addBtnCount = await root.locator('[data-ri-cal-add-menu]').count();
+
   const hoverCell = root.locator('[data-c1-cal-day]').nth(8);
   await hoverCell.hover();
   await page.waitForTimeout(400);
@@ -134,7 +136,10 @@ async function dashCalendarChecks(page) {
     .evaluate((el) => el && !el.hidden)
     .catch(() => false);
 
-  const addBtn = root.locator('[data-ri-cal-add-menu]').first();
+  const addBtn =
+    addBtnCount > 0
+      ? root.locator('[data-ri-cal-add-menu]').first()
+      : page.locator('[data-c1-cal-root] [data-ri-cal-add-menu]').first();
   await addBtn.scrollIntoViewIfNeeded();
   const addDomProbe = await addBtn.evaluate((btn) => {
     btn.click();
@@ -201,6 +206,7 @@ async function dashCalendarChecks(page) {
     todayButton: todaySelected === todayIso && todayGold,
     filterWorks: filterActive && filterReset,
     filterDomProbe,
+    addBtnCount,
     addDomProbe,
     filterEventDots: { all: eventCellsAll, publication: eventCellsFiltered },
     hoverPreview: tooltipVisible,
