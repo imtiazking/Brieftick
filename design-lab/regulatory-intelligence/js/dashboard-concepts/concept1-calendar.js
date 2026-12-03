@@ -1,7 +1,11 @@
 import { esc, formatDate } from '../components.js';
 import { isConnectedBackendActive } from '../platform/connected-mode.js';
 import { DEMO_TODAY } from '../workflow-helpers.js';
-import { getDemoManualCalendarEvents, bindManualCalendarActions, bindCalendarAddMenu } from '../platform/calendar-manual-events.js';
+import {
+  mergeSessionDemoManualEvents,
+  bindManualCalendarActions,
+  bindCalendarAddMenu,
+} from '../platform/calendar-manual-events.js';
 import {
   readPersistedCalendarSelection,
   writePersistedCalendarSelection,
@@ -134,7 +138,7 @@ export function renderConcept1MonthCalendar(m) {
   const demo = !isConnectedBackendActive();
   let events = m.calendar?.available ? (m.calendar.events || []).map(enrichCalendarEvent) : [];
   if (demo && m.calendar?.available) {
-    events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+    events = mergeSessionDemoManualEvents(events).map(enrichCalendarEvent);
   }
   const { monthLabel } = monthMeta(ym);
   const dayEvents = eventsForDay(events, selectedIso);
@@ -248,7 +252,7 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
   doc.querySelectorAll('[data-c1-cal-root]').forEach((root) => {
     let events = readCalendarEventsFromRoot(root);
     if (root.dataset.c1CalDemo === '1') {
-      events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+      events = mergeSessionDemoManualEvents(events).map(enrichCalendarEvent);
     }
 
     const applyEventsToRoot = (next) => {
@@ -264,7 +268,7 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       }
       let next = readCalendarEventsFromRoot(root);
       if (root.dataset.c1CalDemo === '1') {
-        next = [...next, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+        next = mergeSessionDemoManualEvents(next).map(enrichCalendarEvent);
       }
       applyEventsToRoot(next);
     };
@@ -278,7 +282,14 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       reloadEventsFromCache();
     };
 
-    bindManualCalendarActions(root, { getEvents: () => events, reload: reloadEvents });
+    const readEventsForActions = () => {
+      let next = readCalendarEventsFromRoot(root);
+      if (root.dataset.c1CalDemo === '1') {
+        next = mergeSessionDemoManualEvents(next).map(enrichCalendarEvent);
+      }
+      return next;
+    };
+    bindManualCalendarActions(root, { getEvents: readEventsForActions, reload: reloadEvents });
     bindCalendarAddMenu(root, {
       getSelectedDate: () => root.dataset.c1CalSelected,
       onSaved: reloadEvents,

@@ -1987,3 +1987,9 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 - Candidate-only: `https://candidate-staging.forgeniq.com` → `dpl_Cip6ocVF2uCFQcai73saN7xqmEfE`. Official staging unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E`.
 - Post-deploy authenticated smoke: **PASS** (20 checks). Browser calendar harness: dashboard selection/today/nav/hover/sync **PASS**; dashboard **publication filter** and **+ Add menu** **FAIL** on candidate (add-menu DOM attach bug — fix prepared locally, not deployed).
 - Manual persistence: **not enabled** (`tenant_calendar_events` migration / b68e70d write APIs not on HEAD).
+
+## 2026-12-03 — Calendar manual form lifecycle (local save / edit / delete)
+
+- Scope: fix user-facing Add Note/Event/Reminder save and full record lifecycle on dashboard widget + `#/calendar` (presentation demo store). No deploy; candidate `dpl_CyqB6fLCU78n3iTDKyukTE1xh6pA` unchanged.
+- Root causes: submit button `type` regression; demo row `id` clobbered on create; duplicate `CAL-M-DEMO-*` hydration; edit/delete click not reaching manual handler. Detail: `docs/uat/evidence/ri-cal-staging-release-2026-12-03/CALENDAR-FORM-SAVE-ROOT-CAUSE.md`.
+- Local gates: `concept1-calendar-hydration-bootstrap-regression.mjs` PASS; `calendar-manual-form-lifecycle-local.mjs` PASS (6 journeys, evidence `calendar-form-lifecycle-local/RESULT.json`).

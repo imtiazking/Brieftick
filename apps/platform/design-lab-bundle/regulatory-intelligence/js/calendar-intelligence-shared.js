@@ -4,7 +4,11 @@
  */
 import { esc, formatDate, badge } from './components.js';
 import { calendarEventHref } from './platform/connected-calendar.js';
-import { renderManualEventActions, calendarEventMetaLine } from './platform/calendar-manual-events.js';
+import {
+  renderManualEventActions,
+  calendarEventMetaLine,
+  manualEventIdFromCalendarId,
+} from './platform/calendar-manual-events.js';
 
 export const CALENDAR_SELECTED_ISO_KEY = 'ri-reg-cal-selected-iso';
 
@@ -129,8 +133,10 @@ export function enrichCalendarEvent(e) {
     (String(e?.id || '').startsWith('CAL-M-') || kind === 'manual' || kind === 'note' || kind === 'reminder'
       ? 'manual'
       : 'derived');
+  const manualEventId = e.manualEventId || manualEventIdFromCalendarId(e.id) || undefined;
   return {
     ...e,
+    manualEventId,
     href: typeof e.href === 'string' ? e.href : calendarEventHref(e),
     kindLabel: e.kindLabel || kindLabel(kind, e),
     eventSource,
@@ -207,7 +213,9 @@ function renderEventRow(e, { compact = false, demo = false } = {}) {
   const role = `<span class="ri-cal-date-role">${esc(e.dateRole)}</span>`;
   const tone = `<span class="ri-cal-item-tone ${esc(e.toneClass)}" aria-hidden="true"></span>`;
   if (compact) {
-    return `<li class="ri-cal-compact-item">${tone}<a href="${esc(e.href)}">${esc(e.title)}</a> <span class="ri-dash-c1-muted">${esc(e.kindLabel)}</span></li>`;
+    const actions =
+      e.eventSource === 'manual' && e.editable ? `<span class="ri-cal-compact-item__actions">${renderManualEventActions(e)}</span>` : '';
+    return `<li class="ri-cal-compact-item" data-cal-detail-item>${tone}<a href="${esc(e.href)}">${esc(e.title)}</a> <span class="ri-dash-c1-muted">${esc(e.kindLabel)}</span>${actions}</li>`;
   }
   return `<li class="ri-cal-detail-item" data-cal-detail-item>
     ${tone}

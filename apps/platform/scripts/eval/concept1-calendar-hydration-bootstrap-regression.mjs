@@ -71,6 +71,12 @@ const modalShell = readFileSync(join(repo, 'design-lab/regulatory-intelligence/j
 if (modalShell.includes('openBodyCalendarDialog')) pass('modal_body_portal');
 else failMsg('modal_body_portal');
 
+const manualCal = readFileSync(join(repo, 'design-lab/regulatory-intelligence/js/platform/calendar-manual-events.js'), 'utf8');
+if (/tplBtn\([^)]*Save[^)]*type:\s*'submit'/.test(manualCal)) pass('manual_form_save_submit_type');
+else failMsg('manual_form_save_submit_type', 'Save must use tplBtn type submit, not attrs duplicate');
+if (!manualCal.includes('type="button" type="submit"')) pass('manual_form_no_duplicate_button_type');
+else failMsg('manual_form_no_duplicate_button_type');
+
 if (sources.labCal === sources.bundleCal) pass('cal_lab_bundle_identical');
 else failMsg('cal_lab_bundle_identical', 'run sync-design-lab-bundle.mjs');
 

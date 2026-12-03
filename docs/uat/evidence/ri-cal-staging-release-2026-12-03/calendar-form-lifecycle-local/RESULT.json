@@ -1,0 +1,158 @@
+{
+  "verifiedAt": "2026-12-03T13:54:50.348Z",
+  "base": "http://127.0.0.1:3001",
+  "ok": true,
+  "checks": [
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_note_create",
+      "ok": true,
+      "detail": "DASH-note-1796306010264"
+    },
+    {
+      "id": "dashboard_note_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_note_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-15"
+    },
+    {
+      "id": "dashboard_note_delete",
+      "ok": true,
+      "detail": "removed"
+    },
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_event_create",
+      "ok": true,
+      "detail": "DASH-event-1796306026245"
+    },
+    {
+      "id": "dashboard_event_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_event_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-16"
+    },
+    {
+      "id": "dashboard_event_delete",
+      "ok": true,
+      "detail": "removed"
+    },
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_reminder_create",
+      "ok": true,
+      "detail": "DASH-reminder-1796306039620"
+    },
+    {
+      "id": "dashboard_reminder_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_reminder_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-17"
+    },
+    {
+      "id": "dashboard_reminder_delete",
+      "ok": true,
+      "detail": "removed"
+    },
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_note_create",
+      "ok": true,
+      "detail": "PAGE-note-1796306052447"
+    },
+    {
+      "id": "dedicated_note_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_note_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-15"
+    },
+    {
+      "id": "dedicated_note_delete",
+      "ok": true,
+      "detail": "removed"
+    },
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_event_create",
+      "ok": true,
+      "detail": "PAGE-event-1796306065159"
+    },
+    {
+      "id": "dedicated_event_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_event_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-15"
+    },
+    {
+      "id": "dedicated_event_delete",
+      "ok": true,
+      "detail": "removed"
+    },
+    {
+      "id": "save_button_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_reminder_create",
+      "ok": true,
+      "detail": "PAGE-reminder-1796306077877"
+    },
+    {
+      "id": "dedicated_reminder_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_reminder_edit_reschedule",
+      "ok": true,
+      "detail": "2026-10-15"
+    },
+    {
+      "id": "dedicated_reminder_delete",
+      "ok": true,
+      "detail": "removed"
+    }
+  ],
+  "outDir": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\calendar-form-lifecycle-local"
+}
