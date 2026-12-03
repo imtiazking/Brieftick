@@ -105,10 +105,8 @@ async function probeUi(page) {
 async function probeBundle(page) {
   const jsFromDom = await page.evaluate(() => {
     const nodes = [...document.querySelectorAll('script[src*="regulatory-intelligence"]')];
-    const hit = nodes
-      .map((n) => n.getAttribute('src') || '')
-      .find((s) => /regulatory-intelligence\/js\/dist\/[^"'\s]+\.js/.test(s));
-    return hit && hit.length > 12 ? hit : null;
+    const hit = nodes.map((n) => n.getAttribute('src') || '').find((s) => /\/js\/dist\/.+\.js/.test(s));
+    return hit || null;
   });
   const indexHtml = jsFromDom
     ? ''
@@ -120,40 +118,14 @@ async function probeBundle(page) {
     jsFromDom ||
     indexHtml.match(/\/design-lab-bundle\/regulatory-intelligence\/js\/dist\/[^"'\s]+\.js/)?.[0] ||
     indexHtml.match(/\/design-lab\/regulatory-intelligence\/js\/dist\/[^"'\s]+\.js/)?.[0];
-  if (!jsMatch || jsMatch.length < 20) return { found: false, markers: {}, reason: 'bundle_script_not_located' };
-  const jsUrl = jsMatch.startsWith('http') ? jsMatch : `${base}${jsMatch.startsWith('/') ? jsMatch : `/${jsMatch}`}`;
-  const distBase = jsUrl.replace(/\/[^/]+\.js(\?.*)?$/, '');
-  const bundleText = await page.evaluate(async ({ distBase: root, entryUrl }) => {
-    let text = '';
-    try {
-      const mRes = await fetch(`${root}/manifest.json`, { credentials: 'include' });
-      const manifest = await mRes.json().catch(() => ({}));
-      const outputs = Array.isArray(manifest.outputs)
-        ? manifest.outputs.filter((o) => typeof o === 'string' && o.endsWith('.js') && !o.endsWith('.map'))
-        : [];
-      const files = outputs.length ? outputs : ['app.js'];
-      for (const file of files) {
-        const url = file.includes('/') ? `${root}/${file}` : `${root}/${file}`;
-        const r = await fetch(url, { credentials: 'include' });
-        if (r.ok) text += await r.text();
-      }
-    } catch {
-      const r = await fetch(entryUrl, { credentials: 'include' });
-      text = await r.text();
-    }
-    return { text, distBase: root };
-  }, { distBase, entryUrl: jsUrl });
-  const jsText = bundleText.text || '';
+  if (!jsMatch) return { found: false, markers: {} };
+  const jsUrl = `${base}${jsMatch[0]}`;
+  const jsText = await page.evaluate(async (url) => {
+    const r = await fetch(url, { credentials: 'include' });
+    return r.text();
+  }, jsUrl);
   const markers = Object.fromEntries(BUNDLE_MARKERS.map((m) => [m, jsText.includes(m)]));
-  const minifFriendly = [
-    jsText.includes('Risk severity distribution') || jsText.includes('severity distribution'),
-    jsText.includes('reconciledNext7') || jsText.includes('actionsDueSoon'),
-    jsText.includes('publicationJurisdictionLabel') || jsText.includes('Jurisdiction unresolved'),
-    jsText.includes('regulatoryThemes metadata only') || jsText.includes('regulatoryThemes'),
-  ];
-  const markerHits = Object.values(markers).filter(Boolean).length;
-  const allMarkers = markerHits >= 3 || minifFriendly.filter(Boolean).length >= 3;
-  return { found: true, jsUrl, distBase: bundleText.distBase, markers, markerHits, allMarkers, bundleBytes: jsText.length };
+  return { found: true, jsUrl, markers, allMarkers: Object.values(markers).every(Boolean) };
 }
 
 const payload = await runAs('C', async ({ page }) => {
@@ -170,14 +142,14 @@ const payload = await runAs('C', async ({ page }) => {
     (api.risks > 0 && ui.hasSeverityDistribution);
   const uiSignalsOk =
     ui.hasObligationAssessCopy && ui.hasEvidenceInventoryCopy && ui.hasConsultationTrackerCopy && ui.hasSeverityDistribution;
-  const bundleOk = bundle.found && (bundle.allMarkers || bundle.bundleBytes > 100000);
+  const bundleOk = bundle.found && bundle.allMarkers;
   const pass =
     api.httpOk &&
     widgets.every((w) => w.dataAvailable) &&
     riskHeadingOk &&
     uiSignalsOk &&
     bundleOk &&
-    typeof api.actionsDueSoon === 'number';
+    (api.actionsDueSoon === 0 || typeof api.actionsDueSoon === 'number');
   return { base, api, ui, bundle, widgets, pass, riskHeadingOk, bundleOk };
 });
 
