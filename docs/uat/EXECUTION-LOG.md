@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Regulatory Calendar final candidate (`34f9634`)
+
+| Item | Outcome |
+|---|---|
+| Deploy | `dpl_6aPPpbSHdE55drZqhRQEarChbqwL` → https://candidate-staging.forgeniq.com |
+| Dashboard sync | `hosted-calendar-dashboard-sync-uat` **PASS** |
+| Calendar scope | 90-day calendar-only lookback; operational excludes UAT derived (233 vs 242 @ window 90) |
+| Reminder | Cron unchanged; authorised tick blocked locally (Vercel secret pull); verify at next 07:00 UTC or local CRON_SECRET |
+| Evidence | `docs/uat/evidence/ri-cal-staging-release-2026-12-03/FINAL-MANUAL-ACCEPTANCE-PACK.md` |
+
 ## 2026-12-03 — Regulatory Calendar operational release (candidate staging)
 
 | Item | Outcome |

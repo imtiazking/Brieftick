@@ -6,11 +6,12 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { runAs } from '../uat/staging-user-sessions.mjs';
+import { runAs, loadUatAgentEnv } from '../uat/staging-user-sessions.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const platformRoot = join(repo, 'apps/platform');
 dotenv.config({ path: join(platformRoot, '.env.local') });
+loadUatAgentEnv();
 
 const base = (process.env.FORGENIQ_AUTH_BASE || 'https://candidate-staging.forgeniq.com').replace(/\/$/, '');
 const outDir = join(repo, 'docs/uat/evidence/ri-cal-staging-release-2026-12-03');

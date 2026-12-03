@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-12-03T10:15:59.404Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "tag": "CAL-REM-UAT-2026-12-03T10-15-40-974Z",
+  "schedulerNote": "Daily cron 07:00 UTC; offsetMinutes use whole-day steps (multiples of 1440). Same-day offset [0] fires on event date only when tick runs that calendar day.",
+  "checks": [
+    {
+      "id": "cron_secret",
+      "ok": false,
+      "detail": "CRON_SECRET missing — run via vercel env run"
+    },
+    {
+      "id": "create_reminder_event",
+      "ok": true,
+      "detail": "71b62470-19eb-4801-9271-66103e8a1ef7"
+    },
+    {
+      "id": "tenant_isolation_B",
+      "ok": true,
+      "detail": "no A personal reminder"
+    }
+  ],
+  "pass": false
+}

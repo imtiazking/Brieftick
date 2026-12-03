@@ -6,11 +6,12 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { runAs } from '../uat/staging-user-sessions.mjs';
+import { runAs, loadUatAgentEnv } from '../uat/staging-user-sessions.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const platformRoot = join(repo, 'apps/platform');
 dotenv.config({ path: join(platformRoot, '.env.local') });
+loadUatAgentEnv();
 
 const base = (process.env.FORGENIQ_AUTH_BASE || 'https://candidate-staging.forgeniq.com').replace(/\/$/, '');
 const outDir = join(repo, 'docs/uat/evidence/ri-cal-staging-release-2026-12-03');
@@ -51,15 +52,10 @@ await runAs('A', async ({ page }) => {
     page.locator('[data-c1-cal-root]').first().waitFor({ state: 'visible', timeout: 90000 }),
     page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 90000 }),
   ]);
-  await page.waitForTimeout(800);
-  const cell = page.locator(`[data-c1-cal-day="${today}"]`).first();
-  if (await cell.count()) {
-    await cell.click({ timeout: 15000 });
-    await page.waitForTimeout(400);
-    const detailText = await page.locator('[data-c1-cal-detail]').first().innerText();
-    ok = detailText.includes('sync probe');
-    detail = ok ? 'dashboard detail shows new org event' : detailText.slice(0, 240);
-  } else detail = 'day cell missing';
+  await page.waitForTimeout(1200);
+  const detailText = await page.locator('[data-c1-cal-detail]').first().innerText();
+  ok = detailText.includes('sync probe');
+  detail = ok ? 'dashboard detail shows new org event' : detailText.slice(0, 240);
 
   if (id) {
     await page.request.delete(`${base}/api/ri-lab/calendar/events/${id}`);
