@@ -18,6 +18,103 @@ const DEMO_STORAGE_KEY = 'ri-cal-demo-manual-v1';
 
 const LINK_TYPES = ['Publication', 'Obligation', 'Impact Assessment', 'Action', 'Regulatory Change'];
 
+/** One delete operation in flight per manual event id (both surfaces). */
+const calendarDeletesInFlight = new Set();
+
+function calendarEntryKindLabels(hit) {
+  const raw = hit?.entryKind || hit?.kind || 'event';
+  if (raw === 'note') return { noun: 'note', deleteLabel: 'Delete note', headline: 'Delete note?' };
+  if (raw === 'reminder') return { noun: 'reminder', deleteLabel: 'Delete reminder', headline: 'Delete reminder?' };
+  return { noun: 'event', deleteLabel: 'Delete event', headline: 'Delete event?' };
+}
+
+function calendarEntryDisplayTitle(hit) {
+  const t = String(hit?.title || '').trim();
+  return t || 'Untitled';
+}
+
+function bindCalendarFormSubmitGuard(form, { err, saveLabel, onRun }) {
+  if (!form || form.dataset.riCalSubmitBound === '1') return;
+  form.dataset.riCalSubmitBound = '1';
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const labelAtRest = saveLabel || submitBtn?.textContent?.trim() || 'Save';
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (form.dataset.riCalSaveInFlight === '1') return;
+    if (err) err.hidden = true;
+    form.dataset.riCalSaveInFlight = '1';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving…';
+    }
+    form.dataset.riCalClientCreateKey =
+      form.dataset.riCalClientCreateKey || `cal-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      await onRun();
+    } catch (e) {
+      form.dataset.riCalSaveInFlight = '0';
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = labelAtRest;
+      }
+      if (err) {
+        err.textContent = e?.message || 'Save failed';
+        err.hidden = false;
+      }
+    }
+  });
+}
+
+function openCalendarDeleteConfirm({ hit, deleteId, onConfirm, opener = null }) {
+  const { headline, deleteLabel, noun } = calendarEntryKindLabels(hit);
+  const titleText = esc(calendarEntryDisplayTitle(hit));
+  const inner = `${calendarModalHead({ title: headline, titleId: 'ri-cal-delete-title' })}
+    <div class="ri-cal-modal__body">
+      <p class="ri-dash-c1-muted">Are you sure you want to delete “${titleText}”? This action cannot be undone.</p>
+      <p class="ri-dash-c1-widget-error__msg" data-ri-cal-delete-error hidden role="alert"></p>
+      <div class="ri-ds-btn-row ri-cal-modal__actions">
+        ${tplBtn('Cancel', { variant: 'secondary', attrs: 'data-ri-cal-delete-cancel' })}
+        ${tplBtn(deleteLabel, { variant: 'danger', attrs: 'data-ri-cal-delete-confirm' })}
+      </div>
+    </div>`;
+  const dlg = openBodyCalendarDialog({
+    dialogAttr: 'data-ri-cal-delete-dialog',
+    innerHtml: inner,
+    opener,
+  });
+  dlg.setAttribute('data-ri-cal-delete-kind', noun);
+  const err = dlg.querySelector('[data-ri-cal-delete-error]');
+  const confirmBtn = dlg.querySelector('[data-ri-cal-delete-confirm]');
+  const confirmLabelAtRest = confirmBtn?.textContent?.trim() || deleteLabel;
+  dlg.querySelector('[data-ri-cal-delete-cancel]')?.addEventListener('click', () => dlg.close());
+  confirmBtn?.addEventListener('click', async () => {
+    if (dlg.dataset.riCalDeleteInFlight === '1' || calendarDeletesInFlight.has(deleteId)) return;
+    dlg.dataset.riCalDeleteInFlight = '1';
+    calendarDeletesInFlight.add(deleteId);
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Deleting…';
+    }
+    if (err) err.hidden = true;
+    try {
+      await onConfirm();
+      calendarDeletesInFlight.delete(deleteId);
+      dlg.close();
+    } catch (e) {
+      dlg.dataset.riCalDeleteInFlight = '0';
+      calendarDeletesInFlight.delete(deleteId);
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = confirmLabelAtRest;
+      }
+      if (err) {
+        err.textContent = e?.message || 'Delete failed';
+        err.hidden = false;
+      }
+    }
+  });
+}
+
 function apiBase(state) {
   return (state.platformConfig?.apiBaseUrl || '/api/ri-lab').replace(/\/$/, '');
 }
@@ -306,10 +403,10 @@ export function openManualCalendarDialog({ mode, event, defaultDate, onSaved, op
   const err = dlg.querySelector('[data-ri-cal-manual-error]');
   bindAllDayToggle(form);
   dlg.querySelector('[data-ri-cal-manual-cancel]')?.addEventListener('click', () => dlg.close());
-  form?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    err.hidden = true;
-    try {
+  bindCalendarFormSubmitGuard(form, {
+    err,
+    saveLabel: mode === 'edit' ? 'Save changes' : 'Save',
+    onRun: async () => {
       const payload = readFormPayload(new FormData(form));
       if (isConnectedBackendActive(getState())) {
         try {
@@ -332,11 +429,8 @@ export function openManualCalendarDialog({ mode, event, defaultDate, onSaved, op
       }
       await syncConnectedCalendarCache();
       dlg.close();
-      onSaved?.();
-    } catch (e) {
-      err.textContent = e?.message || 'Save failed';
-      err.hidden = false;
-    }
+      await onSaved?.();
+    },
   });
 }
 
@@ -369,6 +463,9 @@ function resolveManualEventById(getEvents, id) {
 export function bindManualCalendarActions(root, { getEvents, reload }) {
   if (root.dataset.riCalManualActionsBound === '1') return;
   root.dataset.riCalManualActionsBound = '1';
+  const afterManualChange = async () => {
+    await reload?.();
+  };
   const onRootClick = async (ev) => {
     const clickTarget =
       ev.target instanceof Element ? ev.target : ev.target?.parentElement instanceof Element ? ev.target.parentElement : null;
@@ -386,7 +483,7 @@ export function bindManualCalendarActions(root, { getEvents, reload }) {
           mode: 'edit',
           event: hit,
           defaultDate: hit.date,
-          onSaved: reload,
+          onSaved: afterManualChange,
           opener: editBtn,
         });
         return;
@@ -396,7 +493,7 @@ export function bindManualCalendarActions(root, { getEvents, reload }) {
           mode: 'edit',
           event: hit,
           defaultDate: hit.date,
-          onSaved: reload,
+          onSaved: afterManualChange,
           opener: editBtn,
         });
         return;
@@ -414,7 +511,7 @@ export function bindManualCalendarActions(root, { getEvents, reload }) {
           linkedRecordId: hit.linkedRecordId,
           manualEventId: hit.manualEventId || id,
         },
-        onSaved: reload,
+        onSaved: afterManualChange,
         opener: editBtn,
       });
     }
@@ -422,18 +519,24 @@ export function bindManualCalendarActions(root, { getEvents, reload }) {
       ev.preventDefault();
       ev.stopPropagation();
       const id = delBtn.getAttribute('data-manual-id');
-      if (!id || !window.confirm('Delete this manual calendar event?')) return;
+      if (!id) return;
       const hit = resolveManualEventById(getEvents, id);
       const deleteId = hit?.manualEventId || id;
-      try {
-        if (isConnectedBackendActive(getState())) {
-          await deleteManualCalendarEvent(deleteId);
-          await syncConnectedCalendarCache();
-        } else await deleteDemoManualEvent(deleteId);
-        reload?.();
-      } catch (e) {
-        window.alert(e?.message || 'Delete failed');
-      }
+      if (calendarDeletesInFlight.has(deleteId)) return;
+      openCalendarDeleteConfirm({
+        hit: hit || { title: 'Manual entry', entryKind: 'event', kind: 'manual' },
+        deleteId,
+        opener: delBtn,
+        onConfirm: async () => {
+          if (isConnectedBackendActive(getState())) {
+            await deleteManualCalendarEvent(deleteId);
+            await syncConnectedCalendarCache();
+          } else {
+            await deleteDemoManualEvent(deleteId);
+          }
+          await afterManualChange();
+        },
+      });
     }
   };
   root.addEventListener('click', onRootClick, true);
@@ -506,18 +609,18 @@ export function openNoteDialog({ mode = 'create', event = null, defaultDate, onS
   const form = dlg.querySelector('[data-ri-cal-note-form]');
   const err = dlg.querySelector('[data-ri-cal-note-error]');
   dlg.querySelector('[data-ri-cal-note-cancel]')?.addEventListener('click', () => dlg.close());
-  form?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    err.hidden = true;
-    const fd = new FormData(form);
-    const payload = {
-      title: String(fd.get('title') || '').trim(),
-      event_date: String(fd.get('event_date') || '').trim(),
-      description: String(fd.get('description') || '').trim(),
-      entry_kind: 'note',
-      visibility: String(fd.get('visibility') || 'personal'),
-    };
-    try {
+  bindCalendarFormSubmitGuard(form, {
+    err,
+    saveLabel: mode === 'edit' ? 'Save changes' : 'Save',
+    onRun: async () => {
+      const fd = new FormData(form);
+      const payload = {
+        title: String(fd.get('title') || '').trim(),
+        event_date: String(fd.get('event_date') || '').trim(),
+        description: String(fd.get('description') || '').trim(),
+        entry_kind: 'note',
+        visibility: String(fd.get('visibility') || 'personal'),
+      };
       if (isConnectedBackendActive(getState())) {
         if (mode === 'edit' && event?.manualEventId) {
           await updateManualCalendarEvent(event.manualEventId, payload);
@@ -529,11 +632,8 @@ export function openNoteDialog({ mode = 'create', event = null, defaultDate, onS
       }
       await syncConnectedCalendarCache();
       dlg.close();
-      onSaved?.();
-    } catch (e) {
-      err.textContent = e?.message || 'Save failed';
-      err.hidden = false;
-    }
+      await onSaved?.();
+    },
   });
 }
 
@@ -546,18 +646,18 @@ export function openReminderDialog({ mode = 'create', event = null, defaultDate,
   const form = dlg.querySelector('[data-ri-cal-reminder-form]');
   const err = dlg.querySelector('[data-ri-cal-reminder-error]');
   dlg.querySelector('[data-ri-cal-reminder-cancel]')?.addEventListener('click', () => dlg.close());
-  form?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    err.hidden = true;
-    const fd = new FormData(form);
-    const payload = {
-      title: String(fd.get('title') || '').trim(),
-      event_date: String(fd.get('event_date') || '').trim(),
-      entry_kind: 'reminder',
-      reminder_offsets_minutes: parseReminderPreset(fd.get('reminder_preset')),
-      description: fd.get('event_time') ? `Reminder at ${fd.get('event_time')}` : null,
-    };
-    try {
+  bindCalendarFormSubmitGuard(form, {
+    err,
+    saveLabel: mode === 'edit' ? 'Save changes' : 'Save',
+    onRun: async () => {
+      const fd = new FormData(form);
+      const payload = {
+        title: String(fd.get('title') || '').trim(),
+        event_date: String(fd.get('event_date') || '').trim(),
+        entry_kind: 'reminder',
+        reminder_offsets_minutes: parseReminderPreset(fd.get('reminder_preset')),
+        description: fd.get('event_time') ? `Reminder at ${fd.get('event_time')}` : null,
+      };
       if (isConnectedBackendActive(getState())) {
         if (mode === 'edit' && event?.manualEventId) {
           await updateManualCalendarEvent(event.manualEventId, payload);
@@ -569,11 +669,8 @@ export function openReminderDialog({ mode = 'create', event = null, defaultDate,
       }
       await syncConnectedCalendarCache();
       dlg.close();
-      onSaved?.();
-    } catch (e) {
-      err.textContent = e?.message || 'Save failed';
-      err.hidden = false;
-    }
+      await onSaved?.();
+    },
   });
 }
 

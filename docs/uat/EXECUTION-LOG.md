@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Calendar duplicate-save / delete-once / glass confirm (local, no deploy)
+
+| Item | Outcome |
+|---|---|
+| Scope | Save in-flight guard, glass delete confirm, await calendar reload, `CAL-LIFE` operational filter |
+| Report | `docs/uat/evidence/ri-cal-staging-release-2026-12-03/CALENDAR-DUPLICATE-DELETE-TRANCHE-REPORT.md` |
+| Local gates | `acceptance-ri-lab-calendar-manual` PASS; P0 hydrate PASS; `calendar-manual-form-lifecycle-local` PASS (rapid save ×5 + delete once) |
+| Hosted candidate (pre-deploy) | `hosted-calendar-connected-form-lifecycle` FAIL as expected (old bundle); re-run after next candidate deploy |
+| Harness inventory | 7 rows listed under `calendar-harness-inventory/HARNESS-INVENTORY.json` (read-only) |
+| Deploy | None — local gates only |
+
 ## 2026-12-03 — Regulatory Calendar candidate deploy (`5032b16`)
 
 | Item | Outcome |

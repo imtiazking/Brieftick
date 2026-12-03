@@ -39,6 +39,13 @@ async function assertSaveIsSubmit(page, dlg) {
   else fail('save_button_type_submit', type || 'missing');
 }
 
+async function confirmCalendarDelete(page) {
+  const dlg = page.locator('dialog.ri-cal-modal[data-ri-cal-delete-dialog][open]');
+  await dlg.waitFor({ state: 'visible', timeout: 12000 });
+  await click(dlg.locator('[data-ri-cal-delete-confirm]'));
+  await dlg.waitFor({ state: 'hidden', timeout: 20000 });
+}
+
 async function fillAndSave(page, dlg, fields) {
   for (const [sel, val] of Object.entries(fields)) {
     const input = dlg.locator(sel);
@@ -46,6 +53,39 @@ async function fillAndSave(page, dlg, fields) {
   }
   await click(dlg.locator('form button[type="submit"]').first());
   await dlg.waitFor({ state: 'hidden', timeout: 20000 });
+}
+
+async function rapidSubmitCreatesOne(page, root, kind, title) {
+  const dlg = await openAddKind(page, root, kind);
+  const formSel =
+    kind === 'note' ? '[data-ri-cal-note-form]' : kind === 'reminder' ? '[data-ri-cal-reminder-form]' : '[data-ri-cal-manual-form]';
+  const iso = new Date().toISOString().slice(0, 10);
+  await dlg.locator(`${formSel} [name="title"]`).fill(title);
+  await dlg.locator(`${formSel} [name="event_date"]`).fill(iso);
+  if (await dlg.locator(`${formSel} [name="description"]`).count()) {
+    await dlg.locator(`${formSel} [name="description"]`).fill('Duplicate guard regression');
+  }
+  await page.evaluate((formAttr) => {
+    const form = document.querySelector(`dialog.ri-cal-modal[open] ${formAttr}`);
+    if (!form) return;
+    for (let i = 0; i < 5; i += 1) {
+      form.requestSubmit();
+    }
+  }, formSel);
+  await dlg.waitFor({ state: 'hidden', timeout: 25000 });
+  const count = await page.evaluate(
+    (t) => {
+      try {
+        const rows = JSON.parse(sessionStorage.getItem('ri-cal-demo-manual-v1') || '[]');
+        return rows.filter((r) => String(r.title) === t).length;
+      } catch {
+        return -1;
+      }
+    },
+    title,
+  );
+  if (count === 1) pass(`${kind}_rapid_save_one_row`, String(count));
+  else fail(`${kind}_rapid_save_one_row`, `count=${count}`);
 }
 
 async function runLifecycle(page, { surface, rootSel, kind, title, rescheduleTitle, pageHash }) {
@@ -140,10 +180,10 @@ async function runLifecycle(page, { surface, rootSel, kind, title, rescheduleTit
     ? pass(`${surface}_${kind}_edit_reschedule`, iso2)
     : fail(`${surface}_${kind}_edit_reschedule`, detail.slice(0, 160));
 
-  page.once('dialog', (d) => d.accept());
   const delBtn = detailIn(root).locator(`[data-cal-detail-item]:has-text("${rescheduleTitle}") [data-ri-cal-manual-delete]`).first();
   if (await delBtn.count()) {
     await click(delBtn);
+    await confirmCalendarDelete(page);
     await page.waitForTimeout(600);
     detail = await detailIn(root).innerText();
     !detail.includes(rescheduleTitle)
@@ -156,6 +196,15 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
 const page = await context.newPage();
 try {
+  await page.goto(`${lab}#/dashboard-concepts/1`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  const dashRoot = page.locator('[data-c1-cal-root]').first();
+  await dashRoot.waitFor({ state: 'visible', timeout: 60000 });
+  await page.waitForTimeout(1200);
+  for (const kind of ['note', 'event', 'reminder']) {
+    const tag = Date.now();
+    await rapidSubmitCreatesOne(page, dashRoot, kind, `RAPID-${kind}-${tag}`);
+  }
+
   for (const kind of ['note', 'event', 'reminder']) {
     const tag = Date.now();
     await runLifecycle(page, {

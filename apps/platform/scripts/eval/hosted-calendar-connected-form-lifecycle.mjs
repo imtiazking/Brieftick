@@ -27,6 +27,7 @@ const checks = [];
 const pass = (id, detail = '') => checks.push({ id, ok: true, detail });
 const fail = (id, detail = '') => checks.push({ id, ok: false, detail });
 const journeyIds = [];
+const createdManualIds = new Set();
 
 function operationalTodayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -126,6 +127,58 @@ async function openAddKind(page, root, kind) {
   return page.locator('dialog.ri-cal-modal[open]');
 }
 
+async function confirmCalendarDelete(page, { expectHeadline = true } = {}) {
+  const dlg = page.locator('dialog.ri-cal-modal[data-ri-cal-delete-dialog][open]');
+  await dlg.waitFor({ state: 'visible', timeout: 12000 });
+  const headline = await dlg.locator('#ri-cal-delete-title').innerText().catch(() => '');
+  if (expectHeadline) {
+    if (!/Delete (note|event|reminder)\?/i.test(headline)) {
+      fail('delete_modal_headline', headline || 'missing');
+    } else {
+      pass('delete_modal_headline', headline.trim());
+    }
+  }
+  await click(page, dlg.locator('[data-ri-cal-delete-confirm]'));
+  await dlg.waitFor({ state: 'hidden', timeout: 25000 });
+}
+
+async function cancelCalendarDelete(page) {
+  const modal = page.locator('dialog.ri-cal-modal[data-ri-cal-delete-dialog][open]');
+  await modal.waitFor({ state: 'visible', timeout: 12000 });
+  await click(page, modal.locator('[data-ri-cal-delete-cancel]'));
+  await modal.waitFor({ state: 'hidden', timeout: 10000 });
+}
+
+async function countDbPostsDuringSave(page, dlg, saveAction) {
+  const posts = [];
+  const onPost = (r) => {
+    if (r.url().includes('/api/ri-lab/calendar/events') && r.request().method() === 'POST') posts.push(r);
+  };
+  page.on('response', onPost);
+  await saveAction();
+  await dlg.waitFor({ state: 'hidden', timeout: 35000 }).catch(() => {});
+  page.off('response', onPost);
+  return posts;
+}
+
+async function cleanupTagRecords(page) {
+  const { status, json } = await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all');
+  if (status !== 200) return;
+  for (const e of json.events || []) {
+    const title = String(e.title || '');
+    const id = e.manualEventId;
+    if (!id) continue;
+    if (title.includes(TAG) || createdManualIds.has(id)) {
+      await apiJson(page, 'DELETE', `/api/ri-lab/calendar/events/${id}`);
+    }
+  }
+}
+
+async function allScopeManualByTitle(page, title) {
+  const { json } = await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all');
+  return (json.events || []).filter((e) => String(e.title || '') === title);
+}
+
 async function fillAndSave(page, dlg, fields, { expectFail = false } = {}) {
   for (const [sel, val] of Object.entries(fields)) {
     const input = dlg.locator(sel);
@@ -200,7 +253,23 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
     return;
   }
   const manualId = createRes.json.manualEvent.id;
+  createdManualIds.add(manualId);
   pass(`${key}_api_create`, manualId);
+
+  if (key === 'dashboard_note') {
+    await page.goto(`${lab}#/calendar`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    const regRoot = page.locator('[data-ri-reg-calendar]').first();
+    await regRoot.waitFor({ state: 'visible', timeout: 90000 });
+    await ensureDaySelected(page, regRoot, 'dedicated', iso);
+    const regDetail = await regRoot.locator('[data-c1-cal-detail]').first().innerText();
+    regDetail.includes(title)
+      ? pass(`${key}_dedicated_surface_sync`, 'ok')
+      : fail(`${key}_dedicated_surface_sync`, regDetail.slice(0, 120));
+    await page.goto(`${lab}${pageHash}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    root = page.locator(rootSel).first();
+    await root.waitFor({ state: 'visible', timeout: 90000 });
+    await ensureDaySelected(page, root, surface, iso);
+  }
 
   await page.waitForTimeout(700);
   await ensureDaySelected(page, root, surface, iso);
@@ -287,18 +356,40 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   detail = await detailIn(root).innerText();
   detail.includes(edited) ? pass(`${key}_ui_reschedule`, iso2) : fail(`${key}_ui_reschedule`, detail.slice(0, 120));
 
-  page.once('dialog', (d) => d.accept());
   const delBtn = detailIn(root).locator(`[data-cal-detail-item]:has-text("${edited}") [data-ri-cal-manual-delete]`).first();
   if (!(await delBtn.count())) {
     fail(`${key}_delete`, 'no delete btn');
     return;
   }
+  if (key === 'dashboard_note') {
+    await click(page, delBtn);
+    await cancelCalendarDelete(page);
+    detail = await detailIn(root).innerText();
+    detail.includes(edited)
+      ? pass(`${key}_delete_cancel_preserves`, 'ok')
+      : fail(`${key}_delete_cancel_preserves`, detail.slice(0, 120));
+  }
+
+  const deletePosts = [];
+  const onDel = (r) => {
+    if (r.url().includes('/api/ri-lab/calendar/events/') && r.request().method() === 'DELETE') deletePosts.push(r);
+  };
+  page.on('response', onDel);
   const waitDel = page
     .waitForResponse((r) => r.url().includes('/api/ri-lab/calendar/events/') && r.request().method() === 'DELETE', { timeout: 25000 })
     .catch(() => null);
-    await click(page, delBtn);
+  await click(page, delBtn);
+  await confirmCalendarDelete(page, { expectHeadline: key === 'dashboard_note' });
   const delRes = await waitDel;
+  page.off('response', onDel);
+  deletePosts.length === 1 ? pass(`${key}_single_delete_request`, '1 DELETE') : fail(`${key}_single_delete_request`, `${deletePosts.length}`);
   delRes?.status() === 200 ? pass(`${key}_api_delete`, manualId) : fail(`${key}_api_delete`, String(delRes?.status() || 'no response'));
+
+  await page.waitForTimeout(600);
+  detail = await detailIn(root).innerText();
+  !detail.includes(edited)
+    ? pass(`${key}_ui_delete_immediate`, 'gone from detail')
+    : fail(`${key}_ui_delete_immediate`, detail.slice(0, 120));
 
   events = await operationalManualEvents(page);
   findByTitle(events, edited).length === 0 ? pass(`${key}_api_deleted`, 'gone') : fail(`${key}_api_deleted`, 'still listed');
@@ -319,6 +410,94 @@ await runAs('A', async ({ page }) => {
   if (writeProbe.json?.manualEvent?.id) {
     await apiJson(page, 'DELETE', `/api/ri-lab/calendar/events/${writeProbe.json.manualEvent.id}`);
   }
+
+  const rapidIso = operationalTodayIso();
+  const rapidClickTitle = `[${TAG}] rapid_click_note`;
+  const rapidEnterTitle = `[${TAG}] rapid_enter_note`;
+  const slowTitle = `[${TAG}] slow_api_note`;
+  const userTitle = `test2 ${TAG} user probe`;
+
+  const userCreate = await apiJson(page, 'POST', '/api/ri-lab/calendar/events', {
+    title: userTitle,
+    event_date: rapidIso,
+    description: 'Genuine user-style title must remain visible in operational feed',
+    entry_kind: 'note',
+    visibility: 'organisation',
+  });
+  if (userCreate.status === 201 && userCreate.json?.manualEvent?.id) {
+    createdManualIds.add(userCreate.json.manualEvent.id);
+    const opUser = findByTitle(await operationalManualEvents(page), userTitle);
+    opUser.length === 1 ? pass('harness_user_title_visible', userTitle) : fail('harness_user_title_visible', `count=${opUser.length}`);
+  } else {
+    fail('harness_user_title_visible', `${userCreate.status}`);
+  }
+
+  const legacyHarness = '[CAL-LIFE-1796317098582] rapid_guard_note';
+  const opLegacy = findByTitle(await operationalManualEvents(page), legacyHarness);
+  const allLegacy = (await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all')).json?.events?.filter(
+    (e) => String(e.title || '').includes('CAL-LIFE-1796317098582'),
+  );
+  opLegacy.length === 0
+    ? pass('harness_cal_life_hidden_operational', `allScope=${allLegacy?.length ?? 0} preserved`)
+    : fail('harness_cal_life_hidden_operational', `operational count=${opLegacy.length}`);
+
+  async function rapidSaveNoteUi(title, { useEnter = false } = {}) {
+    await primeCalendarSelection(page, rapidIso);
+    await page.goto(`${lab}#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    const rapidRoot = page.locator('[data-c1-cal-root]').first();
+    await rapidRoot.waitFor({ state: 'visible', timeout: 120000 });
+    await page.waitForTimeout(800);
+    await ensureDaySelected(page, rapidRoot, 'dashboard', rapidIso);
+    const rapidDlg = await openAddKind(page, rapidRoot, 'note');
+    await rapidDlg.locator('[data-ri-cal-note-form] [name="title"]').fill(title);
+    await rapidDlg.locator('[data-ri-cal-note-form] [name="event_date"]').fill(rapidIso);
+    await rapidDlg.locator('[data-ri-cal-note-form] [name="description"]').fill(`Connected lifecycle ${TAG}`);
+    const submit = rapidDlg.locator('form button[type="submit"]').first();
+    const posts = await countDbPostsDuringSave(page, rapidDlg, async () => {
+      if (useEnter) {
+        await rapidDlg.locator('[data-ri-cal-note-form] [name="title"]').focus();
+        for (let i = 0; i < 5; i += 1) {
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(35);
+        }
+      } else {
+        for (let i = 0; i < 5; i += 1) {
+          await submit.click({ force: true, timeout: 2500 }).catch(() => {});
+          await page.waitForTimeout(35);
+        }
+      }
+    });
+    return posts;
+  }
+
+  const clickPosts = await rapidSaveNoteUi(rapidClickTitle, { useEnter: false });
+  clickPosts.length === 1
+    ? pass('rapid_save_single_post', '1 POST (mouse)')
+    : fail('rapid_save_single_post', `${clickPosts.length} POST(s)`);
+  const clickDb = await allScopeManualByTitle(page, rapidClickTitle);
+  clickDb.length === 1 ? pass('rapid_save_single_db_row', clickDb[0].manualEventId) : fail('rapid_save_single_db_row', `count=${clickDb.length}`);
+  if (clickDb[0]?.manualEventId) createdManualIds.add(clickDb[0].manualEventId);
+
+  const enterPosts = await rapidSaveNoteUi(rapidEnterTitle, { useEnter: true });
+  enterPosts.length === 1
+    ? pass('rapid_enter_single_post', '1 POST (Enter)')
+    : fail('rapid_enter_single_post', `${enterPosts.length} POST(s)`);
+  const enterDb = await allScopeManualByTitle(page, rapidEnterTitle);
+  enterDb.length === 1 ? pass('rapid_enter_single_db_row', enterDb[0].manualEventId) : fail('rapid_enter_single_db_row', `count=${enterDb.length}`);
+  if (enterDb[0]?.manualEventId) createdManualIds.add(enterDb[0].manualEventId);
+
+  await page.route('**/api/ri-lab/calendar/events', async (route) => {
+    if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 1600));
+    await route.continue();
+  });
+  const slowPosts = await rapidSaveNoteUi(slowTitle, { useEnter: false });
+  await page.unroute('**/api/ri-lab/calendar/events');
+  slowPosts.length === 1
+    ? pass('slow_api_single_post', '1 POST')
+    : fail('slow_api_single_post', `${slowPosts.length} POST(s)`);
+  const slowDb = await allScopeManualByTitle(page, slowTitle);
+  slowDb.length === 1 ? pass('slow_api_single_db_row', slowDb[0].manualEventId) : fail('slow_api_single_db_row', `count=${slowDb.length}`);
+  if (slowDb[0]?.manualEventId) createdManualIds.add(slowDb[0].manualEventId);
 
   const journeys = [
     { surface: 'dashboard', rootSel: '[data-c1-cal-root]', pageHash: '#/dashboard', key: 'dashboard_note', kind: 'note' },
@@ -376,6 +555,14 @@ await runAs('A', async ({ page }) => {
     },
     { expectFail: true },
   );
+
+  await cleanupTagRecords(page);
+  const remaining = (await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all')).json?.events?.filter((e) =>
+    String(e.title || '').includes(TAG),
+  );
+  remaining?.length === 0
+    ? pass('acceptance_self_cleanup', 'no TAG rows in all scope')
+    : fail('acceptance_self_cleanup', `left=${remaining?.length}`);
 });
 
 const journeyKeys = [

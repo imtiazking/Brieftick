@@ -122,10 +122,12 @@ export function isOperationalUatHarnessCalendarRow(row: {
 }): boolean {
   const title = String(row.title ?? '').trim();
   const description = String(row.description ?? '').trim();
-  if (/^\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT)/i.test(title)) return true;
-  if (/\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT)/i.test(description)) return true;
+  if (/^\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT|CAL-LIFE)/i.test(title)) return true;
+  if (/\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT|CAL-LIFE)/i.test(description)) return true;
   if (/\bUAT harness\b/i.test(description)) return true;
   if (/\bauthorised UAT acceptance\b/i.test(description)) return true;
+  if (/\bConnected lifecycle\b/i.test(description)) return true;
+  if (/\bMANUAL-ACCEPT\b/i.test(description)) return true;
   return false;
 }
 

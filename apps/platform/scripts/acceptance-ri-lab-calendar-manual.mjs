@@ -72,6 +72,19 @@ check('RI-CAL-006 merge preserves derived immutability', merged.some((e) => e.ev
 check('RI-CAL-006 merge includes manual', merged.some((e) => e.eventSource === 'manual'));
 check('RI-CAL-007 derived ids are CAL-P', derived.events.every((e) => e.id.startsWith('CAL-') && !e.id.startsWith('CAL-M-')));
 
+check(
+  'RI-CAL-OPER-EXCLUDE cal-life title',
+  manual.isOperationalUatHarnessCalendarRow({ title: '[CAL-LIFE-1796309252711] dashboard_note create', description: '' }),
+);
+check(
+  'RI-CAL-OPER-EXCLUDE cal-life desc',
+  manual.isOperationalUatHarnessCalendarRow({ title: 'User note', description: 'Connected lifecycle dashboard_note' }),
+);
+check(
+  'RI-CAL-OPER-EXCLUDE genuine duplicate title',
+  !manual.isOperationalUatHarnessCalendarRow({ title: 'test2', description: 'User note' }),
+);
+
 const monthly2025 = manual.expandManualEventsToLabCalendar(
   [
     {
