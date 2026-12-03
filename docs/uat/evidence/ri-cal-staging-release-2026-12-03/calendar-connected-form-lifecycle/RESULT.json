@@ -1,26 +1,570 @@
 {
-  "verifiedAt": "2026-12-03T14:53:05.363Z",
+  "verifiedAt": "2026-12-03T18:38:20.569Z",
   "base": "https://candidate-staging.forgeniq.com",
-  "tag": "CAL-LIFE-1796309252711",
+  "acceptTag": "CAL-ACCEPT-1796322556290",
+  "lifeTag": "CAL-LIFE-1796322556290",
   "ok": false,
-  "operationalOk": true,
+  "operationalOk": false,
   "operationalJourneys": {
     "dashboard_note": true,
     "dashboard_event": true,
     "dashboard_reminder": true,
     "dedicated_note": true,
-    "dedicated_event": true,
+    "dedicated_event": false,
     "dedicated_reminder": true
   },
-  "deployCommit": "2aa325b53774644d21e6269c346bbeb77ab3af35",
-  "deploymentId": "dpl_9EmV4NzkVwLG97niaHXi7uADnTsz",
-  "note": "Authoritative connected run — all six tenant DB lifecycles PASS. ok=false due to dedicated_note_ui_create timing flake only.",
-  "journeyRecords": {
-    "dashboard_note": "a4b777f9-13de-4662-b1e2-4e1b01e0f1f2",
-    "dashboard_event": "3e116401-c49e-4682-bcae-a157361d23ad",
-    "dashboard_reminder": "28a13685-ecf2-4bb6-93ec-935026455fc6",
-    "dedicated_note": "2e85d49d-53f3-48c1-9548-1c8aa16df23f",
-    "dedicated_event": "37f6ee90-b1f3-41f4-80a0-aa7d85107bf7",
-    "dedicated_reminder": "b196ae87-c91e-42ff-8ce3-0c1e92348b66"
-  }
+  "checks": [
+    {
+      "id": "connected_writes",
+      "ok": true,
+      "detail": "201"
+    },
+    {
+      "id": "harness_user_title_visible",
+      "ok": true,
+      "detail": "test2 CAL-ACCEPT-1796322556290 user probe"
+    },
+    {
+      "id": "harness_cal_life_hidden_operational",
+      "ok": true,
+      "detail": "allScope=4 preserved"
+    },
+    {
+      "id": "rapid_save_single_post",
+      "ok": true,
+      "detail": "1 POST (mouse)"
+    },
+    {
+      "id": "rapid_save_single_db_row",
+      "ok": true,
+      "detail": "953d3d75-deaf-405b-b561-710fd2579253"
+    },
+    {
+      "id": "rapid_harness_hidden_operational",
+      "ok": true,
+      "detail": "click row"
+    },
+    {
+      "id": "rapid_enter_single_post",
+      "ok": true,
+      "detail": "1 POST (Enter)"
+    },
+    {
+      "id": "rapid_enter_single_db_row",
+      "ok": true,
+      "detail": "a288ff19-37ba-449f-aa68-e4b30865326a"
+    },
+    {
+      "id": "slow_api_single_post",
+      "ok": true,
+      "detail": "1 POST"
+    },
+    {
+      "id": "slow_api_single_db_row",
+      "ok": true,
+      "detail": "5d50f249-28b1-4725-a736-cb9723558006"
+    },
+    {
+      "id": "dashboard_note_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_note_api_create",
+      "ok": true,
+      "detail": "aa51e4fb-c7f6-4b82-bba4-081d386f69ab"
+    },
+    {
+      "id": "dashboard_note_dedicated_surface_sync",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_note_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dashboard_note_api_id_match",
+      "ok": true,
+      "detail": "aa51e4fb-c7f6-4b82-bba4-081d386f69ab"
+    },
+    {
+      "id": "dashboard_note_field_description",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_note_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dashboard_note_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_note_ui_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_note_api_patch",
+      "ok": true,
+      "detail": "aa51e4fb-c7f6-4b82-bba4-081d386f69ab"
+    },
+    {
+      "id": "dashboard_note_api_no_duplicate_edit",
+      "ok": true,
+      "detail": "single record updated"
+    },
+    {
+      "id": "dashboard_note_api_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_note_ui_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_note_delete_cancel_preserves",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "delete_modal_headline",
+      "ok": true,
+      "detail": "Delete note?"
+    },
+    {
+      "id": "dashboard_note_single_delete_request",
+      "ok": true,
+      "detail": "1 DELETE"
+    },
+    {
+      "id": "dashboard_note_api_delete",
+      "ok": true,
+      "detail": "aa51e4fb-c7f6-4b82-bba4-081d386f69ab"
+    },
+    {
+      "id": "dashboard_note_ui_delete_immediate",
+      "ok": true,
+      "detail": "gone from detail"
+    },
+    {
+      "id": "dashboard_note_api_deleted",
+      "ok": true,
+      "detail": "gone"
+    },
+    {
+      "id": "dashboard_event_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_event_api_create",
+      "ok": true,
+      "detail": "aece6d9c-8054-43aa-be74-9af7c9e6b74b"
+    },
+    {
+      "id": "dashboard_event_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dashboard_event_api_id_match",
+      "ok": true,
+      "detail": "aece6d9c-8054-43aa-be74-9af7c9e6b74b"
+    },
+    {
+      "id": "dashboard_event_field_description",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_event_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dashboard_event_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_event_ui_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_event_api_patch",
+      "ok": true,
+      "detail": "aece6d9c-8054-43aa-be74-9af7c9e6b74b"
+    },
+    {
+      "id": "dashboard_event_api_no_duplicate_edit",
+      "ok": true,
+      "detail": "single record updated"
+    },
+    {
+      "id": "dashboard_event_api_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_event_ui_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_event_single_delete_request",
+      "ok": true,
+      "detail": "1 DELETE"
+    },
+    {
+      "id": "dashboard_event_api_delete",
+      "ok": true,
+      "detail": "aece6d9c-8054-43aa-be74-9af7c9e6b74b"
+    },
+    {
+      "id": "dashboard_event_ui_delete_immediate",
+      "ok": true,
+      "detail": "gone from detail"
+    },
+    {
+      "id": "dashboard_event_api_deleted",
+      "ok": true,
+      "detail": "gone"
+    },
+    {
+      "id": "dashboard_reminder_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dashboard_reminder_api_create",
+      "ok": true,
+      "detail": "ab380d21-f249-4b46-bb19-3134cdad07be"
+    },
+    {
+      "id": "dashboard_reminder_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dashboard_reminder_api_id_match",
+      "ok": true,
+      "detail": "ab380d21-f249-4b46-bb19-3134cdad07be"
+    },
+    {
+      "id": "dashboard_reminder_field_description",
+      "ok": true,
+      "detail": "Reminder at 09:30"
+    },
+    {
+      "id": "dashboard_reminder_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dashboard_reminder_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_reminder_ui_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dashboard_reminder_api_patch",
+      "ok": true,
+      "detail": "ab380d21-f249-4b46-bb19-3134cdad07be"
+    },
+    {
+      "id": "dashboard_reminder_api_no_duplicate_edit",
+      "ok": true,
+      "detail": "single record updated"
+    },
+    {
+      "id": "dashboard_reminder_api_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_reminder_ui_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dashboard_reminder_single_delete_request",
+      "ok": true,
+      "detail": "1 DELETE"
+    },
+    {
+      "id": "dashboard_reminder_api_delete",
+      "ok": true,
+      "detail": "ab380d21-f249-4b46-bb19-3134cdad07be"
+    },
+    {
+      "id": "dashboard_reminder_ui_delete_immediate",
+      "ok": true,
+      "detail": "gone from detail"
+    },
+    {
+      "id": "dashboard_reminder_api_deleted",
+      "ok": true,
+      "detail": "gone"
+    },
+    {
+      "id": "dedicated_note_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_note_api_create",
+      "ok": true,
+      "detail": "49d4eb08-1815-437b-948b-1fdcf17c38b5"
+    },
+    {
+      "id": "dedicated_note_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dedicated_note_api_id_match",
+      "ok": true,
+      "detail": "49d4eb08-1815-437b-948b-1fdcf17c38b5"
+    },
+    {
+      "id": "dedicated_note_field_description",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_note_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dedicated_note_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_note_ui_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_note_api_patch",
+      "ok": true,
+      "detail": "49d4eb08-1815-437b-948b-1fdcf17c38b5"
+    },
+    {
+      "id": "dedicated_note_api_no_duplicate_edit",
+      "ok": true,
+      "detail": "single record updated"
+    },
+    {
+      "id": "dedicated_note_api_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dedicated_note_ui_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dedicated_note_single_delete_request",
+      "ok": true,
+      "detail": "1 DELETE"
+    },
+    {
+      "id": "dedicated_note_api_delete",
+      "ok": true,
+      "detail": "49d4eb08-1815-437b-948b-1fdcf17c38b5"
+    },
+    {
+      "id": "dedicated_note_ui_delete_immediate",
+      "ok": true,
+      "detail": "gone from detail"
+    },
+    {
+      "id": "dedicated_note_api_deleted",
+      "ok": true,
+      "detail": "gone"
+    },
+    {
+      "id": "dedicated_event_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_event_api_create",
+      "ok": true,
+      "detail": "af916300-4ecb-4641-af80-58ae2b48fb16"
+    },
+    {
+      "id": "dedicated_event_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dedicated_event_api_id_match",
+      "ok": true,
+      "detail": "af916300-4ecb-4641-af80-58ae2b48fb16"
+    },
+    {
+      "id": "dedicated_event_field_description",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_event_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dedicated_event_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_event_ui_persist_refresh",
+      "ok": false,
+      "detail": "03 Dec 2026\n+ Add\n\nNo events on this date. Use + Add to create a note, event or reminder."
+    },
+    {
+      "id": "dedicated_event_edit_open",
+      "ok": false,
+      "detail": "no edit"
+    },
+    {
+      "id": "dedicated_reminder_save_type_submit",
+      "ok": true,
+      "detail": "submit"
+    },
+    {
+      "id": "dedicated_reminder_api_create",
+      "ok": true,
+      "detail": "bdd095ff-7b51-42de-afc7-55d2b1dac14a"
+    },
+    {
+      "id": "dedicated_reminder_api_no_duplicate_create",
+      "ok": true,
+      "detail": "1 row"
+    },
+    {
+      "id": "dedicated_reminder_api_id_match",
+      "ok": true,
+      "detail": "bdd095ff-7b51-42de-afc7-55d2b1dac14a"
+    },
+    {
+      "id": "dedicated_reminder_field_description",
+      "ok": true,
+      "detail": "Reminder at 09:30"
+    },
+    {
+      "id": "dedicated_reminder_ui_create",
+      "ok": true,
+      "detail": "detail"
+    },
+    {
+      "id": "dedicated_reminder_api_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_reminder_ui_persist_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "dedicated_reminder_api_patch",
+      "ok": true,
+      "detail": "bdd095ff-7b51-42de-afc7-55d2b1dac14a"
+    },
+    {
+      "id": "dedicated_reminder_api_no_duplicate_edit",
+      "ok": true,
+      "detail": "single record updated"
+    },
+    {
+      "id": "dedicated_reminder_api_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dedicated_reminder_ui_reschedule",
+      "ok": true,
+      "detail": "2026-12-05"
+    },
+    {
+      "id": "dedicated_reminder_single_delete_request",
+      "ok": true,
+      "detail": "1 DELETE"
+    },
+    {
+      "id": "dedicated_reminder_api_delete",
+      "ok": true,
+      "detail": "bdd095ff-7b51-42de-afc7-55d2b1dac14a"
+    },
+    {
+      "id": "dedicated_reminder_ui_delete_immediate",
+      "ok": true,
+      "detail": "gone from detail"
+    },
+    {
+      "id": "dedicated_reminder_api_deleted",
+      "ok": true,
+      "detail": "gone"
+    },
+    {
+      "id": "save_validation_blocks_empty",
+      "ok": true,
+      "detail": "dialog stayed open"
+    },
+    {
+      "id": "acceptance_self_cleanup",
+      "ok": true,
+      "detail": "no TAG rows in all scope"
+    }
+  ],
+  "journeyIds": [
+    {
+      "key": "dashboard_note",
+      "title": "[CAL-ACCEPT-1796322556290] dashboard_note create",
+      "edited": "[CAL-ACCEPT-1796322556290] dashboard_note edited"
+    },
+    {
+      "key": "dashboard_event",
+      "title": "[CAL-ACCEPT-1796322556290] dashboard_event create",
+      "edited": "[CAL-ACCEPT-1796322556290] dashboard_event edited"
+    },
+    {
+      "key": "dashboard_reminder",
+      "title": "[CAL-ACCEPT-1796322556290] dashboard_reminder create",
+      "edited": "[CAL-ACCEPT-1796322556290] dashboard_reminder edited"
+    },
+    {
+      "key": "dedicated_note",
+      "title": "[CAL-ACCEPT-1796322556290] dedicated_note create",
+      "edited": "[CAL-ACCEPT-1796322556290] dedicated_note edited"
+    },
+    {
+      "key": "dedicated_event",
+      "title": "[CAL-ACCEPT-1796322556290] dedicated_event create",
+      "edited": "[CAL-ACCEPT-1796322556290] dedicated_event edited"
+    },
+    {
+      "key": "dedicated_reminder",
+      "title": "[CAL-ACCEPT-1796322556290] dedicated_reminder create",
+      "edited": "[CAL-ACCEPT-1796322556290] dedicated_reminder edited"
+    }
+  ]
 }

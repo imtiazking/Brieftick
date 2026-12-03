@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Calendar duplicate-save candidate deploy (`4758fdd`)
+
+| Item | Outcome |
+|---|---|
+| Commits | `4758fdd` (product), `185bd90` (hosted harness) on `feature/ri-classification-triage` |
+| Candidate | `dpl_HCzdDekpBLPwyCwac4q8V19iKrYk` → https://candidate-staging.forgeniq.com |
+| Official staging | Restored `staging-app.forgeniq.com` → `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Hosted UAT | Rapid Save/Enter/slow → 1 DB row; glass delete once; harness filter verified; 5/6 journeys PASS |
+| Evidence | `CALENDAR-CANDIDATE-DEPLOY-DUPLICATE-DELETE.md`, `calendar-connected-form-lifecycle/RESULT.json` |
+
 ## 2026-12-03 — Calendar duplicate-save / delete-once / glass confirm (local, no deploy)
 
 | Item | Outcome |
