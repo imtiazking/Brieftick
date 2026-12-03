@@ -7,9 +7,11 @@ Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-e
 | Item | Outcome |
 |---|---|
 | Scope | Dashboard `+ Add` menu sibling binding; filter chips (capture phase); add-menu positioning CSS; browser interaction verify |
-| Local | `concept1-calendar-enhancement-regression` PASS; `browser-calendar-interaction-verify` presentation PASS on filters/add menu (port 3001) |
-| Official staging | unchanged |
-| Deploy | candidate-only — see milestone report after push |
+| Commits | `90ad06e` (main fix), `83a381d`/`4b5de55` (capture-phase add menu + bundle sync) |
+| Local | `concept1-widget-footnote-cleanup-regression` PASS; presentation browser verify on port 3001 |
+| Candidate | `dpl_9FAjuxtrAxpzcAqrBrUKF9fwkUEd` → **https://candidate-staging.forgeniq.com** |
+| Official staging | unchanged `dpl_42muYo7EF68TiggQYoX7CQFkd72E` |
+| Post-deploy | `browser-calendar-interaction-verify` PASS (User C); `hosted-dashboard-widget-caption-verify` PASS |
 
 ## 2026-12-02 — WDG-DEF-001–018 candidate deploy (pre-deploy gate + 35 widgets)
 

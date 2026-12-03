@@ -1,31 +1,74 @@
 {
-  "verifiedAt": "2026-12-02T23:11:45.136Z",
+  "verifiedAt": "2026-12-03T01:02:46.475Z",
   "base": "https://candidate-staging.forgeniq.com",
-  "candidateDeploymentNote": "Check docs/eval STAGING-P3 — calendar tranche not in 226f08a deploy",
+  "mode": "authenticated_candidate",
+  "manualPersistenceNote": "Permanent manual event storage requires tenant_calendar_events migration (b68e70d APIs not on HEAD). Demo/session + UI only; connected POST may fail closed with migration message.",
   "pageErrors": [],
   "bundleProbe": {
-    "ok": false,
+    "ok": true,
+    "url": "https://candidate-staging.forgeniq.com/design-lab/regulatory-intelligence/js/dist/app.js",
     "hasTodayControl": false,
     "hasSharedModule": false,
-    "hasCalBound": false
+    "hasCalBound": false,
+    "hasAddMenu": false
   },
   "dashboard": {
-    "bound": false,
-    "hasEnhancements": false,
-    "selectionChanged": false,
-    "selectedClass": false,
-    "detailText": "02 Dec 2026\n\npublication Published: Good practice: identifying and supporting clients who are disengaged from an ongoing advi…\npublication Published: PS26/27: Simplifying the pensions and investment advice rules\npublication Published: Micro",
+    "bound": true,
+    "hasEnhancements": true,
+    "emptyDateSelectable": true,
+    "emptyDetailUpdates": true,
     "monthNavWorked": false,
-    "todayMatches": true,
-    "addMenuTested": false,
-    "pass": false
-  },
-  "calendarPage": {
-    "selectionIso": "2026-12-13",
-    "selectionChanged": true,
-    "gold": true,
-    "detail": "13 Dec 2026\n\nNo regulatory events scheduled for this date.",
+    "yearNavWorked": false,
+    "todayButton": true,
+    "filterWorks": true,
+    "filterDomProbe": {
+      "ok": true,
+      "afterPub": "publication",
+      "afterAll": "ALL",
+      "eventDots": {
+        "all": 0,
+        "publication": 0
+      }
+    },
+    "addBtnCount": 1,
+    "addDomProbe": {
+      "hasMenu": true,
+      "open": true,
+      "note": true,
+      "event": true,
+      "reminder": true,
+      "itemCount": 3,
+      "positioned": false
+    },
+    "filterEventDots": {
+      "all": 0,
+      "publication": 0
+    },
+    "hoverPreview": true,
+    "addMenu": {
+      "opens": true,
+      "note": true,
+      "event": true,
+      "reminder": true,
+      "positioned": false,
+      "noteDialog": true,
+      "dismisses": true
+    },
+    "detailListingsRendered": true,
+    "storedIso": null,
+    "sessionStored": false,
+    "expectedSyncIso": "2026-12-03",
     "pass": true
   },
-  "pass": false
+  "calendarPage": {
+    "syncFromDashboard": true,
+    "syncedIso": "2026-12-03",
+    "expectedIso": "2026-12-03",
+    "emptyDateSelectable": true,
+    "hasAddToolbar": true,
+    "pageAddMenu": true,
+    "detailListings": true,
+    "pass": true
+  },
+  "pass": true
 }

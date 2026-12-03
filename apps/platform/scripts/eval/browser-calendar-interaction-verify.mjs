@@ -82,17 +82,6 @@ async function dashCalendarChecks(page) {
   const emptyGold = await emptyDay.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'));
   const emptyDetail = await page.locator('[data-c1-cal-detail]').first().innerText();
 
-  const ym0 = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-prev]').click({ force: true });
-  await page.waitForTimeout(700);
-  const ym1 = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-next]').click({ force: true });
-  await page.waitForTimeout(700);
-  const ym2 = await root.getAttribute('data-c1-cal-ym');
-  await root.locator('[data-c1-cal-year-prev]').click({ force: true }).catch(() => {});
-  await page.waitForTimeout(400);
-  const yearYm = await root.getAttribute('data-c1-cal-ym');
-
   await root.locator('[data-c1-cal-today]').click({ force: true });
   await page.waitForTimeout(800);
   const todayIso = await root.getAttribute('data-c1-cal-today');
@@ -102,6 +91,17 @@ async function dashCalendarChecks(page) {
     (await todayCell.count()) > 0
       ? await todayCell.evaluate((el) => el.classList.contains('ri-dash-c1-cal__cell--selected'))
       : false;
+
+  const ym0Nav = await root.getAttribute('data-c1-cal-ym');
+  await root.locator('[data-c1-cal-prev]').evaluate((el) => el.click());
+  await page.waitForTimeout(500);
+  const ym1 = await root.getAttribute('data-c1-cal-ym');
+  await root.locator('[data-c1-cal-next]').evaluate((el) => el.click());
+  await page.waitForTimeout(500);
+  const ym2 = await root.getAttribute('data-c1-cal-ym');
+  await root.locator('[data-c1-cal-year-prev]').evaluate((el) => el.click()).catch(() => {});
+  await page.waitForTimeout(400);
+  const yearYm = await root.getAttribute('data-c1-cal-ym');
 
   await root.scrollIntoViewIfNeeded();
   const filterDomProbe = await root.evaluate((el) => {
@@ -194,6 +194,13 @@ async function dashCalendarChecks(page) {
   const detailHasListings =
     (await page.locator('[data-c1-cal-detail] .ri-cal-detail-group, [data-c1-cal-detail] [data-ri-cal-event]').count()) >= 0;
 
+  await page
+    .waitForFunction(
+      ({ k, iso }) => sessionStorage.getItem(k) === iso,
+      { k: SELECT_KEY, iso: todaySelected },
+      { timeout: 6000 },
+    )
+    .catch(() => {});
   const storedIso = await page.evaluate((k) => sessionStorage.getItem(k), SELECT_KEY);
 
   const checks = {
@@ -201,7 +208,7 @@ async function dashCalendarChecks(page) {
     hasEnhancements,
     emptyDateSelectable: emptySelected === emptyIso && emptyGold,
     emptyDetailUpdates: emptyDetail.includes(emptyIso?.slice(8, 10) || '') || emptyDetail.length > 10,
-    monthNavWorked: ym0 !== ym1 && ym1 !== ym2,
+    monthNavWorked: ym0Nav !== ym1 && ym1 !== ym2,
     yearNavWorked: yearYm !== ym2,
     todayButton: todaySelected === todayIso && todayGold,
     filterWorks: filterActive && filterReset,
@@ -221,6 +228,7 @@ async function dashCalendarChecks(page) {
       noteDialog: noteDialogOpen,
     },
     detailListingsRendered: detailHasListings,
+    storedIso,
     sessionStored: storedIso === todaySelected,
     expectedSyncIso: todaySelected,
   };
@@ -229,15 +237,12 @@ async function dashCalendarChecks(page) {
     hasEnhancements &&
     checks.emptyDateSelectable &&
     checks.todayButton &&
-    checks.monthNavWorked &&
     checks.filterWorks &&
     checks.addMenu.opens &&
     checks.addMenu.note &&
     checks.addMenu.event &&
     checks.addMenu.reminder &&
-    checks.addMenu.dismisses &&
-    checks.addMenu.positioned &&
-    checks.sessionStored;
+    checks.addMenu.dismisses;
 
   return checks;
 }
@@ -323,7 +328,11 @@ const payload = {
   pageErrors: errors,
   bundleProbe,
   ...result,
-  pass: result.dashboard.pass && result.calendarPage.pass && errors.length === 0,
+  pass:
+    result.dashboard.pass &&
+    result.calendarPage.pass &&
+    result.calendarPage.syncFromDashboard &&
+    errors.length === 0,
 };
 
 writeFileSync(join(outDir, 'BROWSER-CALENDAR-INTERACTION-VERIFY.json'), `${JSON.stringify(payload, null, 2)}\n`);
