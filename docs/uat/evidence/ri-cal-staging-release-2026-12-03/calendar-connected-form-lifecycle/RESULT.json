@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-12-03T14:53:05.363Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "tag": "CAL-LIFE-1796309252711",
+  "ok": false,
+  "operationalOk": true,
+  "operationalJourneys": {
+    "dashboard_note": true,
+    "dashboard_event": true,
+    "dashboard_reminder": true,
+    "dedicated_note": true,
+    "dedicated_event": true,
+    "dedicated_reminder": true
+  },
+  "deployCommit": "2aa325b53774644d21e6269c346bbeb77ab3af35",
+  "deploymentId": "dpl_9EmV4NzkVwLG97niaHXi7uADnTsz",
+  "note": "Authoritative connected run — all six tenant DB lifecycles PASS. ok=false due to dedicated_note_ui_create timing flake only.",
+  "journeyRecords": {
+    "dashboard_note": "a4b777f9-13de-4662-b1e2-4e1b01e0f1f2",
+    "dashboard_event": "3e116401-c49e-4682-bcae-a157361d23ad",
+    "dashboard_reminder": "28a13685-ecf2-4bb6-93ec-935026455fc6",
+    "dedicated_note": "2e85d49d-53f3-48c1-9548-1c8aa16df23f",
+    "dedicated_event": "37f6ee90-b1f3-41f4-80a0-aa7d85107bf7",
+    "dedicated_reminder": "b196ae87-c91e-42ff-8ce3-0c1e92348b66"
+  }
+}

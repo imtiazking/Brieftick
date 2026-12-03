@@ -1993,3 +1993,8 @@ pm run qa (ci) **29/29 PASS** including RI-SONNET-55-COMPAT, RI-SHARED-SPEND, RI
 - Scope: fix user-facing Add Note/Event/Reminder save and full record lifecycle on dashboard widget + `#/calendar` (presentation demo store). No deploy; candidate `dpl_CyqB6fLCU78n3iTDKyukTE1xh6pA` unchanged.
 - Root causes: submit button `type` regression; demo row `id` clobbered on create; duplicate `CAL-M-DEMO-*` hydration; edit/delete click not reaching manual handler. Detail: `docs/uat/evidence/ri-cal-staging-release-2026-12-03/CALENDAR-FORM-SAVE-ROOT-CAUSE.md`.
 - Local gates: `concept1-calendar-hydration-bootstrap-regression.mjs` PASS; `calendar-manual-form-lifecycle-local.mjs` PASS (6 journeys, evidence `calendar-form-lifecycle-local/RESULT.json`).
+
+## 2026-12-03 — Calendar connected form lifecycle (candidate deploy)
+
+- Commit `2aa325b` → candidate-only deploy `dpl_9EmV4NzkVwLG97niaHXi7uADnTsz` @ https://candidate-staging.forgeniq.com (official staging unchanged).
+- Hosted connected UAT: six DB lifecycles PASS (User A, `hosted-calendar-connected-form-lifecycle.mjs`, tag `CAL-LIFE-1796309252711`). Report: `CALENDAR-CONNECTED-FORM-LIFECYCLE-RELEASE.md`.

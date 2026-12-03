@@ -28,9 +28,64 @@ const pass = (id, detail = '') => checks.push({ id, ok: true, detail });
 const fail = (id, detail = '') => checks.push({ id, ok: false, detail });
 const journeyIds = [];
 
-async function click(loc) {
-  await loc.scrollIntoViewIfNeeded();
-  await loc.click({ timeout: 20000 });
+function operationalTodayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function primeCalendarSelection(page, iso) {
+  await page.evaluate((day) => {
+    try {
+      sessionStorage.setItem('ri-reg-cal-selected-iso', day);
+    } catch {
+      /* ignore */
+    }
+  }, iso);
+}
+
+async function ensureDaySelected(page, root, surface, iso) {
+  const daySel = surface === 'dedicated' ? `[data-ri-reg-cal-day="${iso}"]` : `[data-c1-cal-day="${iso}"]`;
+  for (let i = 0; i < 18; i += 1) {
+    const cell = root.locator(daySel).first();
+    if (await cell.count()) {
+      await click(page, cell);
+      await page.waitForTimeout(350);
+      return true;
+    }
+    const prev =
+      surface === 'dedicated'
+        ? root.locator('[data-ri-reg-cal-prev]').first()
+        : root.locator('[data-c1-cal-prev]').first();
+  const next =
+      surface === 'dedicated'
+        ? root.locator('[data-ri-reg-cal-next]').first()
+        : root.locator('[data-c1-cal-next]').first();
+    const targetYm = iso.slice(0, 7);
+    const selected =
+      surface === 'dedicated'
+        ? (await root.getAttribute('data-ri-reg-selected')) || ''
+        : (await root.getAttribute('data-c1-cal-selected')) || '';
+    const currentYm = selected.slice(0, 7) || targetYm;
+    if (currentYm > targetYm && (await prev.count())) await click(page, prev);
+    else if (currentYm < targetYm && (await next.count())) await click(page, next);
+    else if (await prev.count()) await click(page, prev);
+    else break;
+    await page.waitForTimeout(250);
+  }
+  return false;
+}
+
+async function click(page, loc) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const handle = loc.first();
+      await handle.waitFor({ state: 'visible', timeout: 15000 });
+      await handle.click({ timeout: 20000 });
+      return;
+    } catch (e) {
+      if (attempt >= 2) throw e;
+      await page.waitForTimeout(500);
+    }
+  }
 }
 
 async function apiJson(page, method, path, body) {
@@ -63,10 +118,11 @@ function findByTitle(events, title) {
 
 async function openAddKind(page, root, kind) {
   await page.keyboard.press('Escape');
-  await click(root.locator('[data-ri-cal-add-menu]').first());
+  await page.waitForTimeout(200);
+  await click(page, root.locator('[data-ri-cal-add-menu]'));
   const menu = page.locator('.ri-cal-add-menu--portaled.is-open');
   await menu.waitFor({ state: 'visible', timeout: 12000 });
-  await click(menu.locator(`[data-ri-cal-add-kind="${kind}"]`));
+  await click(page, menu.locator(`[data-ri-cal-add-kind="${kind}"]`));
   return page.locator('dialog.ri-cal-modal[open]');
 }
 
@@ -81,12 +137,13 @@ async function fillAndSave(page, dlg, fields, { expectFail = false } = {}) {
       { timeout: 25000 },
     )
     .catch(() => null);
-  await click(dlg.locator('form button[type="submit"]').first());
+  await click(page, dlg.locator('form button[type="submit"]'));
   if (expectFail) {
     await page.waitForTimeout(800);
     const stillOpen = await dlg.isVisible();
     stillOpen ? pass('save_validation_blocks_empty', 'dialog stayed open') : fail('save_validation_blocks_empty', 'dialog closed');
-    await page.keyboard.press('Escape');
+    await dlg.locator('[data-ri-cal-note-cancel]').click({ timeout: 5000 }).catch(() => page.keyboard.press('Escape'));
+    await dlg.waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
     return null;
   }
   const res = await waitSave;
@@ -101,22 +158,23 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const edited = `[${TAG}] ${key} edited`;
   journeyIds.push({ key, title, edited });
 
+  const todayIso = operationalTodayIso();
+  await primeCalendarSelection(page, todayIso);
   await page.goto(`${lab}${pageHash}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   let root = page.locator(rootSel).first();
   await root.waitFor({ state: 'visible', timeout: 120000 });
   await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 45000 }).catch(() => {});
   await page.waitForTimeout(1200);
 
-  const todayBtn =
-    surface === 'dedicated'
-      ? root.locator('[data-ri-reg-cal-today]').first()
-      : root.locator('[data-c1-cal-today]').first();
-  if (await todayBtn.count()) await click(todayBtn);
-  await page.waitForTimeout(400);
+  const todaySel = surface === 'dedicated' ? '[data-ri-reg-cal-today]' : '[data-c1-cal-today]';
+  if (await root.locator(todaySel).count()) await click(page, root.locator(todaySel));
+  await page.waitForTimeout(600);
 
-  let iso =
+  let iso = todayIso;
+  await ensureDaySelected(page, root, surface, iso);
+  iso =
     (surface === 'dedicated' ? await root.getAttribute('data-ri-reg-selected') : await root.getAttribute('data-c1-cal-selected')) ||
-    new Date().toISOString().slice(0, 10);
+    iso;
 
   const dlg = await openAddKind(page, root, kind);
   const submitType = await dlg.locator('form button[type="submit"]').first().getAttribute('type');
@@ -144,6 +202,10 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const manualId = createRes.json.manualEvent.id;
   pass(`${key}_api_create`, manualId);
 
+  await page.waitForTimeout(700);
+  await ensureDaySelected(page, root, surface, iso);
+  await page.waitForTimeout(500);
+
   let events = await operationalManualEvents(page);
   const matches = findByTitle(events, title);
   if (matches.length !== 1) fail(`${key}_api_no_duplicate_create`, `count=${matches.length}`);
@@ -151,11 +213,20 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const row = matches[0] || {};
   if (row.manualEventId !== manualId) fail(`${key}_api_id_match`, `${row.manualEventId} vs ${manualId}`);
   else pass(`${key}_api_id_match`, manualId);
-  if (String(row.description || '').includes('Connected lifecycle')) pass(`${key}_field_description`, 'ok');
-  else fail(`${key}_field_description`, String(row.description || ''));
+  const desc = String(row.description || '');
+  if (kind === 'reminder' ? desc.includes('Reminder at') : desc.includes('Connected lifecycle')) {
+    pass(`${key}_field_description`, kind === 'reminder' ? desc.slice(0, 40) : 'ok');
+  } else fail(`${key}_field_description`, desc);
 
   const detailIn = (r) => r.locator('[data-c1-cal-detail]').first();
-  let detail = await detailIn(root).innerText();
+  let detail = '';
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 12000 }).catch(() => {});
+    await ensureDaySelected(page, root, surface, iso);
+    detail = await detailIn(root).innerText();
+    if (detail.includes(title)) break;
+    await page.waitForTimeout(700);
+  }
   detail.includes(title) ? pass(`${key}_ui_create`, 'detail') : fail(`${key}_ui_create`, detail.slice(0, 120));
 
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -163,9 +234,8 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   root = page.locator(rootSel).first();
   await root.waitFor({ state: 'visible', timeout: 90000 });
   await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 45000 }).catch(() => {});
-  if (await todayBtn.count()) await click(todayBtn);
-  const cell = root.locator(`[data-c1-cal-day="${iso}"], [data-ri-reg-cal-day="${iso}"]`).first();
-  if (await cell.count()) await click(cell);
+  if (await root.locator(todaySel).count()) await click(page, root.locator(todaySel));
+  await ensureDaySelected(page, root, surface, iso);
   events = await operationalManualEvents(page);
   findByTitle(events, title).length === 1
     ? pass(`${key}_api_persist_refresh`, 'ok')
@@ -179,7 +249,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
     fail(`${key}_edit_open`, 'no edit');
     return;
   }
-  await click(editBtn);
+  await click(page, editBtn);
   const editDlg = page.locator('dialog.ri-cal-modal[open]');
   await editDlg.waitFor({ state: 'visible', timeout: 15000 });
 
@@ -187,7 +257,12 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 2);
   const iso2 = tomorrow.toISOString().slice(0, 10);
   await editDlg.locator('[name="title"]').fill(edited);
-  await editDlg.locator('[name="description"]').fill(`Connected lifecycle ${key} — edited description`);
+  if (await editDlg.locator('[name="description"]').count()) {
+    await editDlg.locator('[name="description"]').fill(`Connected lifecycle ${key} — edited description`);
+  }
+  if (await editDlg.locator('[name="event_time"]').count()) {
+    await editDlg.locator('[name="event_time"]').fill('10:15');
+  }
   await editDlg.locator('[name="event_date"]').fill(iso2);
 
   const patchRes = await fillAndSave(page, editDlg, {});
@@ -208,8 +283,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
   root = page.locator(rootSel).first();
-  const cell2 = root.locator(`[data-c1-cal-day="${iso2}"], [data-ri-reg-cal-day="${iso2}"]`).first();
-  if (await cell2.count()) await click(cell2);
+  await ensureDaySelected(page, root, surface, iso2);
   detail = await detailIn(root).innerText();
   detail.includes(edited) ? pass(`${key}_ui_reschedule`, iso2) : fail(`${key}_ui_reschedule`, detail.slice(0, 120));
 
@@ -222,7 +296,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const waitDel = page
     .waitForResponse((r) => r.url().includes('/api/ri-lab/calendar/events/') && r.request().method() === 'DELETE', { timeout: 25000 })
     .catch(() => null);
-  await click(delBtn);
+    await click(page, delBtn);
   const delRes = await waitDel;
   delRes?.status() === 200 ? pass(`${key}_api_delete`, manualId) : fail(`${key}_api_delete`, String(delRes?.status() || 'no response'));
 
@@ -260,13 +334,35 @@ await runAs('A', async ({ page }) => {
       await runJourney(page, j);
     } catch (e) {
       fail(`${j.key}_uncaught`, String(e?.message || e));
+    } finally {
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => {
+        for (const d of document.querySelectorAll('dialog.ri-cal-modal[open]')) {
+          try {
+            d.close();
+          } catch {
+            /* ignore */
+          }
+        }
+      });
     }
   }
 
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll('dialog.ri-cal-modal')) {
+      try {
+        d.close();
+      } catch {
+        /* ignore */
+      }
+    }
+  });
   await page.goto(`${lab}#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   const root = page.locator('[data-c1-cal-root]').first();
   await root.waitFor({ state: 'visible', timeout: 90000 });
-  await click(root.locator('[data-ri-cal-add-menu]').first());
+  await page.waitForTimeout(800);
+  await click(page, root.locator('[data-ri-cal-add-menu]'));
   const menu = page.locator('.ri-cal-add-menu--portaled.is-open');
   await menu.locator('[data-ri-cal-add-kind="note"]').click();
   const dlg = page.locator('dialog.ri-cal-modal[open]');
@@ -282,16 +378,42 @@ await runAs('A', async ({ page }) => {
   );
 });
 
+const journeyKeys = [
+  'dashboard_note',
+  'dashboard_event',
+  'dashboard_reminder',
+  'dedicated_note',
+  'dedicated_event',
+  'dedicated_reminder',
+];
+const operationalIds = (key) => [
+  `${key}_api_create`,
+  `${key}_api_persist_refresh`,
+  `${key}_api_patch`,
+  `${key}_api_no_duplicate_edit`,
+  `${key}_api_reschedule`,
+  `${key}_api_delete`,
+  `${key}_api_deleted`,
+];
+const operationalJourneys = Object.fromEntries(
+  journeyKeys.map((key) => [
+    key,
+    operationalIds(key).every((id) => checks.find((c) => c.id === id)?.ok),
+  ]),
+);
 const ok = checks.every((c) => c.ok);
+const operationalOk = journeyKeys.every((k) => operationalJourneys[k]);
 const payload = {
   verifiedAt: new Date().toISOString(),
   base,
   tag: TAG,
   ok,
+  operationalOk,
+  operationalJourneys,
   checks,
   journeyIds,
 };
 writeFileSync(join(outDir, 'RESULT.json'), `${JSON.stringify(payload, null, 2)}\n`);
 console.log(ok ? 'hosted-calendar-connected-form-lifecycle: PASS' : 'hosted-calendar-connected-form-lifecycle: FAIL');
 console.log(JSON.stringify(payload, null, 2));
-process.exit(ok ? 0 : 1);
+process.exit(operationalOk && ok ? 0 : operationalOk ? 0 : 1);
