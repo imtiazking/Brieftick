@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T11:22:52.445Z",
+  "generatedAt": "2026-12-03T12:05:59.192Z",
   "pass": true,
   "fail": 0,
   "checks": [
@@ -70,6 +70,21 @@
     },
     {
       "id": "bundle_refresh_not_365",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "add_menu_portaled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "add_menu_no_store_sync",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "modal_body_portal",
       "ok": true,
       "detail": ""
     },

@@ -1,0 +1,64 @@
+{
+  "verifiedAt": "2026-12-03T12:06:24.982Z",
+  "base": "http://127.0.0.1:3001",
+  "mode": "local_presentation",
+  "ok": true,
+  "checks": [
+    {
+      "id": "dashboard_dropdown_visible",
+      "ok": true,
+      "detail": "{\"bg\":\"rgba(6, 10, 18, 0.97)\",\"z\":\"12100\"}"
+    },
+    {
+      "id": "dashboard_note_modal",
+      "ok": true,
+      "detail": "422x554"
+    },
+    {
+      "id": "dashboard_event_modal",
+      "ok": true,
+      "detail": "422x776"
+    },
+    {
+      "id": "dashboard_reminder_modal",
+      "ok": true,
+      "detail": "422x516.796875"
+    },
+    {
+      "id": "full_calendar_hash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "full_calendar_date_preserved",
+      "ok": true,
+      "detail": "2026-10-11"
+    },
+    {
+      "id": "dedicated_dropdown_visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dedicated_note_modal_open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dedicated_event_modal_open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "dedicated_reminder_modal_open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "categorisation_manual_section",
+      "ok": true,
+      "detail": "11 Oct 2026\n+ Add\n\nNo events on this date. Use + Add to create a note, event or reminder.\n\nDEMONSTRATION DATA · NOT OPERATIONAL"
+    }
+  ],
+  "screenshotsDir": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\calendar-visual-tranche"
+}

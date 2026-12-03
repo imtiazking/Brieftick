@@ -115,6 +115,25 @@ export function manualRowToLabEvent(
   };
 }
 
+/** Authorised synthetic calendar harness rows — excluded from operational feed (DB rows preserved). */
+export function isOperationalUatHarnessCalendarRow(row: {
+  title?: string | null;
+  description?: string | null;
+}): boolean {
+  const title = String(row.title ?? '').trim();
+  const description = String(row.description ?? '').trim();
+  if (/^\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT)/i.test(title)) return true;
+  if (/\[(CAL-UAT|CAL-SYNC|CAL-REM-UAT)/i.test(description)) return true;
+  if (/\bUAT harness\b/i.test(description)) return true;
+  if (/\bauthorised UAT acceptance\b/i.test(description)) return true;
+  return false;
+}
+
+/** @deprecated use isOperationalUatHarnessCalendarRow */
+export function isOperationalUatHarnessCalendarTitle(title: string | null | undefined): boolean {
+  return isOperationalUatHarnessCalendarRow({ title });
+}
+
 export function mergeDerivedAndManualEvents(
   derived: LabCalendarEvent[],
   manual: LabCalendarEvent[],

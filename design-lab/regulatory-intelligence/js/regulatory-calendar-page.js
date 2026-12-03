@@ -48,6 +48,7 @@ import {
   cellIndicatorHtml,
   calendarFilterIdForEvent,
 } from './calendar-intelligence-shared.js';
+import { consumeCalendarDashHandoff, peekCalendarDashHandoff } from './calendar-nav-shared.js';
 
 const CATEGORY_FILTERS = CALENDAR_CATEGORY_FILTERS;
 
@@ -1177,8 +1178,10 @@ export function renderRegulatoryCalendarPage(state = getState(), { banners = '' 
   const connected = isConnectedBackendActive(state);
   const demo = !connected;
   const todayIso = connected ? operationalTodayIso() : demoTodayIso();
-  const initialYm = ymFromIso(todayIso);
-  const initialSelected = readPersistedSelected(todayIso);
+  const handoff = peekCalendarDashHandoff();
+  const initialYm = handoff?.ym || ymFromIso(todayIso);
+  const initialSelected = handoff?.selected || readPersistedSelected(todayIso);
+  const initialCategory = handoff?.category || 'ALL';
   const defaultJurisdiction = JURISDICTION_ALL;
   const eventsForRange = demo ? normalizeDemoEvents(state) : [];
   const { month, year } = monthYearSelects();
@@ -1199,7 +1202,7 @@ export function renderRegulatoryCalendarPage(state = getState(), { banners = '' 
     data-ri-reg-view="month"
     data-ri-reg-reg=""
     data-ri-reg-jurisdiction="${esc(defaultJurisdiction)}"
-    data-ri-reg-cat="ALL"
+    data-ri-reg-cat="${esc(initialCategory)}"
     data-ri-reg-window="${DEFAULT_WINDOW}">
     ${banners}
     <header class="ri-reg-calendar-page__head">
@@ -1261,6 +1264,10 @@ export function hydrateRegulatoryCalendarPage(doc = document) {
     const state = getState();
     const ui = readUiState(root);
     const firstBind = root.dataset.riRegCalBound !== '1';
+    if (firstBind) {
+      const handoff = consumeCalendarDashHandoff();
+      if (handoff) writeUiState(root, handoff);
+    }
     if (ui.demo) {
       reloadDemoCalendar(root);
     }

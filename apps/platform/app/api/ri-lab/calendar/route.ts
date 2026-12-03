@@ -6,7 +6,11 @@ import {
   parseCalendarWindow,
   resolveCalendarApiRange,
 } from '@/lib/ri/lab-api/lab-calendar';
-import { expandManualEventsToLabCalendar, mergeDerivedAndManualEvents } from '@/lib/ri/lab-api/lab-calendar-manual';
+import {
+  expandManualEventsToLabCalendar,
+  isOperationalUatHarnessCalendarRow,
+  mergeDerivedAndManualEvents,
+} from '@/lib/ri/lab-api/lab-calendar-manual';
 import { emptyLabScopeMeta, mergeExcluded, parseLabDataScope } from '@/lib/ri/lab-api/lab-data-scope';
 import { listImpactAssessments } from '@/lib/ri/services/impact';
 import { listObligations } from '@/lib/ri/services/obligations';
@@ -60,12 +64,16 @@ export async function GET(request: Request) {
     let manualCount = 0;
     try {
       const manualRange = { from: range.from, to: range.to };
-      const manualRows = await listTenantCalendarEvents(
+      const manualRowsAll = await listTenantCalendarEvents(
         ctx.supabase,
         ctx.organisationId,
         manualRange,
         ctx.userId,
       );
+      const manualRows =
+        scope === 'operational'
+          ? manualRowsAll.filter((row) => !isOperationalUatHarnessCalendarRow(row))
+          : manualRowsAll;
       manualCount = manualRows.length;
       const manualEvents = expandManualEventsToLabCalendar(manualRows, manualRange);
       manualMerged = mergeDerivedAndManualEvents(calendar.events, manualEvents);
@@ -77,7 +85,15 @@ export async function GET(request: Request) {
     const scopeMeta = emptyLabScopeMeta(scope);
     if (scope === 'operational') {
       mergeExcluded(scopeMeta, 'calendarUatAuthorised', calendar.provenance.uatAuthorised);
-      manualMerged = manualMerged.filter((e) => e.dataProvenance !== 'uat_authorised');
+      manualMerged = manualMerged.filter((e) => {
+        if (e.dataProvenance === 'uat_authorised') return false;
+        if (
+          e.eventSource === 'manual' &&
+          isOperationalUatHarnessCalendarRow({ title: e.title, description: e.description })
+        )
+          return false;
+        return true;
+      });
     }
     return NextResponse.json({
       ok: true,

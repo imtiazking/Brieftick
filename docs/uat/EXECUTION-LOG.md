@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Regulatory Calendar visual tranche (local, no deploy)
+
+| Item | Outcome |
+|---|---|
+| Scope | Portaled **+ Add** menu, body-level modals, Add Event fix, Full calendar handoff/navigation, categorisation + UAT harness API filter |
+| Root causes | Portaled menu containment check; nested event dialog; Concept 1 repaints dropping widget listeners; `groupDayEvents` manual → developments |
+| Tests | `concept1-calendar-hydration-bootstrap-regression.mjs` **PASS**; `calendar-add-modal-visual-local.mjs` **PASS** (port 3001 presentation) |
+| P0 | No hydrate-time refresh/subscribe reintroduced; bundle sync `hash=5e8d4f4232d2` |
+| Evidence | `docs/uat/evidence/ri-cal-staging-release-2026-12-03/CALENDAR-VISUAL-TRANCHE-REPORT.md` + `calendar-visual-tranche/*.png` |
+| Deploy | **None** — pending manual acceptance |
+
 ## 2026-12-03 — P0 candidate availability (`34f9634` bootstrap storm)
 
 | Item | Outcome |

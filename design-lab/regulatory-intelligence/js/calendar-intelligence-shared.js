@@ -173,7 +173,19 @@ export function groupDayEvents(events) {
   for (const raw of events || []) {
     const e = enrichCalendarEvent(raw);
     const fid = e.filterId;
-    if (fid === 'note' || fid === 'reminder' || e.entryKind === 'note' || e.entryKind === 'reminder') {
+    const kind = String(e.kind || '').toLowerCase();
+    if (
+      fid === 'note' ||
+      fid === 'reminder' ||
+      fid === 'manual' ||
+      e.eventSource === 'manual' ||
+      e.entryKind === 'note' ||
+      e.entryKind === 'reminder' ||
+      e.entryKind === 'event' ||
+      kind === 'manual' ||
+      kind === 'note' ||
+      kind === 'reminder'
+    ) {
       groups.notes.push(e);
     } else if (
       ['deadline', 'effective', 'internal', 'consultation'].includes(fid) ||

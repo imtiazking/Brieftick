@@ -14,6 +14,7 @@ import {
 } from '../calendar-intelligence-shared.js';
 import { requestConcept1MasonryRelayout } from './concept1-masonry.js';
 import { onCalendarAddMenuKindClick, onCalendarAddMenuTriggerClick } from '../calendar-add-menu-delegation.js';
+import { navigateToFullCalendarFromDashboard } from '../calendar-nav-shared.js';
 import {
   getConnectedDashboardCalendar,
   refreshConnectedDashboardCalendar,
@@ -159,7 +160,7 @@ export function renderConcept1MonthCalendar(m) {
       <button type="button" class="ri-ds-btn ri-ds-btn--secondary ri-dash-c1-cal__today" data-c1-cal-today>Today</button>
       <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-c1-cal-year-prev aria-label="Previous year">«</button>
       <button type="button" class="ri-ds-btn ri-ds-btn--secondary" data-c1-cal-year-next aria-label="Next year">»</button>
-      <a class="ri-ds-link ri-dash-c1-cal__open" href="#/calendar">Full calendar</a>
+      <a class="ri-ds-link ri-dash-c1-cal__open" href="#/calendar" data-ri-cal-full-nav>Full calendar</a>
     </div>
     ${renderFilterChips('ALL')}
     ${renderCalendarGrid(ym, events, { todayIso, selectedIso })}
@@ -300,14 +301,17 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       root.addEventListener(
         'click',
         (ev) => {
+          const clickTarget =
+            ev.target instanceof Element ? ev.target : ev.target?.parentElement instanceof Element ? ev.target.parentElement : null;
+          if (!clickTarget) return;
           if (onCalendarAddMenuKindClick(ev, root)) return;
-          const addMenuBtn = ev.target.closest('[data-ri-cal-add-menu]');
+          const addMenuBtn = clickTarget.closest('[data-ri-cal-add-menu]');
           if (addMenuBtn && root.contains(addMenuBtn)) {
             onCalendarAddMenuTriggerClick(addMenuBtn);
             ev.stopPropagation();
             return;
           }
-          const dayBtn = ev.target.closest('[data-c1-cal-day]');
+          const dayBtn = clickTarget.closest('[data-c1-cal-day]');
           if (dayBtn && root.contains(dayBtn)) {
             const iso = dayBtn.getAttribute('data-c1-cal-day');
             if (iso) {
@@ -315,7 +319,7 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
               return;
             }
           }
-          const chip = ev.target.closest('[data-c1-cal-filter]');
+          const chip = clickTarget.closest('[data-c1-cal-filter]');
           if (chip && root.contains(chip)) {
             ev.preventDefault();
             ev.stopPropagation();
@@ -329,30 +333,36 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
             repaintCalendarRoot(root, events);
             return;
           }
-          if (ev.target.closest('[data-c1-cal-prev]')) {
+          if (clickTarget.closest('[data-c1-cal-prev]')) {
             root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, -1);
             repaintCalendarRoot(root, events);
             return;
           }
-          if (ev.target.closest('[data-c1-cal-next]')) {
+          if (clickTarget.closest('[data-c1-cal-next]')) {
             root.dataset.c1CalYm = shiftYm(root.dataset.c1CalYm, 1);
             repaintCalendarRoot(root, events);
             return;
           }
-          if (ev.target.closest('[data-c1-cal-year-prev]')) {
+          if (clickTarget.closest('[data-c1-cal-year-prev]')) {
             root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, -1);
             repaintCalendarRoot(root, events);
             return;
           }
-          if (ev.target.closest('[data-c1-cal-year-next]')) {
+          if (clickTarget.closest('[data-c1-cal-year-next]')) {
             root.dataset.c1CalYm = shiftYear(root.dataset.c1CalYm, 1);
             repaintCalendarRoot(root, events);
             return;
           }
-          if (ev.target.closest('[data-c1-cal-today]')) {
+          if (clickTarget.closest('[data-c1-cal-today]')) {
             const today = root.dataset.c1CalToday;
             root.dataset.c1CalYm = ymFromIso(today);
             setSelected(today);
+            return;
+          }
+          const fullNav = clickTarget.closest('[data-ri-cal-full-nav]');
+          if (fullNav && root.contains(fullNav)) {
+            ev.preventDefault();
+            navigateToFullCalendarFromDashboard(root);
           }
         },
         true,

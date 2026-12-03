@@ -8,6 +8,7 @@ import { tplBtn } from '../design-system/ops-layouts.js';
 import { isConnectedBackendActive } from './connected-mode.js';
 import { registerCalendarAddMenuRoot } from '../calendar-add-menu-delegation.js';
 import { refreshConnectedDashboardCalendar } from './connected-catalogue.js';
+import { calendarModalHead, openBodyCalendarDialog } from './calendar-modal-shell.js';
 
 async function syncConnectedCalendarCache() {
   if (isConnectedBackendActive(getState())) await refreshConnectedDashboardCalendar(getState());
@@ -184,13 +185,18 @@ function buildManualEventDialog({ mode = 'create', event = null, defaultDate = '
   const linkType = esc(event?.linkedRecordType || '');
   const linkId = esc(event?.linkedRecordId || '');
   const linkOpts = LINK_TYPES.map((t) => `<option value="${esc(t)}"${t === (event?.linkedRecordType || '') ? ' selected' : ''}>${esc(t)}</option>`).join('');
-  return `<dialog class="ri-dialog ri-ds-modal" data-ri-cal-manual-dialog aria-labelledby="ri-cal-manual-title">
-    <form method="dialog" class="ri-ds-modal" data-ri-cal-manual-form>
-      <h3 class="ri-ds-modal__title" id="ri-cal-manual-title">${mode === 'edit' ? 'Edit event' : 'Create event'}</h3>
+  const title = mode === 'edit' ? 'Edit event' : 'Add event';
+  return `${calendarModalHead({ title, titleId: 'ri-cal-manual-title' })}
+    <form method="dialog" class="ri-cal-modal__form" data-ri-cal-manual-form aria-labelledby="ri-cal-manual-title">
       <p class="ri-dash-c1-muted">Manual entries are separate from auto-generated regulatory deadlines (Auto badge), which cannot be edited here.</p>
       <label class="ri-ds-field">Title <input required name="title" class="ri-ds-input" maxlength="500" value="${titleVal}" /></label>
-      <label class="ri-ds-field">Date <input required type="date" name="event_date" class="ri-ds-input" value="${dateVal}" /></label>
+      <label class="ri-ds-field">Start date <input required type="date" name="event_date" class="ri-ds-input" value="${dateVal}" /></label>
+      <label class="ri-ds-field">End date <input type="date" name="end_date" class="ri-ds-input" value="${esc(event?.endDate || event?.end_date || '')}" /></label>
+      <label class="ri-ds-field ri-ds-field--checkbox"><input type="checkbox" name="all_day" value="1" checked data-ri-cal-all-day /> All-day event</label>
       <label class="ri-ds-field">Description <textarea name="description" class="ri-ds-input" rows="3" maxlength="4000">${descVal}</textarea></label>
+      <label class="ri-ds-field">Visibility
+        <select name="visibility" class="ri-ds-input"><option value="organisation"${(event?.visibility || 'organisation') === 'organisation' ? ' selected' : ''}>Organisation</option><option value="personal"${event?.visibility === 'personal' ? ' selected' : ''}>Personal</option></select>
+      </label>
       <label class="ri-ds-field">Owner user id <input name="owner_user_id" class="ri-ds-input" placeholder="Defaults to you" value="${ownerVal}" /></label>
       <label class="ri-ds-field">Link to record type
         <select name="linked_record_type" class="ri-ds-input"><option value="">— None —</option>${linkOpts}</select>
@@ -211,12 +217,11 @@ function buildManualEventDialog({ mode = 'create', event = null, defaultDate = '
         </select>
       </label>
       <p class="ri-dash-c1-widget-error__msg" data-ri-cal-manual-error hidden role="alert"></p>
-      <div class="ri-ds-btn-row">
+      <div class="ri-ds-btn-row ri-cal-modal__actions">
         ${tplBtn('Cancel', { variant: 'secondary', attrs: 'type="button" data-ri-cal-manual-cancel' })}
-        ${tplBtn(mode === 'edit' ? 'Save changes' : 'Create event', { variant: 'primary', attrs: 'type="submit"' })}
+        ${tplBtn('Save', { variant: 'primary', attrs: 'type="submit"' })}
       </div>
-    </form>
-  </dialog>`;
+    </form>`;
 }
 
 function parseReminderPreset(raw) {
@@ -236,11 +241,17 @@ function parseRecurrenceFromForm(fd) {
 function readFormPayload(fd) {
   const linkedType = String(fd.get('linked_record_type') || '').trim();
   const linkedId = String(fd.get('linked_record_id') || '').trim();
+  const eventDate = String(fd.get('event_date') || '').trim();
+  const endDateRaw = String(fd.get('end_date') || '').trim();
+  const allDay = fd.get('all_day') === '1' || fd.get('all_day') === 'on';
   return {
     title: String(fd.get('title') || '').trim(),
-    event_date: String(fd.get('event_date') || '').trim(),
+    event_date: eventDate,
+    end_date: endDateRaw || (allDay ? eventDate : null),
     description: String(fd.get('description') || '').trim() || null,
     owner_user_id: String(fd.get('owner_user_id') || '').trim() || null,
+    visibility: String(fd.get('visibility') || 'organisation'),
+    entry_kind: 'event',
     linked_record_type: linkedType || null,
     linked_record_id: linkedId || null,
     recurrence_rule: parseRecurrenceFromForm(fd),
@@ -248,22 +259,32 @@ function readFormPayload(fd) {
   };
 }
 
-export function ensureManualCalendarDialog() {
-  let dlg = document.querySelector('[data-ri-cal-manual-dialog]');
-  if (!dlg) {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = buildManualEventDialog();
-    dlg = wrap.firstElementChild;
-    document.body.appendChild(dlg);
-  }
-  return dlg;
+function bindAllDayToggle(form) {
+  const allDay = form?.querySelector('[data-ri-cal-all-day]');
+  const endInput = form?.querySelector('[name="end_date"]');
+  if (!allDay || !endInput) return;
+  const sync = () => {
+    if (allDay.checked) {
+      endInput.disabled = true;
+      endInput.value = form.querySelector('[name="event_date"]')?.value || '';
+    } else {
+      endInput.disabled = false;
+    }
+  };
+  allDay.addEventListener('change', sync);
+  form.querySelector('[name="event_date"]')?.addEventListener('change', sync);
+  sync();
 }
 
-export function openManualCalendarDialog({ mode, event, defaultDate, onSaved }) {
-  const dlg = ensureManualCalendarDialog();
-  dlg.innerHTML = buildManualEventDialog({ mode, event, defaultDate }).trim();
+export function openManualCalendarDialog({ mode, event, defaultDate, onSaved, opener = null }) {
+  const dlg = openBodyCalendarDialog({
+    dialogAttr: 'data-ri-cal-manual-dialog',
+    innerHtml: buildManualEventDialog({ mode, event, defaultDate }),
+    opener,
+  });
   const form = dlg.querySelector('[data-ri-cal-manual-form]');
   const err = dlg.querySelector('[data-ri-cal-manual-error]');
+  bindAllDayToggle(form);
   dlg.querySelector('[data-ri-cal-manual-cancel]')?.addEventListener('click', () => dlg.close());
   form?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -297,7 +318,6 @@ export function openManualCalendarDialog({ mode, event, defaultDate, onSaved }) 
       err.hidden = false;
     }
   });
-  if (typeof dlg.showModal === 'function') dlg.showModal();
 }
 
 export function renderManualEventActions(event) {
@@ -354,9 +374,8 @@ export function calendarEventMetaLine(e) {
 }
 
 function buildNoteDialog({ defaultDate = '' } = {}) {
-  return `<dialog class="ri-dialog ri-ds-modal" data-ri-cal-note-dialog aria-labelledby="ri-cal-note-title">
-    <form method="dialog" class="ri-ds-modal" data-ri-cal-note-form>
-      <h3 class="ri-ds-modal__title" id="ri-cal-note-title">Add note</h3>
+  return `${calendarModalHead({ title: 'Add note', titleId: 'ri-cal-note-title' })}
+    <form method="dialog" class="ri-cal-modal__form" data-ri-cal-note-form aria-labelledby="ri-cal-note-title">
       <p class="ri-dash-c1-muted">Notes are manual entries — not authoritative regulatory deadlines.</p>
       <label class="ri-ds-field">Title <input required name="title" class="ri-ds-input" maxlength="240" /></label>
       <label class="ri-ds-field">Date <input required type="date" name="event_date" class="ri-ds-input" value="${esc(defaultDate)}" /></label>
@@ -365,18 +384,16 @@ function buildNoteDialog({ defaultDate = '' } = {}) {
         <select name="visibility" class="ri-ds-input"><option value="personal">Personal</option><option value="organisation">Organisation</option></select>
       </label>
       <p class="ri-dash-c1-widget-error__msg" data-ri-cal-note-error hidden role="alert"></p>
-      <div class="ri-ds-btn-row">
+      <div class="ri-ds-btn-row ri-cal-modal__actions">
         ${tplBtn('Cancel', { variant: 'secondary', attrs: 'type="button" data-ri-cal-note-cancel' })}
-        ${tplBtn('Save note', { variant: 'primary', attrs: 'type="submit"' })}
+        ${tplBtn('Save', { variant: 'primary', attrs: 'type="submit"' })}
       </div>
-    </form>
-  </dialog>`;
+    </form>`;
 }
 
 function buildReminderDialog({ defaultDate = '' } = {}) {
-  return `<dialog class="ri-dialog ri-ds-modal" data-ri-cal-reminder-dialog aria-labelledby="ri-cal-reminder-title">
-    <form method="dialog" class="ri-ds-modal" data-ri-cal-reminder-form>
-      <h3 class="ri-ds-modal__title" id="ri-cal-reminder-title">Add reminder</h3>
+  return `${calendarModalHead({ title: 'Add reminder', titleId: 'ri-cal-reminder-title' })}
+    <form method="dialog" class="ri-cal-modal__form" data-ri-cal-reminder-form aria-labelledby="ri-cal-reminder-title">
       <p class="ri-dash-c1-muted">Uses existing notification presets when tenant APIs are available.</p>
       <label class="ri-ds-field">Title <input required name="title" class="ri-ds-input" maxlength="240" /></label>
       <label class="ri-ds-field">Date <input required type="date" name="event_date" class="ri-ds-input" value="${esc(defaultDate)}" /></label>
@@ -389,20 +406,19 @@ function buildReminderDialog({ defaultDate = '' } = {}) {
         </select>
       </label>
       <p class="ri-dash-c1-widget-error__msg" data-ri-cal-reminder-error hidden role="alert"></p>
-      <div class="ri-ds-btn-row">
+      <div class="ri-ds-btn-row ri-cal-modal__actions">
         ${tplBtn('Cancel', { variant: 'secondary', attrs: 'type="button" data-ri-cal-reminder-cancel' })}
-        ${tplBtn('Save reminder', { variant: 'primary', attrs: 'type="submit"' })}
+        ${tplBtn('Save', { variant: 'primary', attrs: 'type="submit"' })}
       </div>
-    </form>
-  </dialog>`;
+    </form>`;
 }
 
-export function openNoteDialog({ defaultDate, onSaved }) {
-  document.querySelector('[data-ri-cal-note-dialog]')?.remove();
-  const w = document.createElement('div');
-  w.innerHTML = buildNoteDialog({ defaultDate });
-  const dlg = w.firstElementChild;
-  document.body.appendChild(dlg);
+export function openNoteDialog({ defaultDate, onSaved, opener = null }) {
+  const dlg = openBodyCalendarDialog({
+    dialogAttr: 'data-ri-cal-note-dialog',
+    innerHtml: buildNoteDialog({ defaultDate }),
+    opener,
+  });
   const form = dlg.querySelector('[data-ri-cal-note-form]');
   const err = dlg.querySelector('[data-ri-cal-note-error]');
   dlg.querySelector('[data-ri-cal-note-cancel]')?.addEventListener('click', () => dlg.close());
@@ -431,15 +447,14 @@ export function openNoteDialog({ defaultDate, onSaved }) {
       err.hidden = false;
     }
   });
-  dlg.showModal?.();
 }
 
-export function openReminderDialog({ defaultDate, onSaved }) {
-  document.querySelector('[data-ri-cal-reminder-dialog]')?.remove();
-  const w = document.createElement('div');
-  w.innerHTML = buildReminderDialog({ defaultDate });
-  const dlg = w.firstElementChild;
-  document.body.appendChild(dlg);
+export function openReminderDialog({ defaultDate, onSaved, opener = null }) {
+  const dlg = openBodyCalendarDialog({
+    dialogAttr: 'data-ri-cal-reminder-dialog',
+    innerHtml: buildReminderDialog({ defaultDate }),
+    opener,
+  });
   const form = dlg.querySelector('[data-ri-cal-reminder-form]');
   const err = dlg.querySelector('[data-ri-cal-reminder-error]');
   dlg.querySelector('[data-ri-cal-reminder-cancel]')?.addEventListener('click', () => dlg.close());
@@ -468,7 +483,6 @@ export function openReminderDialog({ defaultDate, onSaved }) {
       err.hidden = false;
     }
   });
-  dlg.showModal?.();
 }
 
 export function bindCalendarAddMenu(root, opts) {

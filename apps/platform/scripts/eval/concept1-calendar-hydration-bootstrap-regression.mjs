@@ -58,6 +58,19 @@ for (const label of ['labCat', 'bundleCat']) {
   else failMsg(`${tag}_refresh_not_365`, 'window=365 causes bootstrap contention');
 }
 
+const delegation = readFileSync(
+  join(repo, 'design-lab/regulatory-intelligence/js/calendar-add-menu-delegation.js'),
+  'utf8',
+);
+if (delegation.includes('ri-cal-add-menu--portaled')) pass('add_menu_portaled');
+else failMsg('add_menu_portaled');
+if (!delegation.includes('c1CalStoreSync')) pass('add_menu_no_store_sync');
+else failMsg('add_menu_no_store_sync');
+
+const modalShell = readFileSync(join(repo, 'design-lab/regulatory-intelligence/js/platform/calendar-modal-shell.js'), 'utf8');
+if (modalShell.includes('openBodyCalendarDialog')) pass('modal_body_portal');
+else failMsg('modal_body_portal');
+
 if (sources.labCal === sources.bundleCal) pass('cal_lab_bundle_identical');
 else failMsg('cal_lab_bundle_identical', 'run sync-design-lab-bundle.mjs');
 

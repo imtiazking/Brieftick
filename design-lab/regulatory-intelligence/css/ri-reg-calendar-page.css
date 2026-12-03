@@ -784,3 +784,78 @@
   gap: 6px;
   margin-top: 6px;
 }
+
+/* Calendar + Add portaled menu — opaque RI-DS glass (dashboard widget overflow-safe). */
+.ri-cal-add-menu--portaled {
+  position: fixed;
+  display: none;
+  min-width: 168px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(6, 10, 18, 0.97);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 32%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 22px 56px rgba(0, 0, 0, 0.62);
+  color: rgba(241, 243, 245, 0.96);
+  isolation: isolate;
+  z-index: 12100;
+}
+.ri-cal-add-menu--portaled.is-open {
+  display: block;
+}
+.ri-cal-add-menu--portaled .ri-ds-menu__item {
+  color: rgba(241, 243, 245, 0.96);
+}
+.ri-cal-add-menu--portaled .ri-ds-menu__item:hover {
+  background: rgba(245, 196, 81, 0.14);
+  color: var(--c1-gold, #f5c451);
+}
+
+/* Viewport-centred calendar modals — approved dark glass (native dialog + backdrop). */
+html.ri-cal-modal-open {
+  overflow: hidden;
+}
+dialog.ri-cal-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(86vh, 820px);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background-color: rgba(6, 10, 18, 0.97);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 22%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%);
+  backdrop-filter: blur(40px) saturate(165%);
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+  color: var(--c1-text, #f1f3f5);
+}
+dialog.ri-cal-modal::backdrop {
+  background: rgba(8, 15, 24, 0.72);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+dialog.ri-cal-modal .ri-ds-modal__head {
+  padding: 18px 22px 8px;
+}
+dialog.ri-cal-modal .ri-cal-modal__form {
+  padding: 0 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+dialog.ri-cal-modal .ri-cal-modal__actions {
+  margin-top: 6px;
+}
