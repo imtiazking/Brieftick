@@ -2,6 +2,16 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Regulatory Calendar candidate deploy (`5032b16`)
+
+| Item | Outcome |
+|---|---|
+| Commit / push | `5032b16` on `feature/ri-classification-triage` |
+| Deploy | `dpl_CyqB6fLCU78n3iTDKyukTE1xh6pA` → https://candidate-staging.forgeniq.com (**candidate only**) |
+| Official staging | Unchanged (`dpl_42muYo7EF68TiggQYoX7CQFkd72E`) |
+| Hosted UAT | Visual **PASS**; CRUD/sync **PASS**; P0 hydrate regression **PASS** |
+| Evidence | `CALENDAR-CANDIDATE-DEPLOY-ACCEPTANCE-REPORT.md`, `hosted-calendar-visual-tranche/` |
+
 ## 2026-12-03 — Regulatory Calendar visual tranche (local, no deploy)
 
 | Item | Outcome |

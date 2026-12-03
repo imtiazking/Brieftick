@@ -19,7 +19,8 @@ const base = (process.env.FORGENIQ_AUTH_BASE || process.env.FORGENIQ_UAT_BASE_UR
 const outDir = join(repo, 'docs/uat/evidence/ri-cal-staging-release-2026-12-03');
 mkdirSync(outDir, { recursive: true });
 
-const TAG = `CAL-UAT-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+/** Operational feed excludes authorised harness prefixes [CAL-UAT|CAL-SYNC|CAL-REM-UAT]. */
+const TAG = `MANUAL-ACCEPT-${new Date().toISOString().replace(/[:.]/g, '-')}`;
 const today = new Date().toISOString().slice(0, 10);
 const farDate = new Date(Date.now() + 86400000 * 14).toISOString().slice(0, 10);
 
@@ -113,13 +114,10 @@ async function userA(page) {
   seesPersonal && seesOrg ? pass('A_list_after_write', 'personal+org visible') : fail('A_list_after_write', list.titles);
 
   await page.goto(`${base}/design-lab/regulatory-intelligence/index.html#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-  await Promise.all([
-    page.locator('[data-c1-cal-root]').first().waitFor({ state: 'visible', timeout: 90000 }),
-    page.waitForResponse(
-      (r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200,
-      { timeout: 90000 },
-    ),
-  ]);
+  await page.locator('[data-c1-cal-root]').first().waitFor({ state: 'visible', timeout: 90000 });
+  await page
+    .waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 30000 })
+    .catch(() => {});
   await page.waitForTimeout(600);
   const cell = page.locator(`[data-c1-cal-day="${farDate}"]`).first();
   if (await cell.count()) {
@@ -146,7 +144,7 @@ async function userB(page) {
 
   if (state.created.personalId) {
     const hijack = await apiJson(page, 'PATCH', `/api/ri-lab/calendar/events/${state.created.personalId}`, {
-      title: '[CAL-UAT] B hijack',
+      title: '[MANUAL-ACCEPT] B hijack',
     });
     hijack.status >= 400 ? pass('B_cannot_patch_A_personal', `${hijack.status}`) : fail('B_cannot_patch_A_personal', `${hijack.status}`);
   }

@@ -1,8 +1,8 @@
 {
-  "verifiedAt": "2026-12-03T03:11:14.209Z",
+  "verifiedAt": "2026-12-03T13:20:14.767Z",
   "base": "https://candidate-staging.forgeniq.com",
-  "tag": "CAL-UAT-2026-12-03T03-10-12-877Z",
-  "clickPass": true,
+  "tag": "MANUAL-ACCEPT-2026-12-03T13-18-53-140Z",
+  "clickPass": false,
   "checks": [
     {
       "id": "writes_enabled",
@@ -12,12 +12,12 @@
     {
       "id": "A_create_personal",
       "ok": true,
-      "detail": "70308556-15f3-4f7a-a69b-fc2303cb376d"
+      "detail": "9a7ce7f9-4ac5-45e7-a43b-43aa25e774c2"
     },
     {
       "id": "A_create_org",
       "ok": true,
-      "detail": "0d9d7102-d68c-4a49-91b2-32779205b44a"
+      "detail": "c5a91976-695c-4422-8187-6c0e7c77d975"
     },
     {
       "id": "A_patch_org",
@@ -31,8 +31,8 @@
     },
     {
       "id": "A_dashboard_day_detail",
-      "ok": true,
-      "detail": "edited title on dash"
+      "ok": false,
+      "detail": "17 Dec 2026\n+ Add\n\nNo events on this date. Use + Add to create a note, event or reminder."
     },
     {
       "id": "A_persist_after_refresh",
@@ -57,12 +57,12 @@
     {
       "id": "C_list_calendar",
       "ok": true,
-      "detail": "status ok, manual count 4, total 4"
+      "detail": "status ok, manual count 4, total 237"
     },
     {
       "id": "C_regulatory_derived_present",
       "ok": true,
-      "detail": "7 derived (dataScope=all)"
+      "detail": "242 derived (dataScope=all)"
     },
     {
       "id": "reminder_tick_route_protected",
@@ -76,9 +76,9 @@
     },
     {
       "id": "browser_real_click_abc",
-      "ok": true,
-      "detail": "PASS"
+      "ok": false,
+      "detail": "◇ injected env (0) from .env.local\n"
     }
   ],
-  "pass": true
+  "pass": false
 }
