@@ -1,0 +1,45 @@
+{
+  "base": "https://candidate-staging.forgeniq.com",
+  "routes": {
+    "dashboard": {
+      "snap": {
+        "hash": "#/dashboard",
+        "mainLen": 199156,
+        "err": null,
+        "heading": "Notifications"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-route-dashboard-A.png"
+    },
+    "dashboard-c1": {
+      "snap": {
+        "hash": "#/dashboard-concepts/1",
+        "mainLen": 199668,
+        "err": null,
+        "heading": "Notifications"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-route-dashboard-c1-A.png"
+    },
+    "calendar": {
+      "snap": {
+        "hash": "#/calendar",
+        "mainLen": 57114,
+        "err": null,
+        "heading": "Notifications"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-route-calendar-A.png"
+    },
+    "library": {
+      "snap": {
+        "hash": "#/library",
+        "mainLen": 717095,
+        "err": null,
+        "heading": "Notifications"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-route-library-A.png"
+    }
+  },
+  "refreshAfterDashboard": {
+    "mainLen": 717095
+  },
+  "ok": true
+}

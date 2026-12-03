@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-12-03T11:22:00.000Z",
+  "status": "pending_manual_acceptance",
+  "label": "RI calendar P0 recovery — stable candidate baseline",
+  "candidateAlias": "https://candidate-staging.forgeniq.com",
+  "deploymentId": "dpl_AKF37zGMxb2W88XnuSXkPpsF8yeT",
+  "deploymentUrl": "https://forgeniq-platform-staging-9s4n66nj0-imis-projects-8e15dca0.vercel.app",
+  "archiveGitHeadAtDeploy": "84fafbfba90210088c0edb83489e22580d0408e4",
+  "recoveryFixCommit": "329f1d5759bff8ec079a4afe5ed177a09197b06d",
+  "defectiveDeploymentId": "dpl_6aPPpbSHdE55drZqhRQEarChbqwL",
+  "defectiveGitHead": "34f9634",
+  "officialStagingUnchanged": "dpl_42muYo7EF68TiggQYoX7CQFkd72E",
+  "policy": {
+    "noRedeployForBuildIdAlignment": true,
+    "noOfficialStagingPromotion": true,
+    "noDatabaseOrSchedulerChangesInRecovery": true
+  },
+  "evidence": {
+    "rootCause": "P0-ROOT-CAUSE-AND-RECOVERY.md",
+    "p0Probe": "P0-CANDIDATE-PROBE.json",
+    "routeProbe": "P0-ROUTE-PROBE.json",
+    "hydrationRegression": "CONCEPT1-CALENDAR-HYDRATION-BOOTSTRAP-REGRESSION.json"
+  }
+}

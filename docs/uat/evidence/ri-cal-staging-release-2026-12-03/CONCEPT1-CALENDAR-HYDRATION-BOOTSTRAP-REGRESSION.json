@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-03T11:22:52.445Z",
+  "pass": true,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "design-lab_no_c1CalStoreSync",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_no_subscribe_import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_no_hydrate_eager_refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_refresh_on_reload_only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_no_c1CalStoreSync",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_no_subscribe_import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_no_hydrate_eager_refresh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_refresh_on_reload_only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_refresh_skips_while_loading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_refresh_window_90",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "design-lab_refresh_not_365",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_refresh_skips_while_loading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_refresh_window_90",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "bundle_refresh_not_365",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "cal_lab_bundle_identical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "cat_lab_bundle_identical",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

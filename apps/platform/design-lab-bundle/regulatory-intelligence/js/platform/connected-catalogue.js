@@ -1240,8 +1240,9 @@ export function getConnectedDashboardCalendar(state) {
 export async function refreshConnectedDashboardCalendar(state) {
   if (!isConnectedBackendActive(state)) return null;
   const cat = initConnectedCatalogueState(state);
+  if (cat.status === 'loading') return cat.dashboardCalendar;
   const base = apiBase(state).replace(/\/$/, '');
-  const res = await fetch(scopedApiUrl(base, '/calendar?window=365&dataScope=operational'), {
+  const res = await fetch(scopedApiUrl(base, '/calendar?window=90&dataScope=operational'), {
     credentials: 'same-origin',
     headers: { Accept: 'application/json' },
   });

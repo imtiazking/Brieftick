@@ -18,7 +18,7 @@ import {
   getConnectedDashboardCalendar,
   refreshConnectedDashboardCalendar,
 } from '../platform/connected-catalogue.js';
-import { getState, subscribe } from '../store.js';
+import { getState } from '../store.js';
 
 const TOOLTIP_ID = 'ri-dash-c1-cal-tooltip';
 
@@ -276,20 +276,6 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       }
       reloadEventsFromCache();
     };
-
-    if (isConnectedBackendActive(getState())) {
-      void refreshConnectedDashboardCalendar(getState()).then(() => applyEventsToRoot(connectedWidgetEvents()));
-    }
-
-  if (root.dataset.c1CalStoreSync !== '1') {
-    root.dataset.c1CalStoreSync = '1';
-    let debounce = null;
-    subscribe(() => {
-      if (!isConnectedBackendActive(getState())) return;
-      if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(() => reloadEventsFromCache(), 40);
-    });
-  }
 
     bindManualCalendarActions(root, { getEvents: () => events, reload: reloadEvents });
     bindCalendarAddMenu(root, {

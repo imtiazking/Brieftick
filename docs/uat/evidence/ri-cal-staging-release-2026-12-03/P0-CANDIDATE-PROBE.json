@@ -1,0 +1,49 @@
+{
+  "base": "https://candidate-staging.forgeniq.com",
+  "users": {
+    "A": {
+      "snap": {
+        "hash": "#/dashboard-concepts/1",
+        "appLen": 233704,
+        "mainLen": 198994,
+        "kpiCount": 8,
+        "widgetCount": 1,
+        "calRoot": 1,
+        "navVisible": true,
+        "catalogueError": null,
+        "bodyPreview": "FORGENIQ RI · Regulatory Intelligence ▾ CONNECTED (WRITES) Connected catalogue FO Account ASK RI 40 Alerts (40) Platform home Connected catalogue · presentation scenarios not applied PHASE 2 · DESIGN EXPLORATION Concept 1 — Premium Regulatory Command Centre Preview only — operati"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-candidate-A-dashboard.png"
+    },
+    "B": {
+      "snap": {
+        "hash": "#/dashboard-concepts/1",
+        "appLen": 233672,
+        "mainLen": 198996,
+        "kpiCount": 8,
+        "widgetCount": 1,
+        "calRoot": 1,
+        "navVisible": true,
+        "catalogueError": null,
+        "bodyPreview": "FORGENIQ RI · Regulatory Intelligence ▾ CONNECTED (WRITES) Connected catalogue IM Account ASK RI 53 Alerts (53) Platform home Dashboard Ask RI HORIZON SCANNING ▾ Horizon Overview Regulatory Feed Regulatory Calendar Consultation Tracker Watchlists Regulatory Landscape REGULATORY I"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-candidate-B-dashboard.png"
+    },
+    "C": {
+      "snap": {
+        "hash": "#/dashboard-concepts/1",
+        "appLen": 97482,
+        "mainLen": 62615,
+        "kpiCount": 8,
+        "widgetCount": 1,
+        "calRoot": 1,
+        "navVisible": true,
+        "catalogueError": null,
+        "bodyPreview": "FORGENIQ RI · Regulatory Intelligence ▾ CONNECTED (WRITES) Connected catalogue FO Account ASK RI 12 Alerts Platform home Dashboard Ask RI HORIZON SCANNING ▾ Horizon Overview Regulatory Feed Regulatory Calendar Consultation Tracker Watchlists Regulatory Landscape REGULATORY INTELL"
+      },
+      "screenshot": "C:\\Users\\imtia\\AppData\\Local\\forgeniq-ri-classification\\docs\\uat\\evidence\\ri-cal-staging-release-2026-12-03\\p0-candidate-C-dashboard.png"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

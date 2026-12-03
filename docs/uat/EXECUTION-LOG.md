@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — P0 candidate availability (`34f9634` bootstrap storm)
+
+| Item | Outcome |
+|---|---|
+| Root cause | `34f9634` hydrate-time `refreshConnectedDashboardCalendar(window=365)` + per-widget `subscribe()` during catalogue bootstrap → `bootstrap_catalogue_timeout`, connected surfaces blank |
+| Recovery | Alias rollback to `dpl_EBiDxXsHp8nA5L4J1a5oDdzQ2SSj` (verified A/B/C); then fix deployed `dpl_AKF37zGMxb2W88XnuSXkPpsF8yeT` |
+| Fix | Remove eager refresh/subscribe; refresh only on CRUD; skip refresh while `cat.status === 'loading'`; align window to 90 |
+| Preserved | Calendar backend/migration/cron/dashboard design; no migration rollback; no official staging promotion |
+| Commit | `329f1d5` (recovery fix on `feature/ri-classification-triage`; matches `dpl_AKF37` archive) |
+| Evidence | `docs/uat/evidence/ri-cal-staging-release-2026-12-03/CANDIDATE-RECOVERY-BASELINE.json` |
+
 ## 2026-12-03 — Regulatory Calendar final candidate (`34f9634`)
 
 | Item | Outcome |
