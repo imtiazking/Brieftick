@@ -7,6 +7,11 @@ import { calendarEventHref, KIND_LABEL } from './connected-calendar.js';
 import { tplBtn } from '../design-system/ops-layouts.js';
 import { isConnectedBackendActive } from './connected-mode.js';
 import { registerCalendarAddMenuRoot } from '../calendar-add-menu-delegation.js';
+import { refreshConnectedDashboardCalendar } from './connected-catalogue.js';
+
+async function syncConnectedCalendarCache() {
+  if (isConnectedBackendActive(getState())) await refreshConnectedDashboardCalendar(getState());
+}
 
 const DEMO_STORAGE_KEY = 'ri-cal-demo-manual-v1';
 
@@ -284,6 +289,7 @@ export function openManualCalendarDialog({ mode, event, defaultDate, onSaved }) 
       } else {
         await saveDemoManualEvent(mode, event, payload);
       }
+      await syncConnectedCalendarCache();
       dlg.close();
       onSaved?.();
     } catch (e) {
@@ -329,8 +335,10 @@ export function bindManualCalendarActions(root, { getEvents, reload }) {
       const id = delBtn.getAttribute('data-manual-id');
       if (!id || !window.confirm('Delete this manual calendar event?')) return;
       try {
-        if (isConnectedBackendActive(getState())) await deleteManualCalendarEvent(id);
-        else await deleteDemoManualEvent(id);
+        if (isConnectedBackendActive(getState())) {
+          await deleteManualCalendarEvent(id);
+          await syncConnectedCalendarCache();
+        } else await deleteDemoManualEvent(id);
         reload?.();
       } catch (e) {
         window.alert(e?.message || 'Delete failed');
@@ -415,6 +423,7 @@ export function openNoteDialog({ defaultDate, onSaved }) {
       } else {
         await saveDemoManualEvent('create', null, payload);
       }
+      await syncConnectedCalendarCache();
       dlg.close();
       onSaved?.();
     } catch (e) {
@@ -451,6 +460,7 @@ export function openReminderDialog({ defaultDate, onSaved }) {
       } else {
         await saveDemoManualEvent('create', null, payload);
       }
+      await syncConnectedCalendarCache();
       dlg.close();
       onSaved?.();
     } catch (e) {

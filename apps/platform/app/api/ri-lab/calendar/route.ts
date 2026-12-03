@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { requireRiContext } from '@/lib/ri/context';
 import { labApiErrorResponse } from '@/lib/ri/lab-api/errors';
-import { buildLabCalendar, parseCalendarWindow } from '@/lib/ri/lab-api/lab-calendar';
 import {
-  calendarRangeFromWindow,
-  expandManualEventsToLabCalendar,
-  mergeDerivedAndManualEvents,
-} from '@/lib/ri/lab-api/lab-calendar-manual';
+  buildLabCalendar,
+  parseCalendarWindow,
+  resolveCalendarApiRange,
+} from '@/lib/ri/lab-api/lab-calendar';
+import { expandManualEventsToLabCalendar, mergeDerivedAndManualEvents } from '@/lib/ri/lab-api/lab-calendar-manual';
 import { emptyLabScopeMeta, mergeExcluded, parseLabDataScope } from '@/lib/ri/lab-api/lab-data-scope';
 import { listImpactAssessments } from '@/lib/ri/services/impact';
 import { listObligations } from '@/lib/ri/services/obligations';
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const scope = parseLabDataScope(url);
     const window = parseCalendarWindow(url.searchParams.get('window'));
-    const from = new Date().toISOString().slice(0, 10);
+    const range = resolveCalendarApiRange(window);
 
     const [pubsRes, obligations, impacts, actions] = await Promise.all([
       ctx.supabase
@@ -47,21 +47,27 @@ export async function GET(request: Request) {
         impacts: impacts as unknown as Array<Record<string, unknown> & { id: string }>,
         actions: actions as unknown as Array<Record<string, unknown> & { id: string }>,
       },
-      { organisationId: ctx.organisationId, scope, from, window },
+      {
+        organisationId: ctx.organisationId,
+        scope,
+        from: range.from,
+        to: range.to,
+        window,
+      },
     );
 
     let manualMerged = calendar.events;
     let manualCount = 0;
     try {
-      const range = calendarRangeFromWindow(from, window);
+      const manualRange = { from: range.from, to: range.to };
       const manualRows = await listTenantCalendarEvents(
         ctx.supabase,
         ctx.organisationId,
-        range,
+        manualRange,
         ctx.userId,
       );
       manualCount = manualRows.length;
-      const manualEvents = expandManualEventsToLabCalendar(manualRows, range);
+      const manualEvents = expandManualEventsToLabCalendar(manualRows, manualRange);
       manualMerged = mergeDerivedAndManualEvents(calendar.events, manualEvents);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -71,6 +77,7 @@ export async function GET(request: Request) {
     const scopeMeta = emptyLabScopeMeta(scope);
     if (scope === 'operational') {
       mergeExcluded(scopeMeta, 'calendarUatAuthorised', calendar.provenance.uatAuthorised);
+      manualMerged = manualMerged.filter((e) => e.dataProvenance !== 'uat_authorised');
     }
     return NextResponse.json({
       ok: true,

@@ -20,6 +20,7 @@ import {
   normaliseCalendarWindow,
   KIND_LABEL,
 } from './platform/connected-calendar.js';
+import { refreshConnectedDashboardCalendar } from './platform/connected-catalogue.js';
 import { DEMO_TODAY } from './workflow-helpers.js';
 import { PRESENTATION_SCENARIO_EXCLUDED_FROM_ALL } from './seed-data.js';
 import { tplToolbar, tplSegment, tplBtn, tplFilterChips } from './design-system/ops-layouts.js';
@@ -1044,6 +1045,16 @@ async function loadConnectedEvents(root) {
   }
 }
 
+async function reloadManualCalendarSurfaces(root) {
+  const connected = readUiState(root).connected;
+  if (connected) {
+    await refreshConnectedDashboardCalendar(getState());
+    await loadConnectedEvents(root);
+    return;
+  }
+  reloadDemoCalendar(root);
+}
+
 function bindControls(root) {
   calSelectFlyoutOpenCount.set(root, 0);
   root.classList.remove('is-reg-cal-select-open');
@@ -1051,11 +1062,11 @@ function bindControls(root) {
   const ui0 = readUiState(root);
   bindManualCalendarActions(root, {
     getEvents: () => pageStore.get(root)?.events || [],
-    reload: () => (ui0.connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+    reload: () => void reloadManualCalendarSurfaces(root),
   });
   bindCalendarAddMenu(root, {
     getSelectedDate: () => readUiState(root).selected,
-    onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+    onSaved: () => void reloadManualCalendarSurfaces(root),
   });
 
   if (root.dataset.riRegCalBound === '1') return;
@@ -1067,7 +1078,7 @@ function bindControls(root) {
     openManualCalendarDialog({
       mode: 'create',
       defaultDate: ui.selected || pageStore.get(root)?.todayIso || operationalTodayIso(),
-      onSaved: () => (readUiState(root).connected ? loadConnectedEvents(root) : reloadDemoCalendar(root)),
+      onSaved: () => void reloadManualCalendarSurfaces(root),
     });
   });
 

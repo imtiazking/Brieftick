@@ -18,7 +18,7 @@ import {
   getConnectedDashboardCalendar,
   refreshConnectedDashboardCalendar,
 } from '../platform/connected-catalogue.js';
-import { getState } from '../store.js';
+import { getState, subscribe } from '../store.js';
 
 const TOOLTIP_ID = 'ri-dash-c1-cal-tooltip';
 
@@ -250,32 +250,54 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
     }
 
-    const reloadEvents = async () => {
-      if (isConnectedBackendActive(getState())) {
-        await refreshConnectedDashboardCalendar(getState());
-        events = connectedWidgetEvents();
-        writeEmbeddedCalendarPayload(root, events);
-      } else {
-        events = readCalendarEventsFromRoot(root);
-        if (root.dataset.c1CalDemo === '1') {
-          events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
-        }
-      }
+    const applyEventsToRoot = (next) => {
+      events = next;
+      writeEmbeddedCalendarPayload(root, events);
       repaintCalendarRoot(root, events);
     };
 
+    const reloadEventsFromCache = () => {
+      if (isConnectedBackendActive(getState())) {
+        applyEventsToRoot(connectedWidgetEvents());
+        return;
+      }
+      let next = readCalendarEventsFromRoot(root);
+      if (root.dataset.c1CalDemo === '1') {
+        next = [...next, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+      }
+      applyEventsToRoot(next);
+    };
+
+    const reloadEvents = async () => {
+      if (isConnectedBackendActive(getState())) {
+        await refreshConnectedDashboardCalendar(getState());
+        applyEventsToRoot(connectedWidgetEvents());
+        return;
+      }
+      reloadEventsFromCache();
+    };
+
     if (isConnectedBackendActive(getState())) {
-      void refreshConnectedDashboardCalendar(getState()).then(() => {
-        events = connectedWidgetEvents();
-        writeEmbeddedCalendarPayload(root, events);
-        repaintCalendarRoot(root, events);
-      });
+      void refreshConnectedDashboardCalendar(getState()).then(() => applyEventsToRoot(connectedWidgetEvents()));
     }
+
+  if (root.dataset.c1CalStoreSync !== '1') {
+    root.dataset.c1CalStoreSync = '1';
+    let debounce = null;
+    subscribe(() => {
+      if (!isConnectedBackendActive(getState())) return;
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(() => reloadEventsFromCache(), 40);
+    });
+  }
 
     bindManualCalendarActions(root, { getEvents: () => events, reload: reloadEvents });
     bindCalendarAddMenu(root, {
       getSelectedDate: () => root.dataset.c1CalSelected,
       onSaved: reloadEvents,
+    });
+    root.addEventListener('ri-cal-manual-saved', () => {
+      void reloadEvents();
     });
 
     if (root.dataset.c1CalBound === '1') return;

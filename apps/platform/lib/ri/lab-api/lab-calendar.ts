@@ -14,6 +14,26 @@ import { actionLabProvenanceInputFromRow, partitionActionsForLabScope } from '@/
 
 export const CALENDAR_WINDOWS = [30, 90, 180, 365] as const;
 export const DEFAULT_CALENDAR_WINDOW = 90;
+/** Calendar-only: include recent past deadlines without changing dashboard register scope. */
+export const CALENDAR_OPERATIONAL_LOOKBACK_DAYS = 90;
+
+function addDaysIso(iso: string, days: number): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00.000Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Forward window ends at anchor+window; optional lookback extends start (API route only). */
+export function resolveCalendarApiRange(
+  window: number,
+  opts: { anchor?: string; lookbackDays?: number } = {},
+): { anchor: string; from: string; to: string; window: number; lookbackDays: number } {
+  const anchor = opts.anchor ?? new Date().toISOString().slice(0, 10);
+  const lookbackDays = opts.lookbackDays ?? CALENDAR_OPERATIONAL_LOOKBACK_DAYS;
+  const from = lookbackDays > 0 ? addDaysIso(anchor, -lookbackDays) : anchor;
+  const to = forwardWindowEnd(anchor, window);
+  return { anchor, from, to, window, lookbackDays };
+}
 
 export type LabCalendarEvent = {
   id: string;
@@ -78,10 +98,10 @@ function str(v: unknown): string | null {
  */
 export function buildLabCalendar(
   input: LabCalendarInput,
-  opts: { organisationId: string; scope: LabDataScope; from: string; window: number },
+  opts: { organisationId: string; scope: LabDataScope; from: string; window: number; to?: string },
 ): LabCalendarResult {
   const { organisationId, scope, from, window } = opts;
-  const to = forwardWindowEnd(from, window);
+  const to = opts.to ?? forwardWindowEnd(from, window);
 
   const obligationPartition = partitionObligationsForLabScope(input.obligations, scope, (r) =>
     obligationLabProvenanceInputFromRow(r as Parameters<typeof obligationLabProvenanceInputFromRow>[0]),
