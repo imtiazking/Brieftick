@@ -18,8 +18,11 @@ const base = (process.env.FORGENIQ_AUTH_BASE || process.env.FORGENIQ_UAT_BASE_UR
   /\/$/,
   '',
 );
-const TAG = `CAL-LIFE-${Date.now()}`;
-const lab = `${base}/design-lab/regulatory-intelligence/index.html?v=${TAG}`;
+/** Visible in operational feeds — not matched by isOperationalUatHarnessCalendarRow. */
+const ACCEPT_TAG = `CAL-ACCEPT-${Date.now()}`;
+/** Harness rows — excluded from operational presentation (provenance verified separately). */
+const LIFE_TAG = `CAL-LIFE-${Date.now()}`;
+const lab = `${base}/design-lab/regulatory-intelligence/index.html?v=${ACCEPT_TAG}`;
 const outDir = join(repo, 'docs/uat/evidence/ri-cal-staging-release-2026-12-03/calendar-connected-form-lifecycle');
 mkdirSync(outDir, { recursive: true });
 
@@ -168,7 +171,13 @@ async function cleanupTagRecords(page) {
     const title = String(e.title || '');
     const id = e.manualEventId;
     if (!id) continue;
-    if (title.includes(TAG) || createdManualIds.has(id)) {
+    if (
+      title.includes(ACCEPT_TAG) ||
+      title.includes(LIFE_TAG) ||
+      title.includes(`[${LIFE_TAG}]`) ||
+      title.includes(`[${ACCEPT_TAG}]`) ||
+      createdManualIds.has(id)
+    ) {
       await apiJson(page, 'DELETE', `/api/ri-lab/calendar/events/${id}`);
     }
   }
@@ -207,8 +216,8 @@ async function fillAndSave(page, dlg, fields, { expectFail = false } = {}) {
 }
 
 async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
-  const title = `[${TAG}] ${key} create`;
-  const edited = `[${TAG}] ${key} edited`;
+  const title = `[${ACCEPT_TAG}] ${key} create`;
+  const edited = `[${ACCEPT_TAG}] ${key} edited`;
   journeyIds.push({ key, title, edited });
 
   const todayIso = operationalTodayIso();
@@ -221,6 +230,10 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
 
   const todaySel = surface === 'dedicated' ? '[data-ri-reg-cal-today]' : '[data-c1-cal-today]';
   if (await root.locator(todaySel).count()) await click(page, root.locator(todaySel));
+  if (surface === 'dedicated') {
+    await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(400);
+  }
   await page.waitForTimeout(600);
 
   let iso = todayIso;
@@ -238,7 +251,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const fields = {
     [`${formSel} [name="title"]`]: title,
     [`${formSel} [name="event_date"]`]: iso,
-    [`${formSel} [name="description"]`]: `Connected lifecycle ${key}`,
+    [`${formSel} [name="description"]`]: `Authorised acceptance run ${ACCEPT_TAG} ${key}`,
   };
   if (kind === 'note' && (await dlg.locator(`${formSel} [name="visibility"]`).count())) {
     await dlg.locator(`${formSel} [name="visibility"]`).selectOption('organisation');
@@ -260,8 +273,17 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
     await page.goto(`${lab}#/calendar`, { waitUntil: 'domcontentloaded', timeout: 120000 });
     const regRoot = page.locator('[data-ri-reg-calendar]').first();
     await regRoot.waitFor({ state: 'visible', timeout: 90000 });
-    await ensureDaySelected(page, regRoot, 'dedicated', iso);
-    const regDetail = await regRoot.locator('[data-c1-cal-detail]').first().innerText();
+    await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 45000 }).catch(() => {});
+    const regToday = regRoot.locator('[data-ri-reg-cal-today]');
+    if (await regToday.count()) await click(page, regToday);
+    let regDetail = '';
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await ensureDaySelected(page, regRoot, 'dedicated', iso);
+      await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 12000 }).catch(() => {});
+      regDetail = await regRoot.locator('[data-c1-cal-detail]').first().innerText();
+      if (regDetail.includes(title)) break;
+      await page.waitForTimeout(700);
+    }
     regDetail.includes(title)
       ? pass(`${key}_dedicated_surface_sync`, 'ok')
       : fail(`${key}_dedicated_surface_sync`, regDetail.slice(0, 120));
@@ -283,13 +305,13 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   if (row.manualEventId !== manualId) fail(`${key}_api_id_match`, `${row.manualEventId} vs ${manualId}`);
   else pass(`${key}_api_id_match`, manualId);
   const desc = String(row.description || '');
-  if (kind === 'reminder' ? desc.includes('Reminder at') : desc.includes('Connected lifecycle')) {
+  if (kind === 'reminder' ? desc.includes('Reminder at') : desc.includes('Authorised acceptance run')) {
     pass(`${key}_field_description`, kind === 'reminder' ? desc.slice(0, 40) : 'ok');
   } else fail(`${key}_field_description`, desc);
 
   const detailIn = (r) => r.locator('[data-c1-cal-detail]').first();
   let detail = '';
-  for (let attempt = 0; attempt < 6; attempt += 1) {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
     await page.waitForResponse((r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200, { timeout: 12000 }).catch(() => {});
     await ensureDaySelected(page, root, surface, iso);
     detail = await detailIn(root).innerText();
@@ -327,7 +349,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
   const iso2 = tomorrow.toISOString().slice(0, 10);
   await editDlg.locator('[name="title"]').fill(edited);
   if (await editDlg.locator('[name="description"]').count()) {
-    await editDlg.locator('[name="description"]').fill(`Connected lifecycle ${key} — edited description`);
+    await editDlg.locator('[name="description"]').fill(`Authorised acceptance run ${ACCEPT_TAG} ${key} edited`);
   }
   if (await editDlg.locator('[name="event_time"]').count()) {
     await editDlg.locator('[name="event_time"]').fill('10:15');
@@ -397,7 +419,7 @@ async function runJourney(page, { surface, rootSel, kind, pageHash, key }) {
 
 await runAs('A', async ({ page }) => {
   const writeProbe = await apiJson(page, 'POST', '/api/ri-lab/calendar/events', {
-    title: `[${TAG}] probe`,
+    title: `[${ACCEPT_TAG}] probe`,
     event_date: new Date().toISOString().slice(0, 10),
     entry_kind: 'event',
     visibility: 'organisation',
@@ -412,10 +434,10 @@ await runAs('A', async ({ page }) => {
   }
 
   const rapidIso = operationalTodayIso();
-  const rapidClickTitle = `[${TAG}] rapid_click_note`;
-  const rapidEnterTitle = `[${TAG}] rapid_enter_note`;
-  const slowTitle = `[${TAG}] slow_api_note`;
-  const userTitle = `test2 ${TAG} user probe`;
+  const rapidClickTitle = `[${LIFE_TAG}] rapid_click_note`;
+  const rapidEnterTitle = `[${LIFE_TAG}] rapid_enter_note`;
+  const slowTitle = `[${LIFE_TAG}] slow_api_note`;
+  const userTitle = `test2 ${ACCEPT_TAG} user probe`;
 
   const userCreate = await apiJson(page, 'POST', '/api/ri-lab/calendar/events', {
     title: userTitle,
@@ -451,7 +473,7 @@ await runAs('A', async ({ page }) => {
     const rapidDlg = await openAddKind(page, rapidRoot, 'note');
     await rapidDlg.locator('[data-ri-cal-note-form] [name="title"]').fill(title);
     await rapidDlg.locator('[data-ri-cal-note-form] [name="event_date"]').fill(rapidIso);
-    await rapidDlg.locator('[data-ri-cal-note-form] [name="description"]').fill(`Connected lifecycle ${TAG}`);
+    await rapidDlg.locator('[data-ri-cal-note-form] [name="description"]').fill(`UAT harness rapid guard ${LIFE_TAG}`);
     const submit = rapidDlg.locator('form button[type="submit"]').first();
     const posts = await countDbPostsDuringSave(page, rapidDlg, async () => {
       if (useEnter) {
@@ -477,6 +499,8 @@ await runAs('A', async ({ page }) => {
   const clickDb = await allScopeManualByTitle(page, rapidClickTitle);
   clickDb.length === 1 ? pass('rapid_save_single_db_row', clickDb[0].manualEventId) : fail('rapid_save_single_db_row', `count=${clickDb.length}`);
   if (clickDb[0]?.manualEventId) createdManualIds.add(clickDb[0].manualEventId);
+  const clickOp = findByTitle(await operationalManualEvents(page), rapidClickTitle);
+  clickOp.length === 0 ? pass('rapid_harness_hidden_operational', 'click row') : fail('rapid_harness_hidden_operational', `count=${clickOp.length}`);
 
   const enterPosts = await rapidSaveNoteUi(rapidEnterTitle, { useEnter: true });
   enterPosts.length === 1
@@ -557,9 +581,10 @@ await runAs('A', async ({ page }) => {
   );
 
   await cleanupTagRecords(page);
-  const remaining = (await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all')).json?.events?.filter((e) =>
-    String(e.title || '').includes(TAG),
-  );
+  const remaining = (await apiJson(page, 'GET', '/api/ri-lab/calendar?window=365&dataScope=all')).json?.events?.filter((e) => {
+    const t = String(e.title || '');
+    return t.includes(ACCEPT_TAG) || t.includes(LIFE_TAG);
+  });
   remaining?.length === 0
     ? pass('acceptance_self_cleanup', 'no TAG rows in all scope')
     : fail('acceptance_self_cleanup', `left=${remaining?.length}`);
@@ -593,7 +618,8 @@ const operationalOk = journeyKeys.every((k) => operationalJourneys[k]);
 const payload = {
   verifiedAt: new Date().toISOString(),
   base,
-  tag: TAG,
+  acceptTag: ACCEPT_TAG,
+  lifeTag: LIFE_TAG,
   ok,
   operationalOk,
   operationalJourneys,
