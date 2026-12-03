@@ -2,6 +2,17 @@
 
 Decisions, reasons and outcomes taken under `.cursor/rules/forgeniq-autonomous-execution.mdc`. Newest first.
 
+## 2026-12-03 — Regulatory Calendar operational release (candidate staging)
+
+| Item | Outcome |
+|---|---|
+| Migration | `20261202160000_ri_manual_calendar_events` applied on `forgeniq-ri-staging` (`lhgzdicffkhaaykzthep`) only; RLS verified |
+| Commits | `dd0d962` (release), `8591f0b` (build type fix) + follow-up dashboard calendar refresh (local) |
+| Deploy | **CANDIDATE_ONLY** `dpl_EBiDxXsHp8nA5L4J1a5oDdzQ2SSj` → https://candidate-staging.forgeniq.com; official `staging-app` not moved |
+| Scheduler | `ri-calendar/reminder-tick` cron `0 7 * * *`; route 401 without bearer |
+| Hosted UAT | `hosted-calendar-operational-acceptance` + real-click A/B/C **PASS**; evidence `docs/uat/evidence/ri-cal-staging-release-2026-12-03/` |
+| Limitation | Reminder delivery not ticked locally (CRON_SECRET not pullable); manual confirm at cron or authorised POST |
+
 ## 2026-12-03 — RI calendar consolidated tranche complete (local gates; deploy blocked)
 
 | Item | Outcome |

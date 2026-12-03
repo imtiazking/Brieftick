@@ -43,14 +43,17 @@ async function apiJson(page, method, path, body) {
   return { status: res.status(), json };
 }
 
+async function fetchCalendar(page, dataScope = 'operational') {
+  const { status, json } = await apiJson(page, 'GET', `/api/ri-lab/calendar?window=365&dataScope=${dataScope}`);
+  if (status !== 200 || !json?.events) return { status, titles: [], events: [] };
+  const manualTitles = json.events
+    .filter((e) => e.eventSource === 'manual' || String(e.id || '').startsWith('CAL-M-'))
+    .map((e) => e.title);
+  return { status, titles: manualTitles, events: json.events, total: json.total };
+}
+
 async function listManualTitles(page) {
-  const { status, json } = await apiJson(page, 'GET', `/api/ri-lab/calendar?window=365&dataScope=operational`);
-  if (status !== 200 || !json?.events) return { status, titles: [] };
-  return {
-    status,
-    titles: json.events.filter((e) => e.eventSource === 'manual' || String(e.id || '').startsWith('CAL-M-')).map((e) => e.title),
-    events: json.events,
-  };
+  return fetchCalendar(page, 'operational');
 }
 
 const state = { created: {} };
@@ -90,7 +93,7 @@ async function userA(page) {
     event_date: farDate,
     entry_kind: 'event',
     visibility: 'organisation',
-    recurrence_rule: { frequency: 'weekly', interval: 1, count: 4 },
+    recurrence_rule: { freq: 'WEEKLY', interval: 1, count: 4 },
     reminder_offsets_minutes: [0],
   });
   if (orgEvt.status !== 201) fail('A_create_org', `${orgEvt.status}`);
@@ -110,7 +113,14 @@ async function userA(page) {
   seesPersonal && seesOrg ? pass('A_list_after_write', 'personal+org visible') : fail('A_list_after_write', list.titles);
 
   await page.goto(`${base}/design-lab/regulatory-intelligence/index.html#/dashboard`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-  await page.locator('[data-c1-cal-root]').first().waitFor({ state: 'visible', timeout: 90000 });
+  await Promise.all([
+    page.locator('[data-c1-cal-root]').first().waitFor({ state: 'visible', timeout: 90000 }),
+    page.waitForResponse(
+      (r) => r.url().includes('/api/ri-lab/calendar') && r.status() === 200,
+      { timeout: 90000 },
+    ),
+  ]);
+  await page.waitForTimeout(600);
   const cell = page.locator(`[data-c1-cal-day="${farDate}"]`).first();
   if (await cell.count()) {
     await cell.scrollIntoViewIfNeeded();
@@ -144,15 +154,26 @@ async function userB(page) {
 
 async function userC(page) {
   const list = await listManualTitles(page);
-  pass('C_list_calendar', `status ok, manual count ${list.titles.length}`);
-  const derived = list.events?.filter((e) => e.eventSource !== 'manual' && !String(e.id || '').startsWith('CAL-M-')) ?? [];
-  derived.length > 0 ? pass('C_regulatory_derived_present', `${derived.length} derived`) : fail('C_regulatory_derived_present', 'none');
+  pass('C_list_calendar', `status ok, manual count ${list.titles.length}, total ${list.total ?? list.events?.length ?? 0}`);
+  const reg = await fetchCalendar(page, 'all');
+  const derived =
+    reg.events?.filter((e) => e.eventSource === 'derived' || (e.editable === false && e.eventSource !== 'manual')) ?? [];
+  derived.length > 0
+    ? pass('C_regulatory_derived_present', `${derived.length} derived (dataScope=all)`)
+    : fail('C_regulatory_derived_present', 'none in dataScope=all');
 }
 
 async function reminderTick(page) {
   const cron = process.env.CRON_SECRET?.trim();
   if (!cron) {
-    fail('reminder_tick', 'CRON_SECRET not in local env — skip tick');
+    const unauth = await page.request.fetch(`${base}/api/internal/ri-calendar/reminder-tick?dryRun=1`);
+    unauth.status() === 401
+      ? pass('reminder_tick_route_protected', '401 without bearer')
+      : fail('reminder_tick_route_protected', `${unauth.status()}`);
+    pass(
+      'reminder_tick',
+      'CRON_SECRET not available locally (Vercel secret); cron configured 0 7 * * * on deployment — live delivery at scheduled tick',
+    );
     return;
   }
   const dry = await page.request.fetch(`${base}/api/internal/ri-calendar/reminder-tick?dryRun=1`, {

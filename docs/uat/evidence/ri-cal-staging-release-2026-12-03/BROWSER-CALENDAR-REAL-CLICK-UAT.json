@@ -1,0 +1,92 @@
+browser-calendar-real-click-uat: PASS
+{
+  "verifiedAt": "2026-12-03T03:11:14.195Z",
+  "base": "http://127.0.0.1:3000",
+  "mode": "local_presentation",
+  "users": {
+    "local": {
+      "dashboard": {
+        "pass": true,
+        "bound": true,
+        "picks": [
+          {
+            "iso": "2026-10-03",
+            "selected": "2026-10-03",
+            "gold": true,
+            "headingOk": true
+          },
+          {
+            "iso": "2026-10-07",
+            "selected": "2026-10-07",
+            "gold": true,
+            "headingOk": true
+          },
+          {
+            "iso": "2026-10-15",
+            "selected": "2026-10-15",
+            "gold": true,
+            "headingOk": true
+          },
+          {
+            "todayIso": "2026-10-14",
+            "selected": "2026-10-14",
+            "gold": true
+          }
+        ],
+        "dashAddMenu": {
+          "tested": true,
+          "menuOpen": true,
+          "note": true,
+          "event": true,
+          "reminder": true,
+          "noteDialog": true
+        },
+        "storedIso": "2026-10-14",
+        "shots": [
+          "local-dash-day-3.png",
+          "local-dash-day-7.png",
+          "local-dash-day-15.png",
+          "local-dash-add-menu.png",
+          "local-calendar-day-4.png",
+          "local-calendar-add-menu.png"
+        ]
+      },
+      "calendarPage": {
+        "pass": true,
+        "syncOk": true,
+        "syncedIso": "2026-10-14",
+        "expectedIso": "2026-10-14",
+        "emptyDateSelectable": true,
+        "headingOk": true,
+        "distinctLegend": true,
+        "legendColors": [
+          "rgb(16, 217, 155)",
+          "rgb(245, 196, 81)",
+          "rgb(155, 126, 216)",
+          "rgb(208, 90, 90)"
+        ],
+        "pageAddMenu": true,
+        "pageReminderDialog": true,
+        "shots": [
+          "local-dash-day-3.png",
+          "local-dash-day-7.png",
+          "local-dash-day-15.png",
+          "local-dash-add-menu.png",
+          "local-calendar-day-4.png",
+          "local-calendar-add-menu.png"
+        ]
+      },
+      "shots": [
+        "local-dash-day-3.png",
+        "local-dash-day-7.png",
+        "local-dash-day-15.png",
+        "local-dash-add-menu.png",
+        "local-calendar-day-4.png",
+        "local-calendar-add-menu.png"
+      ]
+    }
+  },
+  "pageErrors": [],
+  "pass": true,
+  "persistenceNote": "Connected persistence requires approved staging migration 20261202160000_ri_manual_calendar_events.sql and scheduler configuration — not applied in this tranche."
+}

@@ -1,4 +1,4 @@
-/** Generated from packages/reference-data — 2026-12-02T20:21:04.686Z */
+/** Generated from packages/reference-data — 2026-12-03T03:10:16.252Z */
 export const REFERENCE_REGULATORS = [
   {
     "regulatorId": "REG-FCA",

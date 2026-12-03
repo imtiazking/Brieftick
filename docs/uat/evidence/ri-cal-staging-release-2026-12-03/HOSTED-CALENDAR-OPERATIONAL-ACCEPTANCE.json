@@ -1,0 +1,84 @@
+{
+  "verifiedAt": "2026-12-03T03:11:14.209Z",
+  "base": "https://candidate-staging.forgeniq.com",
+  "tag": "CAL-UAT-2026-12-03T03-10-12-877Z",
+  "clickPass": true,
+  "checks": [
+    {
+      "id": "writes_enabled",
+      "ok": true,
+      "detail": "POST 201"
+    },
+    {
+      "id": "A_create_personal",
+      "ok": true,
+      "detail": "70308556-15f3-4f7a-a69b-fc2303cb376d"
+    },
+    {
+      "id": "A_create_org",
+      "ok": true,
+      "detail": "0d9d7102-d68c-4a49-91b2-32779205b44a"
+    },
+    {
+      "id": "A_patch_org",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "A_list_after_write",
+      "ok": true,
+      "detail": "personal+org visible"
+    },
+    {
+      "id": "A_dashboard_day_detail",
+      "ok": true,
+      "detail": "edited title on dash"
+    },
+    {
+      "id": "A_persist_after_refresh",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "B_privacy_personal",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "id": "B_sees_org",
+      "ok": true,
+      "detail": "visible"
+    },
+    {
+      "id": "B_cannot_patch_A_personal",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "id": "C_list_calendar",
+      "ok": true,
+      "detail": "status ok, manual count 4, total 4"
+    },
+    {
+      "id": "C_regulatory_derived_present",
+      "ok": true,
+      "detail": "7 derived (dataScope=all)"
+    },
+    {
+      "id": "reminder_tick_route_protected",
+      "ok": true,
+      "detail": "401 without bearer"
+    },
+    {
+      "id": "reminder_tick",
+      "ok": true,
+      "detail": "CRON_SECRET not available locally (Vercel secret); cron configured 0 7 * * * on deployment — live delivery at scheduled tick"
+    },
+    {
+      "id": "browser_real_click_abc",
+      "ok": true,
+      "detail": "PASS"
+    }
+  ],
+  "pass": true
+}

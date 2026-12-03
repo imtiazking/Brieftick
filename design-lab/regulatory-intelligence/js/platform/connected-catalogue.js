@@ -1236,6 +1236,25 @@ export function getConnectedDashboardCalendar(state) {
   return initConnectedCatalogueState(state).dashboardCalendar;
 }
 
+/** Refresh dashboard calendar cache after manual CRUD (dashboard widget embed is otherwise stale until reload). */
+export async function refreshConnectedDashboardCalendar(state) {
+  if (!isConnectedBackendActive(state)) return null;
+  const cat = initConnectedCatalogueState(state);
+  const base = apiBase(state).replace(/\/$/, '');
+  const res = await fetch(scopedApiUrl(base, '/calendar?window=365&dataScope=operational'), {
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (res.ok && body.ok) {
+    cat.dashboardCalendar = body;
+    savePersistedJson(STORAGE_KEY_V2, persistableLabState(state));
+    notify();
+    return body;
+  }
+  return null;
+}
+
 export function connectedCatalogueBanner(state) {
   const cat = getConnectedCatalogue(state);
   if (!isConnectedBackendActive(state)) return '';

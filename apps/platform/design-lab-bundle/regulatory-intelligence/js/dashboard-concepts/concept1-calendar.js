@@ -14,6 +14,11 @@ import {
 } from '../calendar-intelligence-shared.js';
 import { requestConcept1MasonryRelayout } from './concept1-masonry.js';
 import { onCalendarAddMenuKindClick, onCalendarAddMenuTriggerClick } from '../calendar-add-menu-delegation.js';
+import {
+  getConnectedDashboardCalendar,
+  refreshConnectedDashboardCalendar,
+} from '../platform/connected-catalogue.js';
+import { getState } from '../store.js';
 
 const TOOLTIP_ID = 'ri-dash-c1-cal-tooltip';
 
@@ -226,6 +231,18 @@ function hideDashCalTooltip() {
   if (tip) tip.hidden = true;
 }
 
+function connectedWidgetEvents() {
+  const body = getConnectedDashboardCalendar(getState());
+  return (body?.events || []).map(enrichCalendarEvent);
+}
+
+function writeEmbeddedCalendarPayload(root, nextEvents) {
+  const payload = root.previousElementSibling;
+  if (payload?.matches?.('script[data-c1-cal-payload]')) {
+    payload.textContent = JSON.stringify(nextEvents || []);
+  }
+}
+
 export function hydrateConcept1DashboardCalendar(doc = document) {
   doc.querySelectorAll('[data-c1-cal-root]').forEach((root) => {
     let events = readCalendarEventsFromRoot(root);
@@ -233,13 +250,27 @@ export function hydrateConcept1DashboardCalendar(doc = document) {
       events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
     }
 
-    const reloadEvents = () => {
-      events = readCalendarEventsFromRoot(root);
-      if (root.dataset.c1CalDemo === '1') {
-        events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+    const reloadEvents = async () => {
+      if (isConnectedBackendActive(getState())) {
+        await refreshConnectedDashboardCalendar(getState());
+        events = connectedWidgetEvents();
+        writeEmbeddedCalendarPayload(root, events);
+      } else {
+        events = readCalendarEventsFromRoot(root);
+        if (root.dataset.c1CalDemo === '1') {
+          events = [...events, ...getDemoManualCalendarEvents().map(enrichCalendarEvent)];
+        }
       }
       repaintCalendarRoot(root, events);
     };
+
+    if (isConnectedBackendActive(getState())) {
+      void refreshConnectedDashboardCalendar(getState()).then(() => {
+        events = connectedWidgetEvents();
+        writeEmbeddedCalendarPayload(root, events);
+        repaintCalendarRoot(root, events);
+      });
+    }
 
     bindManualCalendarActions(root, { getEvents: () => events, reload: reloadEvents });
     bindCalendarAddMenu(root, {
